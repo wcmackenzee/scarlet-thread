@@ -35,7 +35,7 @@ const PIECES = {
   'adv.': '副詞', 'prep.': '前置詞', 'adj.': '形容詞', 'subst.': '名詞', 'not elsewhere': 'ほかには出ない', 'not cl.': '古典ギリシャ語にはない', 'poët.': '詩語', 'mg.': '欄外', 'ev': '英語訳', 'rv': 'RV', 'av': 'AV', 'r, mg.': 'R の欄外', 'r, txt.': 'R の本文', 'wh, txt.': 'WH の本文', 'lat.': 'ラテン語', 'wh om.': 'WH は省く', 'dimin.': '指小語', 'depon.': '能動の意味を持つ中動・受動態動詞', 'hellenistic': 'ヘレニズム期のギリシャ語', 'attic': 'アッティカ方言', 'att.': 'アッティカ方言', 'ion.': 'イオニア方言',
 };
 const LEADS = [ // a word before a list, and how the list then reads
-  [/^(?:but )?(?:cf\.|cp\.|see(?: also)?:?|v\.)(?: also)? /, (x) => `${x}を参照`], [/^opposite to /, (x) => `${x}の反対で`], [/^sc\. /, (x) => `${x}を補う`], [/^rec\. /i, (x) => `公認本文では${x}`], [/^heb\. /i, (x) => `ヘブライ語${x}`], [/^aram\. /i, (x) => `アラム語${x}`], [/^lat\. /i, (x) => `ラテン語${x}`],
+  [/^(?:but )?(?:cf\.|cp\.|see(?: also)?:?|v\.)(?: also)? /, (x) => (/を参照$/.test(x) ? x : `${x}を参照`)], [/^opposite to /, (x) => `${x}の反対で`], [/^sc\. /, (x) => `${x}を補う`], [/^rec\. /i, (x) => `公認本文では${x}`], [/^heb\. /i, (x) => `ヘブライ語${x}`], [/^aram\. /i, (x) => `アラム語${x}`], [/^lat\. /i, (x) => `ラテン語${x}`],
   [/^= cl\. /, (x) => `＝古典ギリシャ語の${x}`], [/^= /, (x) => `＝${x}`], [/^dimin\. of /, (x) => `${x}の指小語`], [/^from /, (x) => `${x}から`], [/^i\.e\. /, (x) => `すなわち${x}`], [/^like (?:heb\. )?/i, (x) => `${x}と同じく`], [/^e\.g\. /, (x) => `例えば${x}`], [/^lxx (?:for )?/i, (x) => `七十人訳では${x}の訳語`],
   [/^(?:fr\.|akin to) /, (x, m) => (m === 'fr. ' ? `${x}から` : `${x}と同系`)], [/^wh,? /i, (x) => `WH では${x}`],
 ];
@@ -76,6 +76,8 @@ const JA_MARK = { ';': '；', ':': '：', '.': '。', ',': '、', '': '' };
 /** formulas(find, named): find(key) looks up a translation; named(name) is a name in Japanese or ''. */
 export function formulas(find, named) {
   const nameOf = (x) => NAMES[x] ?? (NOT_NAMES.has(x) || STAY.has(x) ? '' : /^(?:[゠-ヿ]+(?:びと|人)?|神)$/.test(named(x)) ? named(x) : '');
+  // "{A}びと" (or "{A}の人") is said of a place (ギレアデ) and of a people, whose name has its ending already (レビびと, ユダヤ人).
+  const withPeople = (name, people) => (/(?:びと|人)$/.test(name) ? name : name + people);
   /** A phrase as it is listed: slots numbered from 1, names as letters, no article in front. */
   function general(piece) {
     const slots = []; const names = [];
@@ -84,7 +86,7 @@ export function formulas(find, named) {
       const own = x.replace(/['’]s$/, ''); const ja = nameOf(own); return ja && names.length < 26 ? `{${LETTERS[names.push(ja) - 1]}}${x.slice(own.length)}` : x;
     });
     key = key.replace(/[\s,;:]+$/, '').replace(/^(To|The|An?|Of|In|With|As|For|One|By|Later|Generally|From|At|Any|Metaphorical|Some|That|Those) /, (m) => m.toLowerCase()).replace(/^(?:an?|the) (?=[\w{])/, '').replace(/([a-z)]{3})\.$/, '$1');
-    return { key, fill: (ja) => ja.replace(/\{(\d+)\}/g, (_, n) => `{${slots[n - 1]}}`).replace(/\{([A-Z])\}/g, (_, c) => names[LETTERS.indexOf(c)]) };
+    return { key, fill: (ja) => ja.replace(/\{(\d+)\}/g, (_, n) => `{${slots[n - 1]}}`).replace(/\{([A-Z])\}(びと|人(?!々)|の人(?!々))?/g, (_, c, people = '') => withPeople(names[LETTERS.indexOf(c)], people)) };
   }
   function meaning(piece) { const { key, fill } = general(piece); if (/^\{[A-Z]\}$/.test(key)) return { ja: fill(key) }; const ja = find(key); return ja === undefined ? { missing: key } : { ja: fill(ja) }; }
 

@@ -24,6 +24,9 @@ test('no English is left in the Japanese Hebrew entries', () => {
   const kept = /\b(?:(?:NIV|KJV)： ?[A-Z][a-z]+|[HG]\d{4}[A-Za-z]?|KJV|NIV|TWOT|BDB|CLBL|[a-z]\)|\d+[a-z]\d*[a-z]?\d*|coccus|ilicis|el|yon|elohim|berith|Oshea|Hammelech)\b/g;
   for (const [id, { senses }] of done) if (id[0] === 'H') for (const s of senses) assert.doesNotMatch(s.ja.replace(kept, ''), /[A-Za-z]{3}/, id);
 });
+test('no name in an entry has the ending for a people twice', () => {
+  for (const [id, { senses }] of done) for (const s of senses) assert.doesNotMatch(s.ja, /びと(?:びと|人(?!々)|の人(?!々))|人びと/, id);
+});
 test('every phrase keeps its references, names and source words', () => {
   for (const [key, ja] of phrases) assert.equal(faulty(key.replace(/^[HG]\d{4}:/, ''), ja), '', key);
   assert.notEqual(faulty('of men, {1}; {2}', '人について、{1}'), ''); assert.notEqual(faulty('of men, {1}', '人について、{1}、{1}'), ''); assert.notEqual(faulty('love', ''), '');
@@ -48,5 +51,9 @@ test('grammar notes, works cited, authors and names go by rule', () => {
   assert.equal(greek('[in LXX chiefly for בּוֹא, also for יָצָא hi., etc. ;]').ja, '［七十人訳ではおもにבּוֹאの訳語。יָצָא（ヒフィル）などの訳語でもある］');
   assert.equal(greek('(κόπος, to toil)').ja, '（κόπος「労する」）'); assert.equal(greek('Hom., Plat., al.').ja, 'ホメロス、プラトンほか。');
   assert.equal(hebrew('the father of Harim (fig.)').ja, 'ハリムの父（比喩）');
+  // A people's name brings its own ending, a place takes the phrase's: アッスリヤびと, never アッスリヤびとびと.
+  const chief = translator(new Map([['chief of the {A}', '{A}びとのかしら'], ['man of {A}', '{A}の人']]), () => '', (name) => ({ Harim: 'ハリム' })[name] ?? '');
+  assert.equal(chief.entry('chief of the Harim').ja, 'ハリムびとのかしら'); assert.equal(chief.entry('chief of the Assyrians').ja, 'アッスリヤびとのかしら');
+  assert.equal(chief.entry('man of Harim').ja, 'ハリムの人'); assert.equal(chief.entry('man of Levites').ja, 'レビびと');
   assert.deepEqual(greek('to go out: with dative, Mat.5:1').missing, ['to go out']); assert.deepEqual(hebrew('son of Harim').missing, ['son of {A}']);
 });

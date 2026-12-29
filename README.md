@@ -50,7 +50,7 @@ This shows that a translation chose that wording for that word. It does **not** 
 
 ### The dictionary entries
 
-The longer entries come from an English lexicon. `data/ja-entries.tsv` has their phrases in Japanese, each translated once: **machine-drafted, not read through by a person**. An entry is shown in Japanese when all of it is translated, and otherwise in English with a note. So far that is 8,439 of 14,526, covering 98% of all word uses.
+The longer entries come from an English lexicon. `data/ja-entries.tsv` has their phrases in Japanese, each translated once: **machine-drafted, not read through by a person**. An entry is shown in Japanese when all of it is translated, and otherwise in English with a note. So far that is 10,439 of 14,526, covering 99% of all word uses.
 
 - `npm run ja:entries` says how much is done. `-- 100` lists the phrases that words used 100 times or more still need, and `-- --add FILE` adds translations.
 
