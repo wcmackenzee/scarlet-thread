@@ -5,7 +5,7 @@ import { checker, readBuilt } from './lib/built.mjs';
 import { readDrafts } from './lib/glosses.mjs';
 import { partsOf, stems } from './lib/witness.mjs';
 
-const built = readBuilt(); const { words, versesOf, wordsOf } = built; const agrees = checker(built);
+const built = readBuilt(); const { words, versesOf, wordsOf, linked } = built; const agrees = checker(built);
 const at = process.argv.indexOf('--drafts');
 const file = at > 0 ? process.argv[at + 1] : new URL('../data/ja-glosses.tsv', import.meta.url).pathname;
 const index = new Map(words.id.map((id, i) => [id, i]));
@@ -35,7 +35,9 @@ show('Grammar words', grammar.map(([w, g]) => agrees(g, w)));
 
 console.log('\nWrong meanings on purpose');
 show('A random other word\'s', ordinary.map(([w, g], n) => { const x = other(ordinary, n); return overlap(g, x) ? null : agrees(x, w); }));
-show('That of the word most often beside it', ordinary.map(([w, g]) => { const [x] = beside(w, g); return x ? agrees(x, w) : null; }));
+const byRarity = (results) => { for (const [lo, hi] of [[1, 4], [5, 9], [10, 29], [30, Infinity]]) show(`  for words in ${lo} to ${hi} verses`, results.map((r, n) => { const k = versesOf[ordinary[n][0]].length; return k >= lo && k <= hi ? r : null; })); };
+const nearest = ordinary.map(([w, g]) => { const [x] = beside(w, g); return x ? agrees(x, w) : null; });
+show('That of the word most often beside it', nearest); byRarity(nearest);
 show('That of the word second most often beside it', ordinary.map(([w, g]) => { const x = beside(w, g)[1]; return x ? agrees(x, w) : null; }));
 show('Grammar words: a random other grammar word\'s', grammar.map(([w, g], n) => { const x = other(grammar, n); return overlap(g, x) ? null : agrees(x, w); }));
 
@@ -47,7 +49,8 @@ show('Its own parts, first try only', ordinary.flatMap(([w, g]) => partsOf(g).ma
 show('Its own parts, as the site shows them', ordinary.flatMap(([w, g]) => parts(g, w)));
 const added = (pick) => ordinary.map(([w, g], n) => { const x = pick(w, g, n); return x && !overlap(g, x) ? last(`${g}・${partsOf(x)[0]}`, w) : null; });
 show('A random wrong part added', added((w, g, n) => other(ordinary, n)));
-show('One added from the word most often beside it', added((w, g) => beside(w, g)[0]));
+const extra = added((w, g) => beside(w, g)[0]);
+show('One added from the word most often beside it', extra); byRarity(extra);
 const whole = { all: 0, some: 0, none: 0 }; for (const [w, g] of testable) { const r = parts(g, w); const yes = r.filter((x) => x === 'yes').length; whole[!yes ? 'none' : yes === r.length ? 'all' : 'some']++; }
 console.log(`Meanings, grammar words included: every part agrees ${whole.all}, some ${whole.some}, none ${whole.none}`);
 
@@ -63,3 +66,26 @@ for (const few of [1, 2, 3, 5, 10, 20]) {
   }
   show(`${few} verse${few > 1 ? 's' : ''}: the right meaning`, right); show('   that of the word most often beside it', wrong);
 }
+
+// The weaker label: a part found in the word's verses that also agrees for a linked word. To see what it is worth, take
+// parts already confirmed for words in 5 to 9 verses, show it only a few of those verses, and offer it wrong parts too.
+console.log('\nSupport from a linked word, for words in 5 to 9 verses with one to ask');
+const confirmed = new Map(ordinary.map(([w, g]) => { const r = parts(g, w); return [w, partsOf(g).filter((_, i) => r[i] === 'yes')]; }).filter(([, p]) => p.length));
+const asked = [...confirmed].filter(([w]) => versesOf[w].length >= 5 && versesOf[w].length <= 9 && linked[w].length);
+const offers = {
+  'its own confirmed parts': asked.flatMap(([w, own]) => own.map((x) => [w, x])),
+  'a random other word\'s': asked.map(([w], n) => [w, asked[(n * 7919 + 13) % asked.length][1][0]]),
+  'that of the word most often beside it': asked.map(([w]) => [w, beside(w, meaning.get(w), 2)[0]]).filter(([, x]) => x).map(([w, x]) => [w, partsOf(x)[0]]),
+  'another meaning of the linked word': asked.flatMap(([w]) => { const x = linked[w].flatMap((k) => confirmed.get(k) ?? []).find((p) => !overlap(meaning.get(w), p)); return x ? [[w, x]] : []; }),
+};
+for (const few of [1, 2, 3]) {
+  const shown = new Map(asked.map(([w]) => { const some = new Set(); while (some.size < few) some.add(versesOf[w][Math.floor(random() * versesOf[w].length)]); return [w, [...some]]; }));
+  for (const [name, list] of Object.entries(offers)) {
+    const fair = list.filter(([w, x]) => stems(x).length && (name.startsWith('its') || !overlap(meaning.get(w), x)));
+    const yes = fair.filter(([w, x]) => agrees.linked(x, w, linked[w], [], shown.get(w)).length).length;
+    console.log(`${`${few} verse${few > 1 ? 's' : ''}: ${name}`.padEnd(56)}${String(fair.length).padStart(5)}   supported ${((100 * yes) / fair.length).toFixed(1)}%`);
+  }
+}
+const open = ordinary.map(([w, g]) => { const r = parts(g, w); return [r.filter((x) => x !== 'yes' && x !== null).length, agrees.linked(g, w, linked[w], r).length]; });
+const sum = (i) => open.reduce((a, x) => a + x[i], 0);
+console.log(`Of ${sum(0)} parts that do not agree by themselves, a linked word supports ${sum(1)}`);

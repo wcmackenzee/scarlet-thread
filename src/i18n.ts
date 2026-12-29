@@ -44,7 +44,7 @@ const en = {
   previous: 'Previous verse', next: 'Next verse',
   omitted: 'This version leaves the verse out, following older manuscripts.',
   missing: 'This verse is missing from our copy of the translation.',
-  draft: '', draftAgrees: '', draftPart: (_: string) => '', nameMatch: '', untranslated: '',
+  draft: '', draftAgrees: '', draftPart: (_: string) => '', draftLinked: (_: string) => '', nameMatch: '', untranslated: '',
   credits: 'Word data: STEPBible.org, Tyndale House Cambridge (CC BY 4.0)',
   placeCredits: 'Places: OpenBible.info (CC BY 4.0)',
 };
@@ -89,6 +89,7 @@ const ja: Strings = {
   draft: '訳語は未確認の下書きです。',
   draftAgrees: '訳語は下書きです。口語訳または文語訳の該当箇所の訳し方と合っています。',
   draftPart: (parts) => `訳語は下書きです。${parts}は口語訳または文語訳の該当箇所の訳し方と合っていますが、ほかは未確認です。`,
+  draftLinked: (parts) => `${parts}は、この単語の節にも、つながりのある単語の節にも見られます。弱い手がかりで、確認にはあたりません。`,
   nameMatch: '口語訳との自動照合による表記です。',
   untranslated: '日本語の訳語はまだありません。',
   credits: '原語データ：STEPBible.org（Tyndale House Cambridge、CC BY 4.0）',

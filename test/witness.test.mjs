@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { checker, readBuilt } from '../scripts/lib/built.mjs';
 import { partsOf, plainText, stems, withReadings } from '../scripts/lib/witness.mjs';
 
-const built = readBuilt(); const { words, uses, versesOf } = built; const agrees = checker(built);
+const built = readBuilt(); const { words, uses, versesOf, linked } = built; const agrees = checker(built);
 const check = (id, gloss) => agrees(gloss, words.id.indexOf(id));
 
 test('text is compared without furigana and in modern characters', () => {
@@ -36,6 +36,19 @@ test('the site names exactly the parts that agree', () => {
     assert.equal(words.jaSource[w], !parts.length ? '2' : parts.length < all ? '5' : '4', id); if (words.jaSource[w] === '5') assert.deepEqual(words.jaParts[w], parts, id);
   });
 });
+test('support from a linked word is kept apart from what agrees by itself', () => {
+  words.id.forEach((id, w) => {
+    const drafted = '25'.includes(words.jaSource[w]); const found = drafted ? agrees.linked(words.ja[w], w, linked[w]) : [];
+    assert.deepEqual(words.jaLinked[w] ?? [], found, id); assert.ok(!found.some((i) => words.jaParts[w]?.includes(i)), id);
+  });
+});
+test('a linked word supports a meaning only if it is also found in the word\'s own verses', () => {
+  const w = words.id.indexOf('H4759a'); // vision; 鏡 (mirror) belongs to H4759b
+  assert.deepEqual(agrees.linked('鏡', w, linked[w]), []);
+  const all = linked.flatMap((list, x) => (list.length && words.ja[x] && words.role[x] === '0' ? [x] : []));
+  const wrong = all.filter((x, i) => agrees.linked(partsOf(words.ja[all[(i + 997) % all.length]])[0], x, linked[x], []).length).length;
+  assert.ok(wrong / all.length < 0.02, `${wrong} of ${all.length}`);
+});
 test('a wrong part is not carried by a right one', () => {
   const w = (id) => words.id.indexOf(id);
   assert.deepEqual(agrees.parts('金・銀', w('H2091')).map((r) => r === 'yes'), [true, false]); assert.deepEqual(agrees.parts('水・パン', w('H4325')).map((r) => r === 'yes'), [true, false]);
@@ -43,7 +56,7 @@ test('a wrong part is not carried by a right one', () => {
 test('a rarer sense is found where the main one is not said', () => {
   const w = words.id.indexOf('G5154'); assert.notEqual(agrees('三度目', w), 'yes'); assert.deepEqual(agrees.parts('第三の・三度目', w), ['yes', 'yes']);
 });
-test('every word used 5 times or more has a Japanese meaning', () => {
-  const missing = words.id.filter((_, w) => uses[w] >= 5 && !words.ja[w]);
+test('every word used 3 times or more has a Japanese meaning', () => {
+  const missing = words.id.filter((_, w) => uses[w] >= 3 && !words.ja[w]);
   assert.deepEqual(missing, []);
 });

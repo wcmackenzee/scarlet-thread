@@ -95,7 +95,32 @@ export function witnesses(texts, versesOf, wordsOf) {
     }
     return results;
   };
+  /**
+   * Weaker evidence, for parts that do not agree by themselves: which of them (by position) are both
+   * found in a verse of the word, and agree for a word it is linked to, in that word's other verses?
+   * Neither is enough alone: a linked word shares most of its own meanings with this test, and a
+   * single verse holds many words. The site calls such a part supported, never confirmed.
+   * `among`: the word's verses to look in, for measuring what fewer of them would show.
+   */
+  agrees.linked = (gloss, word, linked, results = agrees.parts(gloss, word), among = versesOf[word]) => {
+    const own = new Set(versesOf[word]);
+    return partsOf(gloss).flatMap((part, i) => {
+      const list = stems(part); if (results[i] === 'yes' || !list.length) return [];
+      if (!texts.some((_, t) => { const found = holding(t, list); return among.some((v) => found.has(v)); })) return [];
+      return linked.some((k) => { const rest = versesOf[k].filter((v) => !own.has(v)); return rest.length >= LEAST && judge(list, k, rest) === 'yes'; }) ? [i] : [];
+    });
+  };
   return agrees;
+}
+const LEAST = 5; // a linked word used in fewer verses shows too little
+/**
+ * Each word's linked words that can support a meaning. `relations`: [word, word, kind]. Only
+ * ordinary words count, on both sides: names and grammar words say nothing about a shared meaning.
+ */
+export function linkedWords(relations, versesOf, ordinary) {
+  const linked = versesOf.map(() => []); const add = (a, b) => { if (ordinary(a) && ordinary(b) && versesOf[b].length >= LEAST) linked[a].push(b); };
+  for (const [a, b] of relations) { add(a, b); add(b, a); }
+  return linked;
 }
 /** −log10 of the chance of `k` or more hits in `n` tries at rate `p` (a close upper bound). */
 function surprise(k, n, p) {

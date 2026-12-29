@@ -27,7 +27,7 @@ npm run dev
 The site shows the first of these that exists, and English otherwise:
 
 1. `data/ja-lexicon.json`: your own entries. Import them from a nihongo-strongs-builder database with `npm run import:strongs -- ../nihongo-strongs-builder/strongs.db`, then run `npm run data`. Entries still marked `[未訳]` are skipped.
-2. `data/ja-glosses.tsv`: short meanings for every word used 5 times or more. **Machine-drafted, not read through by a person**; the site says so on each word.
+2. `data/ja-glosses.tsv`: short meanings for every word used 3 times or more. **Machine-drafted, not read through by a person**; the site says so on each word.
 3. Names, matched automatically to the katakana in the 口語訳 by comparing where each name occurs. Not checked one by one, and their accuracy has not been measured; also marked on the site.
 
 ### How the drafts are checked
@@ -36,7 +36,7 @@ The 口語訳 and the 文語訳 were each translated from the Hebrew and Greek b
 
 This shows that translators chose that wording for that word. It does **not** show that the meaning is complete or that its nuance is right, and it says little about rare words. [How the Japanese meanings are made and checked](docs/japanese-meanings.md) describes the whole process, how far the test can be trusted, and what is still open.
 
-- `npm run ja:worklist -- 3 4` lists the words used 3 or 4 times that have no Japanese meaning yet, with the lexicon's senses and the terms the two Bibles use in their verses.
+- `npm run ja:worklist -- 2 2` lists the words used twice that have no Japanese meaning yet, with the lexicon's senses and the terms the two Bibles use in their verses.
 - `npm run data -- --list-unconfirmed` lists the drafts with no part that agrees, or that cannot be tested.
 - `npm run ja:accuracy` measures the test itself, with meanings that are wrong on purpose.
 

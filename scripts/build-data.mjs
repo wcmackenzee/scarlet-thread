@@ -6,7 +6,7 @@ import { BOOKS, NT_START, byOsis } from './lib/books.mjs';
 import { readTexts } from './lib/texts.mjs';
 import { HEBREW_SPELLINGS, consonants, hebrewName, readLexicon, readTokens, septuagintHebrew } from './lib/tagged.mjs';
 import { matchNames, readDrafts, readOwn } from './lib/glosses.mjs';
-import { partsOf, plainText, withReadings, witnesses } from './lib/witness.mjs';
+import { linkedWords, partsOf, plainText, withReadings, witnesses } from './lib/witness.mjs';
 import { NAMES_OF_GOD, layout } from './lib/layout.mjs';
 import { readPlaces, whereUsed } from './lib/places.mjs';
 
@@ -181,6 +181,13 @@ const parts = [
 ];
 write('graph.bin', Buffer.concat(parts.map((p) => Buffer.from(p.buffer, p.byteOffset, p.byteLength))));
 
+// Parts that do not agree by themselves may still be supported by a word this one is linked to.
+const linkedTo = linkedWords([...relations.keys()].map((k) => k.split(',').map(Number)), nodes.map((n) => n.verses), (i) => nodes[i].role === 0 && ja[i][1] !== 'name');
+const supported = new Map(ja.flatMap(([gloss, grade], i) => {
+  const found = grade === 'draft' || grade === 'partly' ? agrees.linked(gloss, i, linkedTo[i]) : [];
+  return found.length ? [[i, found]] : [];
+}));
+
 const JA_SOURCE = { '': 0, own: 1, draft: 2, name: 3, agreeing: 4, partly: 5 };
 write('words.json', {
   id: ids,
@@ -190,6 +197,7 @@ write('words.json', {
   ja: ja.map((g) => g[0]),
   jaSource: ja.map((g) => JA_SOURCE[g[1]]).join(''),
   jaParts: Object.fromEntries(ja.flatMap((g, i) => (g[1] === 'partly' ? [[i, g[2]]] : []))), // which parts agree
+  jaLinked: Object.fromEntries(supported), // which others a linked word supports
   role: nodes.map((n) => n.role).join(''),
   aramaic: nodes.flatMap((n, i) => (n.aramaic ? [i] : [])),
 });
@@ -230,7 +238,7 @@ console.log(`words     ${nodes.filter((n) => !n.greek).length} Hebrew/Aramaic, $
 console.log(`verses    ${total} (New Testament from ${chapterStart[NT_START][0]})`);
 console.log(`threads   ${links.length} word–verse; between words: ${kinds.join(', ')}`);
 console.log(`map       ${placed.report}`);
-console.log(`japanese  ${jaCount('own')} own, ${jaCount('agreeing') + jaCount('partly') + jaCount('draft')} drafts (${jaCount('agreeing')} agree with the Japanese Bibles, ${jaCount('partly')} in part), ${jaCount('name')} of ${nodes.filter((n) => n.name).length} names; covers ${(jaTokens * 100).toFixed(1)}% of all occurrences`);
+console.log(`japanese  ${jaCount('own')} own, ${jaCount('agreeing') + jaCount('partly') + jaCount('draft')} drafts (${jaCount('agreeing')} agree with the Japanese Bibles, ${jaCount('partly')} in part; a linked word supports parts of ${supported.size}), ${jaCount('name')} of ${nodes.filter((n) => n.name).length} names; covers ${(jaTokens * 100).toFixed(1)}% of all occurrences`);
 console.log(`skipped   ${unknown.size} unknown tags ${[...unknown].slice(0, 10).join(' ')}`);
 for (const [id, missing] of Object.entries(report)) console.log(`${id.padEnd(9)} ${missing.length} blank verses${missing.length ? `: ${missing.join(' ')}` : ''}`);
 if (process.argv.includes('--list-unconfirmed')) {
