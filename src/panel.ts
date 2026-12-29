@@ -36,7 +36,8 @@ export class Panel {
     const { g, s } = this; const { lang } = this.settings; const greek = g.isGreek(w); const verses = g.versesOf(w);
     const language = g.aramaic.has(w) ? s.aramaic : greek ? s.greek : s.hebrew;
     const source = g.words.jaSource[w];
-    const note = lang === 'ja' ? [s.untranslated, '', s.draft, s.nameMatch, s.draftAgrees][+source] : '';
+    const agreeing = () => g.words.jaParts[w].map((i) => `「${g.words.ja[w].split('・')[i]}」`).join('');
+    const note = lang === 'ja' ? [s.untranslated, '', s.draft, s.nameMatch, s.draftAgrees, source === '5' && s.draftPart(agreeing())][+source] : '';
     const head = el('header.word', {},
       el(`h2.lemma.${greek ? 'greek' : 'hebrew'}`, this.script(w), g.words.lemma[w]),
       el('p.gloss', {}, g.gloss(w, lang)),

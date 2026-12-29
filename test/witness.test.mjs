@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { checker, readBuilt } from '../scripts/lib/built.mjs';
-import { plainText, stems, withReadings } from '../scripts/lib/witness.mjs';
+import { partsOf, plainText, stems, withReadings } from '../scripts/lib/witness.mjs';
 
 const built = readBuilt(); const { words, uses } = built; const agrees = checker(built);
 const check = (id, gloss) => agrees(gloss, words.id.indexOf(id));
@@ -22,16 +22,27 @@ test('the meaning of a word that is often beside it does not', () => {
   for (const [id, gloss] of [['H2091', '銀'], ['H8064', '地'], ['H1818', '肉'], ['G4102', '愛'], ['H4325', 'パン'], ['H3899', '水'], ['G0026', '信仰']]) assert.notEqual(check(id, gloss), 'yes', `${id} ${gloss}`);
 });
 test('meanings dealt out to the wrong words almost never agree', () => {
-  const drafts = words.id.flatMap((_, w) => (words.role[w] === '0' && '24'.includes(words.jaSource[w]) ? [w] : []));
+  const drafts = words.id.flatMap((_, w) => (words.role[w] === '0' && '245'.includes(words.jaSource[w]) ? [w] : []));
   const wrong = drafts.filter((w, i) => agrees(words.ja[drafts[(i + 997) % drafts.length]], w) === 'yes').length;
   assert.ok(wrong / drafts.length < 0.015, `${wrong} of ${drafts.length}`);
-  const right = drafts.filter((w) => words.jaSource[w] === '4').length;
+  const right = drafts.filter((w) => words.jaSource[w] !== '2').length;
   assert.ok(right / drafts.length > 0.93, `${right} of ${drafts.length}`);
 });
-test('the site marks as agreeing only the drafts that do', () => {
-  words.id.forEach((id, w) => { if ('24'.includes(words.jaSource[w])) assert.equal(words.jaSource[w] === '4', agrees(words.ja[w], w) === 'yes', id); });
+test('the site names exactly the parts that agree', () => {
+  words.id.forEach((id, w) => {
+    if (!'245'.includes(words.jaSource[w])) return;
+    const parts = agrees.parts(words.ja[w], w).flatMap((r, i) => (r === 'yes' ? [i] : [])); const all = partsOf(words.ja[w]).length;
+    assert.equal(words.jaSource[w], !parts.length ? '2' : parts.length < all ? '5' : '4', id); if (words.jaSource[w] === '5') assert.deepEqual(words.jaParts[w], parts, id);
+  });
 });
-test('every word used 20 times or more has a Japanese meaning', () => {
-  const missing = words.id.filter((_, w) => uses[w] >= 20 && !words.ja[w]);
+test('a wrong part is not carried by a right one', () => {
+  const w = (id) => words.id.indexOf(id);
+  assert.deepEqual(agrees.parts('金・銀', w('H2091')).map((r) => r === 'yes'), [true, false]); assert.deepEqual(agrees.parts('水・パン', w('H4325')).map((r) => r === 'yes'), [true, false]);
+});
+test('a rarer sense is found where the main one is not said', () => {
+  const w = words.id.indexOf('G5154'); assert.notEqual(agrees('三度目', w), 'yes'); assert.deepEqual(agrees.parts('第三の・三度目', w), ['yes', 'yes']);
+});
+test('every word used 10 times or more has a Japanese meaning', () => {
+  const missing = words.id.filter((_, w) => uses[w] >= 10 && !words.ja[w]);
   assert.deepEqual(missing, []);
 });

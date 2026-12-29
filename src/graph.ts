@@ -3,7 +3,7 @@ import type { Lang, VersionId } from './i18n';
 import type { Role } from './size';
 
 export interface Book { id: string; en: string; enShort: string; ja: string; jaShort: string; chapters: number[]; angles: [number, number] }
-export interface Words { id: string[]; lemma: string[]; translit: string[]; gloss: string[]; ja: string[]; jaSource: string; role: string; aramaic: number[] }
+export interface Words { id: string[]; lemma: string[]; translit: string[]; gloss: string[]; ja: string[]; jaSource: string; jaParts: Record<string, number[]>; role: string; aramaic: number[] }
 /** The map inside the ring. Outlines and lines run [x, y, x, y, …]. */
 export interface WorldMap {
   coast: number[][]; grid: number[][];

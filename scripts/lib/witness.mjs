@@ -33,6 +33,8 @@ export function stems(gloss) {
   }
   return [...out.values()];
 }
+/** The parts of a meaning, as the site shows them. */
+export const partsOf = (gloss) => gloss.split('・');
 const holds = (text, parts) => parts.every((x) => text.includes(x));
 
 /**
@@ -53,16 +55,16 @@ export function witnesses(texts, versesOf, wordsOf) {
    * another word's account. 'shared': it turns up, but always beside a word it fits better (silver
    * beside gold), so this proves nothing. 'no': it does not turn up. null: nothing to look for.
    */
-  return (gloss, word) => {
-    const list = stems(gloss); if (!list.length) return null;
-    const verses = versesOf[word]; let best = 'no';
+  const judge = (list, word, verses) => {
+    if (!list.length) return null;
+    let best = 'no';
     for (let t = 0; t < texts.length; t++) {
       const found = holding(t, list); const chance = found.size / texts[t].length;
       const hits = verses.filter((v) => found.has(v)); if (!often(hits.length, verses.length, chance)) continue;
       // How well each word's verses match the verses holding this meaning.
-      const fit = (n, w) => (2 * n) / (versesOf[w].length + found.size);
+      const fit = (n, w, of = versesOf[w].length) => (2 * n) / (of + found.size);
       const count = new Map(); for (const v of hits) for (const w of wordsOf[v]) count.set(w, (count.get(w) ?? 0) + 1);
-      const mine = fit(hits.length, word);
+      const mine = fit(hits.length, word, verses.length);
       const all = (w) => { let n = 0; for (const v of versesOf[w]) if (found.has(v)) n++; return n; };
       const rivals = [...count].filter(([w, n]) => w !== word && n >= hits.length * 0.3).map(([w]) => [w, fit(all(w), w)]).filter(([, f]) => f > mine).sort((a, b) => b[1] - a[1]).slice(0, 3);
       const alone = rivals.every(([w]) => {
@@ -73,6 +75,21 @@ export function witnesses(texts, versesOf, wordsOf) {
     }
     return best;
   };
+  const agrees = (gloss, word) => judge(stems(gloss), word, versesOf[word]);
+  /**
+   * Each part of a meaning by itself. A rarer sense is found in few of a word's verses, so a part
+   * that does not agree over all of them is tried on those where no agreeing part turns up.
+   */
+  agrees.parts = (gloss, word) => {
+    const parts = partsOf(gloss); const lists = parts.map(stems); const results = lists.map((list) => judge(list, word, versesOf[word]));
+    const sure = lists.filter((_, i) => results[i] === 'yes').flat();
+    if (sure.length && sure.length < parts.length) {
+      const said = texts.map((_, t) => holding(t, sure)); const rest = versesOf[word].filter((v) => !said.some((s) => s.has(v)));
+      results.forEach((r, i) => { if (r === 'no' || r === 'shared') { if (judge(lists[i], word, rest) === 'yes') results[i] = 'yes'; } });
+    }
+    return results;
+  };
+  return agrees;
 }
 /** −log10 of the chance of `k` or more hits in `n` tries at rate `p` (a close upper bound). */
 function surprise(k, n, p) {

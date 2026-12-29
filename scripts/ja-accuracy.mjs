@@ -3,7 +3,7 @@
 //   -- --drafts <file>   measures another list of drafts, such as an earlier version
 import { checker, readBuilt } from './lib/built.mjs';
 import { readDrafts } from './lib/glosses.mjs';
-import { stems } from './lib/witness.mjs';
+import { partsOf, stems } from './lib/witness.mjs';
 
 const built = readBuilt(); const { words, versesOf, wordsOf } = built; const agrees = checker(built);
 const at = process.argv.indexOf('--drafts');
@@ -15,7 +15,7 @@ const ordinary = testable.filter(([w]) => words.role[w] !== '1'); const grammar 
 const meaning = new Map(ordinary);
 
 const show = (name, results) => {
-  const seen = results.filter((r) => r); const share = (r) => `${((100 * seen.filter((x) => x === r).length) / seen.length).toFixed(1)}%`.padStart(6);
+  const seen = results.filter((r) => r); if (!seen.length) return; const share = (r) => `${((100 * seen.filter((x) => x === r).length) / seen.length).toFixed(1)}%`.padStart(6);
   console.log(`${name.padEnd(56)}${String(seen.length).padStart(5)}   agrees ${share('yes')}   shared ${share('shared')}   no ${share('no')}`);
 };
 const other = (list, n) => { const [, gloss] = list[(n * 7919 + 13) % list.length]; return gloss; };
@@ -39,10 +39,17 @@ show('That of the word most often beside it', ordinary.map(([w, g]) => { const [
 show('That of the word second most often beside it', ordinary.map(([w, g]) => { const x = beside(w, g)[1]; return x ? agrees(x, w) : null; }));
 show('Grammar words: a random other grammar word\'s', grammar.map(([w, g], n) => { const x = other(grammar, n); return overlap(g, x) ? null : agrees(x, w); }));
 
-console.log('\nEach alternative tested by itself, in meanings that agree and have several');
-const several = ordinary.filter(([w, g]) => stems(g).length > 1 && agrees(g, w) === 'yes');
-show('Alternatives', several.flatMap(([w, g]) => g.replace(/[(（][^)）]*[)）]/g, '').split('・').map((x) => agrees(x, w))));
-show('A wrong alternative added to a right meaning', several.map(([w, g], n) => agrees(`${g}・${other(ordinary, n)}`, w)));
+// The site names the parts that agree, so each is judged by itself. A part that fails is tried again on the verses
+// where no agreeing part turns up: this finds rarer senses, and lets a few more wrong ones through.
+console.log('\nEach part of a meaning by itself');
+const parts = (gloss, w) => agrees.parts(gloss, w); const last = (gloss, w) => parts(gloss, w).at(-1);
+show('Its own parts, first try only', ordinary.flatMap(([w, g]) => partsOf(g).map((x) => agrees(x, w))));
+show('Its own parts, as the site shows them', ordinary.flatMap(([w, g]) => parts(g, w)));
+const added = (pick) => ordinary.map(([w, g], n) => { const x = pick(w, g, n); return x && !overlap(g, x) ? last(`${g}・${partsOf(x)[0]}`, w) : null; });
+show('A random wrong part added', added((w, g, n) => other(ordinary, n)));
+show('One added from the word most often beside it', added((w, g) => beside(w, g)[0]));
+const whole = { all: 0, some: 0, none: 0 }; for (const [w, g] of testable) { const r = parts(g, w); const yes = r.filter((x) => x === 'yes').length; whole[!yes ? 'none' : yes === r.length ? 'all' : 'some']++; }
+console.log(`Meanings, grammar words included: every part agrees ${whole.all}, some ${whole.some}, none ${whole.none}`);
 
 // Rare words: take meanings that agree over all of a word's verses, and test them on a few of those.
 console.log('\nRare words, imitated with a few verses each of words found in 60 or more');
