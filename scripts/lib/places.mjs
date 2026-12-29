@@ -41,12 +41,15 @@ export function readPlaces(raw, verseIndex) {
   // The source reads Babylon in Revelation and 1 Peter as Rome. The word is Babylon, so it stays there.
   const babylon = places.find((p) => p.name === 'Babylon 1');
   for (const p of places) if (/^Babylon \d/.test(p.name)) p.at = babylon.at;
+  // Its leading answer for Eden is that the place is unknown, and the next is in Armenia. Of the four rivers of
+  // Genesis 2 two are known, the Tigris and the Euphrates, so we set it between them, and between Assyria and Babylon.
+  places.find((p) => p.name === 'Eden 1').at = fromJerusalem([43, 34.3]);
   return places;
 }
 
 // How the place of a verse is known: from the passage itself, or only from where its book is set or was sent. Else, from verses close by.
 const TOLD = 2; const ASSUMED = 1;
-const LEADING = 0.4; // the least part of a word's known use that makes a place its own
+export const LEADING = 0.4; // the least part of a word's known use that makes a place its own
 const SURE = { text: 1, context: 0.8, guess: 0.4, heading: 0.3 };
 
 /** Where each verse takes place: the spot and how far to trust it, null if not known, or undefined in books not listed. */

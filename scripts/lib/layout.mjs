@@ -7,6 +7,7 @@
 import { wordRadius } from '../../src/size.ts';
 import { NT_START, SECTIONS } from './books.mjs';
 import { EDGE, captions, outlines, graticule, reach, readLand, toMap } from './globe.mjs';
+import { LEADING } from './places.mjs';
 
 const RADIUS = 1000;
 const TAU = Math.PI * 2;
@@ -22,6 +23,7 @@ const RARE = 3; // words used in fewer verses than this stand in Israel only if 
 const ROOM = [1, 9]; // the space round the weightiest word of Israel, and round the lightest
 const FEW = 5; // words used in fewer verses than this stand at a place in Israel only if their own verses tell of it
 const USED = 20; // from this many verses, a word of Israel chooses its spot ahead of the rarer ones
+const TIED = 0.6; // and with this much of its use at one place outside Jerusalem, a rarer word chooses next
 const KNOWN = 0.4; // how much of a word's use must be known to be at a place in Israel for it to belong there
 const FAR = 300; // km from Jerusalem beyond which words form clusters of their own
 const JOIN = 11; const LEAST = 14; // the widest gap within a cluster, and the fewest words in one
@@ -200,19 +202,22 @@ export function layout(grid, words, uses, raw) {
   const list = words.flatMap((w, i) => {
     if (w.role) return [];
     const n = w.verses.length; const { at, place, share, sure, leads, told } = uses[i]; const known = told >= KNOWN; const km = Math.hypot(...at);
-    const everywhere = !place && ((n >= 12 && share < 0.4) || (n >= 100 && share < 0.65));
+    // A word is used everywhere unless one place away from Israel clearly leads, as Sinai does for Moses.
+    const away = km >= FAR && leads >= LEADING;
+    const everywhere = !place && !away && ((n >= 12 && share < 0.4) || (n >= 100 && share < 0.65));
     const central = everywhere || (km < 30 && !(place && km > 6));
     const bearing = Math.atan2(at[0], at[1]); const own = toMap(Math.min(km / 6371, reach(bearing) * 0.985), bearing);
     // Jerusalem lies midway between the other places, so a word must be known to be used there, not only about there.
     const jerusalem = central && !place && !everywhere && sure >= KNOWN && (known || n >= FEW);
     const about = central && !place && !everywhere && !jerusalem && known; // used up and down Israel
     const far = !central && km >= FAR; const loose = !place && !far && (n < RARE || (n < FEW && !known) || (central && !jerusalem && !about && n < LOOSE));
-    // Places choose first, then the words of far places, then the well-used words of Israel, then its
-    // rarest place names, then the words used everywhere, then the rest of Israel's. Among each go first the most used and most local.
+    // Places choose first, then the words of far places, then the well-used words of Israel, then those
+    // tied to one place there, then its rarest place names, then the words used everywhere, then the rest of Israel's. Among each go first the most used and most local.
     const local = !place && !loose && !everywhere && !far && (jerusalem || !central);
+    const tied = local && !central && n >= FEW && leads >= TIED;
     const weight = Math.log(n + 1) * (local ? leads : central ? 0.9 : 0.35 + 0.65 * share);
-    const rank = (place && (far || n >= RARE) ? 1000 : far ? 700 : place ? 400 : local && n >= USED ? 500 : local || about ? 100 : 300) + weight;
-    return [{ i, n, central, jerusalem, about, local, loose, far, rank, r: wordRadius(n), to: jerusalem && n < USED ? [0, 0] : jerusalem || place ? (central ? seat(i).map((x) => x / 2) : own) : about ? fringe(i) : central ? round(i) : own }];
+    const rank = (place && (far || n >= RARE) ? 1000 : far ? 700 : place ? 400 : local && n >= USED ? 500 : tied ? 450 : local || about ? 100 : 300) + weight;
+    return [{ i, n, central, jerusalem, about, local, tied, loose, far, rank, r: wordRadius(n), to: jerusalem && n < USED ? [0, 0] : jerusalem || place ? (central ? seat(i).map((x) => x / 2) : own) : about ? fringe(i) : central ? round(i) : own }];
   }).sort((a, b) => b.rank - a.rank || toss(a.i) - toss(b.i));
 
   const landAt = readLand(raw);
@@ -254,8 +259,8 @@ export function layout(grid, words, uses, raw) {
     }
     taken.add(p); close(p); xy[p.i] = [p.x, p.y];
   }
-  // Rarer words of Israel trade spots with others of the same size, until each lies as near its own place as it can.
-  for (const same of Map.groupBy(list.filter((p) => p.local && p.n < USED), (p) => p.n).values()) {
+  // Rarer words of Israel trade spots with others of the same size, those tied to one place only among themselves, until each lies as near its own place as it can.
+  for (const same of Map.groupBy(list.filter((p) => p.local && p.n < USED), (p) => `${p.n} ${p.tied}`).values()) {
     trade(same); for (const p of same) xy[p.i] = [p.x, p.y];
   }
   const bookOf = grid.flatMap((counts, b) => counts.flatMap((n) => Array(n).fill(b)));

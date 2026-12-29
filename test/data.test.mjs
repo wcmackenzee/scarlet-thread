@@ -165,6 +165,17 @@ test('words stand where the events happen and the words are spoken', () => {
   assert.ok(apart(spot('H4908'), place('Sinai')) < 90, `tabernacle ${Math.round(apart(spot('H4908'), place('Sinai')))}`);
   for (const [id, what] of [['G3850', 'parable'], ['G4687', 'to sow'], ['G3107', 'blessed'], ['G0932', 'kingdom']]) assert.ok(apart(spot(id), place('Galilee')) < 60, `${what} ${Math.round(apart(spot(id), place('Galilee')))}`);
 });
+test('the people of the Exodus stand where their story is told', () => {
+  for (const [id, where, what, most] of [
+    ['H4872', 'Sinai', 'Moses', 90], ['H0175', 'Sinai', 'Aaron', 90], ['H4813', 'Sinai', 'Miriam', 120], ['H3503', 'Sinai', 'Jethro', 120], ['H6326', 'Egypt', 'Puah', 110],
+    ['H1109a', 'Moab', 'Balaam', 90], ['H1111', 'Moab', 'Balak', 90], ['H5511', 'Moab', 'Sihon', 90], ['H6765', 'Moab', 'Zelophehad', 130],
+  ]) assert.ok(apart(spot(id), place(where)) < most, `${what} is ${Math.round(apart(spot(id), place(where)))} from ${where}`);
+});
+test('Eden lies between Assyria and Babylon', () => {
+  for (const id of ['H5731b', 'H2332', 'H7014b', 'H1893']) {
+    const [x, y] = spot(id); assert.ok(x > 320 && x < place('Babylon')[0] && y > place('Assyria')[1] && y < place('Babylon')[1], `${id} ${x} ${y}`);
+  }
+});
 test('every verse of the Old Testament, the Gospels and Acts is given a place, or none on purpose, and how it is known', () => {
   const rows = table('scenes.tsv', 4); const at = rows.map(([ref]) => { const [b, c, v] = ref.split(/[ :]/); const k = books.findIndex((x) => x.id === b); assert.ok(+v <= books[k].chapters[c - 1], ref); return [k, +c, +v]; });
   for (const b of books.slice(0, 44)) assert.ok(rows.some((r) => r[0] === `${b.id} 1:1`), b.id);
