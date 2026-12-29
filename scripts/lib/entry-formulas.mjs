@@ -76,17 +76,19 @@ const JA_MARK = { ';': '；', ':': '：', '.': '。', ',': '、', '': '' };
 /** formulas(find, named): find(key) looks up a translation; named(name) is a name in Japanese or ''. */
 export function formulas(find, named) {
   const nameOf = (x) => NAMES[x] ?? (NOT_NAMES.has(x) || STAY.has(x) ? '' : /^(?:[゠-ヿ]+(?:びと|人)?|神)$/.test(named(x)) ? named(x) : '');
-  // "{A}びと" (or "{A}の人") is said of a place (ギレアデ) and of a people, whose name has its ending already (レビびと, ユダヤ人).
-  const withPeople = (name, people) => (/(?:びと|人)$/.test(name) ? name : name + people);
+  // "{A}びと" (or "{A}の人") is said of a place (ギレアデ) and of a people, whose name has its ending already (レビびと, ユダヤ人, クリスチャン).
+  // "{A}語" is a people's language, without that ending (エジプト語).
+  const withPeople = (name, people) => (people === '語' ? name.replace(/(?:びと|人)$/, '') + people : /(?:びと|人|クリスチャン)$/.test(name) ? name : name + people);
   /** A phrase as it is listed: slots numbered from 1, names as letters, no article in front. */
   function general(piece) {
     const slots = []; const names = [];
     let key = piece.replace(/\{(\d+)\}/g, (_, n) => `{${slots.push(n)}}`);
-    key = key.replace(/(?<![\w'’.-])[A-Z][\w'’-]*\w(?![\w-])/g, (x) => {
+    key = key.replace(/(?<![\w'’.-])[A-Z][\w'’-]*\w(?![\w-])/g, (x, at, all) => {
+      if (x === 'Dor' && all[at + 3] === '.') return x; // Doric, not the town of Dor
       const own = x.replace(/['’]s$/, ''); const ja = nameOf(own); return ja && names.length < 26 ? `{${LETTERS[names.push(ja) - 1]}}${x.slice(own.length)}` : x;
     });
     key = key.replace(/[\s,;:]+$/, '').replace(/^(To|The|An?|Of|In|With|As|For|One|By|Later|Generally|From|At|Any|Metaphorical|Some|That|Those) /, (m) => m.toLowerCase()).replace(/^(?:an?|the) (?=[\w{])/, '').replace(/([a-z)]{3})\.$/, '$1');
-    return { key, fill: (ja) => ja.replace(/\{(\d+)\}/g, (_, n) => `{${slots[n - 1]}}`).replace(/\{([A-Z])\}(びと|人(?!々)|の人(?!々))?/g, (_, c, people = '') => withPeople(names[LETTERS.indexOf(c)], people)) };
+    return { key, fill: (ja) => ja.replace(/\{(\d+)\}/g, (_, n) => `{${slots[n - 1]}}`).replace(/\{([A-Z])\}(びと|人(?!々)|の人(?![々口])|語)?/g, (_, c, people = '') => withPeople(names[LETTERS.indexOf(c)], people)) };
   }
   function meaning(piece) { const { key, fill } = general(piece); if (/^\{[A-Z]\}$/.test(key)) return { ja: fill(key) }; const ja = find(key); return ja === undefined ? { missing: key } : { ja: fill(ja) }; }
 

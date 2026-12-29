@@ -24,6 +24,9 @@ test('no English is left in the Japanese Hebrew entries', () => {
   const kept = /\b(?:(?:NIV|KJV)： ?[A-Z][a-z]+|[HG]\d{4}[A-Za-z]?|KJV|NIV|TWOT|BDB|CLBL|[a-z]\)|\d+[a-z]\d*[a-z]?\d*|coccus|ilicis|el|yon|elohim|berith|Oshea|Hammelech)\b/g;
   for (const [id, { senses }] of done) if (id[0] === 'H') for (const s of senses) assert.doesNotMatch(s.ja.replace(kept, ''), /[A-Za-z]{3}/, id);
 });
+test('a language, Christians and Doric are not taken for a people or a town', () => {
+  for (const [id, { senses }] of done) for (const s of senses) assert.doesNotMatch(s.ja, /(?:びと|人)語|クリスチャン(?:びと|の人)|ドル\. /, id);
+});
 test('no name in an entry has the ending for a people twice', () => {
   for (const [id, { senses }] of done) for (const s of senses) assert.doesNotMatch(s.ja, /びと(?:びと|人(?!々)|の人(?!々))|人びと/, id);
 });
