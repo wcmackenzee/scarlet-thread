@@ -1,5 +1,5 @@
-// Where each word is used, on the ground: by the places its verses name and, in the Gospels and Acts,
-// by where the events happen and the words are spoken (data/scenes.tsv). Positions are flat kilometres from Jerusalem,
+// Where each word is used, on the ground: by where the events of its verses
+// happen and their words are spoken (data/scenes.tsv), and by the places they name. Positions are flat kilometres from Jerusalem,
 // [east, north], keeping true distance and direction from there.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -44,11 +44,12 @@ export function readPlaces(raw, verseIndex) {
   return places;
 }
 
-// How the place of a verse is known: from the passage itself, or only from where its book is set. Else, from verses close by.
+// How the place of a verse is known: from the passage itself, or only from where its book is set or was sent. Else, from verses close by.
 const TOLD = 2; const ASSUMED = 1;
-const SURE = { text: 1, context: 0.8, guess: 0.4 };
+const LEADING = 0.4; // the least part of a word's known use that makes a place its own
+const SURE = { text: 1, context: 0.8, guess: 0.4, heading: 0.3 };
 
-/** Where the Gospels and Acts take place: for each verse the spot and how far to trust it, null for nowhere, or undefined in other books. */
+/** Where each verse takes place: the spot and how far to trust it, null if not known, or undefined in books not listed. */
 export function readScenes(rows, grid, places, verseIndex) {
   const spots = new Map(places.map((p) => [p.name, p.at])); const scenes = [];
   const from = rows.map(([ref, name, sure]) => {
@@ -83,8 +84,8 @@ function middle(points) {
 /**
  * For each word: `at`, the spot; `place`, if the word is that place's own name; `share`, how much of
  * its use falls within 200 km of the spot; `sure`, how much of it is known to fall within 30 km, by
- * more than where its books are set; `told`, how much of it falls within 200 km by what the
- * passages themselves say.
+ * more than where its books are set or were sent, or 0 if too much of it falls elsewhere; `leads`, that part of all that is known; `told`, how much of it falls within 200 km by what the
+ * passages themselves say, or 0 if they put too much of it elsewhere.
  */
 export function whereUsed(grid, words, places, scenes) {
   const chapter = []; const book = [];
@@ -99,7 +100,7 @@ export function whereUsed(grid, words, places, scenes) {
     const id = BOOKS[book[v]].osis; const here = named[v];
     const found = here.map((p) => [places[p].at, 1 / here.length, TOLD]);
     if (scenes[v]) return [scenes[v], ...found.map(([at, weight]) => [at, weight / 2, TOLD])];
-    if (LETTERS[id]) return [...found, [fromJerusalem(LETTERS[id]), here.length ? 0.3 : 0.6]];
+    if (LETTERS[id]) return [...found, [fromJerusalem(LETTERS[id]), here.length ? 0.3 : 0.6, ASSUMED]];
     if (found.length) return found;
     for (let step = 1; step <= 10 && found.length < 4; step++) for (const u of [v - step, v + step]) {
       if (chapter[u] === chapter[v]) for (const p of named[u]) found.push([places[p].at, (0.55 * Math.exp(-step / 5)) / named[u].length]);
@@ -117,11 +118,12 @@ export function whereUsed(grid, words, places, scenes) {
       if (((same && part >= 0.4) || overlap >= 0.6) && score > top) { own = places[p]; top = score; }
     }
     const points = w.verses.flatMap((v) => evidence[v]); const at = own?.at ?? middle(points);
-    let total = 0; let close = 0; let here = 0; let told = 0;
+    let total = 0; let close = 0; let known = 0; let here = 0; let told = 0; let all = 0;
     for (const [spot, weight, how] of points) {
-      const km = apart(spot, at); total += weight; if (km <= 30 && how !== ASSUMED) here += weight;
+      const km = apart(spot, at); total += weight; if (how !== ASSUMED) { known += weight; if (km <= 30) here += weight; }
+      if (how === TOLD) all += weight;
       if (km <= 200) { close += weight; if (how === TOLD) told += weight; }
     }
-    return { at, place: own?.name ?? null, share: close / total, sure: here / w.verses.length, told: told / w.verses.length };
+    return { at, place: own?.name ?? null, share: close / total, leads: here / (known || 1), sure: here >= known * LEADING ? here / w.verses.length : 0, told: told >= all * LEADING ? told / w.verses.length : 0 };
   });
 }

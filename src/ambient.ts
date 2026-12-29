@@ -35,7 +35,7 @@ export function resting(g: Web): { threads: Resting[]; bundles: Bundle[] } {
     b.share = b.threads / perBook.get(b.book)!; b.times = (b.share * threads.length) / perPlace.get(b.place)!;
     b.density = b.threads / Math.max(20, 1000 * (to - from));
     // Bundles that mark a book's own place are brought closer together in strength, and keep their order.
-    if (b.place && b.share >= SHARE && b.times >= TIMES) b.weight = Math.min(4, (4.5 * b.density ** 0.24) / b.density);
+    if (b.place && b.share >= SHARE && b.times >= TIMES) b.weight = Math.min(4, (4.5 * b.density ** 0.22) / b.density);
   }
   // One screen level is about the faintest a thread can be, so a bundle is weakened by leaving threads out.
   const drawn = new Map<string, number>();

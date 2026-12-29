@@ -62,7 +62,7 @@ The source files have errors, and these correct them. The build stops if a label
 
 - `data/en-labels.tsv`: English meanings.
 - `data/word-links.tsv`: links between Greek and Hebrew words.
-- `data/scenes.tsv`: where each passage of the Gospels and Acts takes place, which decides where its words stand on the map. **Machine-drafted, not read through by a person.**
+- `data/scenes.tsv`: where each passage of the Old Testament, the Gospels and Acts takes place, which decides where its words stand on the map. **Machine-drafted, not read through by a person.**
 - `TAG_FIXES`, `MISPLACED` and `HEADWORDS` in `scripts/lib/tagged.mjs`: wrong Strong's numbers, dictionary entries and headwords.
 
 [What has been checked, and what has not](docs/checks.md) says how the errors were found and what nobody has looked at yet.

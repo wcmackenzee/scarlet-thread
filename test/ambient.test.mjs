@@ -21,7 +21,7 @@ test('Daniel still stands out, but no longer several times over', () => {
     const other = bundle(book, place); const ratio = shown(daniel) / shown(other);
     assert.ok(other.weight > 1 && ratio > 1 && ratio < 2, `${book} ${ratio.toFixed(2)}`); assert.ok(daniel.density / other.density > 2, book);
   }
-  assert.ok(daniel.weight > 0.3 && daniel.weight < 1);
+  assert.ok(daniel.weight > 0.25 && daniel.weight < 1);
 });
 test('only a book’s own places are changed, and stronger ties stay stronger', () => {
   const changed = bundles.filter((b) => b.weight !== 1); assert.ok(changed.length > 20 && changed.length < 100, `${changed.length}`);

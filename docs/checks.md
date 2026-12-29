@@ -75,7 +75,7 @@ All 226 links marked as the same word, person or place were read, and 15 were co
 - **The フリーダム・バイブル.** Its verses stand beside the right verses. Nobody has checked the translation.
 - **Other links between words**, such as related forms and Aramaic counterparts. They come from the dictionary, and only samples were read.
 - **What other sites say.** The links lead to the right word or verse. The content is theirs, and their addresses may change.
-- **Places.** The positions are those of OpenBible.info. Where each passage of the Gospels and Acts takes place was drafted by an AI. Of the 201 passages whose place it takes from the text, 184 name it in the same chapter. The other 17 were read again. No person has reviewed the list.
+- **Places.** The positions are those of OpenBible.info. Where each passage of the Old Testament, the Gospels and Acts takes place was drafted by an AI. Of the 679 passages whose place it takes from the text, 658 name it in the same chapter. The other 21 were read again. No person has reviewed the list.
 - **The Japanese meanings of rare words.** 2,898 drafts have no part that the test confirms, most of them for words used once or twice. The site marks them as unconfirmed.
 
 If you find a mistake, please [report it on GitHub](https://github.com/wcmackenzee/scarlet-thread/issues).

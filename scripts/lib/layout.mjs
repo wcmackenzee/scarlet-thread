@@ -18,6 +18,8 @@ const BAND = [958, 990];
 const NAMES_AT = 138;
 const GAP_BETWEEN = 0.5; // least space between two dots
 const LOOSE = 60; // words used in fewer verses than this, and at no place in particular, are scattered over the lands
+const RARE = 3; // words used in fewer verses than this stand in Israel only if they name a place there
+const ROOM = [1, 9]; // the space round the weightiest word of Israel, and round the lightest
 const FEW = 5; // words used in fewer verses than this stand at a place in Israel only if their own verses tell of it
 const USED = 20; // from this many verses, a word of Israel chooses its spot ahead of the rarer ones
 const KNOWN = 0.4; // how much of a word's use must be known to be at a place in Israel for it to belong there
@@ -134,7 +136,7 @@ function scatter(loose, words, taken, open, homeOf) {
   for (let k = 0; ; k++) {
     const d = 2.2 * Math.sqrt(k); if (d > EDGE - 10) break;
     const a = k * 2.39996323; const x = Math.cos(a) * d + 5 * (chance(k) - 0.5); const y = Math.sin(a) * d + 5 * (chance(k + 1e6) - 0.5);
-    if (open(x, y) && taken.free(x, y, 5)) tries.push({ x, y, d, r: 0 });
+    if (open(x, y) && taken.free(x, y, 8)) tries.push({ x, y, d, r: 0 });
   }
   const settle = (size) => { // the spots there are at this spacing, which widens outwards
     const seen = crowd(64); return tries.filter((s) => { const ok = seen.free(s.x, s.y, size * (0.34 + (s.d / EDGE) ** 1.1) - GAP_BETWEEN); if (ok) seen.add(s); return ok; });
@@ -184,31 +186,33 @@ export function layout(grid, words, uses, raw) {
     });
   });
 
-  // The rest. Those that belong to Jerusalem stand there, Greek towards the north, Hebrew the south. The
+  // The rest. Those that belong to Jerusalem stand there, the well-used ones Greek towards the north, Hebrew the south. The
   // more a word has to do with the other language, the further it may lean across, so that the two mix.
   const seat = (i) => {
     const w = words[i]; const lean = toss(i); const pull = w.linked ? 1 : 0.35; const x = 40 * (toss(i + 50021) - 0.5);
     return w.greek ? [x, -65 + pull * 105 * lean ** 2] : [x, 50 - pull * 130 * lean ** 3];
   };
   // Words used everywhere lie loosely round Israel, the most used nearest: Greek towards Anatolia, Hebrew towards Arabia.
-  const round = (i) => {
-    const w = words[i]; const often = Math.min(1, Math.log(w.verses.length / LOOSE) / 3);
-    const a = ((w.greek ? 10 : 115) + 85 * (chance(i) + chance(i + 3e6) - 1)) / 360 * TAU; const d = 290 - 130 * often + 50 * (chance(i + 4e6) - 0.5);
-    return [Math.sin(a) * d, -Math.cos(a) * d];
-  };
+  // Nearer still lie those used up and down Israel.
+  const ringed = (i, d) => { const a = ((words[i].greek ? 10 : 115) + 85 * (chance(i) + chance(i + 3e6) - 1)) / 360 * TAU; return [Math.sin(a) * d, -Math.cos(a) * d]; };
+  const round = (i) => ringed(i, 290 - 130 * Math.min(1, Math.log(words[i].verses.length / LOOSE) / 3) + 50 * (chance(i + 4e6) - 0.5));
+  const fringe = (i) => ringed(i, 200 + 80 * chance(i + 4e6));
   const list = words.flatMap((w, i) => {
     if (w.role) return [];
-    const n = w.verses.length; const { at, place, share, sure, told } = uses[i]; const known = told >= KNOWN; const km = Math.hypot(...at);
+    const n = w.verses.length; const { at, place, share, sure, leads, told } = uses[i]; const known = told >= KNOWN; const km = Math.hypot(...at);
     const everywhere = !place && ((n >= 12 && share < 0.4) || (n >= 100 && share < 0.65));
     const central = everywhere || (km < 30 && !(place && km > 6));
     const bearing = Math.atan2(at[0], at[1]); const own = toMap(Math.min(km / 6371, reach(bearing) * 0.985), bearing);
-    const jerusalem = central && !place && !everywhere && (known || (n >= FEW && sure >= KNOWN));
-    const far = !central && km >= FAR; const loose = !place && !far && ((n < FEW && !known) || (central && !jerusalem && n < LOOSE));
-    // Places choose first. Then the words of Israel: the well-used ones by how much of their use is known to
-    // be at their place; the rest in no order, so that they mix. Then all others, the most used and most local first.
+    // Jerusalem lies midway between the other places, so a word must be known to be used there, not only about there.
+    const jerusalem = central && !place && !everywhere && sure >= KNOWN && (known || n >= FEW);
+    const about = central && !place && !everywhere && !jerusalem && known; // used up and down Israel
+    const far = !central && km >= FAR; const loose = !place && !far && (n < RARE || (n < FEW && !known) || (central && !jerusalem && !about && n < LOOSE));
+    // Places choose first, then the words of far places, then the well-used words of Israel, then its
+    // rarest place names, then the words used everywhere, then the rest of Israel's. Among each go first the most used and most local.
     const local = !place && !loose && !everywhere && !far && (jerusalem || !central);
-    const rank = local ? 500 + (n < USED ? toss(i) : 1 + Math.min(1, sure)) : (place ? 1000 : 0) + Math.log(n + 1) * (central ? 0.9 : 0.35 + 0.65 * share);
-    return [{ i, n, central, jerusalem, local, loose, far, rank, r: wordRadius(n), to: jerusalem || place ? (central ? seat(i).map((x) => x / 2) : own) : central ? round(i) : own }];
+    const weight = Math.log(n + 1) * (local ? leads : central ? 0.9 : 0.35 + 0.65 * share);
+    const rank = (place && (far || n >= RARE) ? 1000 : far ? 700 : place ? 400 : local && n >= USED ? 500 : local || about ? 100 : 300) + weight;
+    return [{ i, n, central, jerusalem, about, local, loose, far, rank, r: wordRadius(n), to: jerusalem && n < USED ? [0, 0] : jerusalem || place ? (central ? seat(i).map((x) => x / 2) : own) : about ? fringe(i) : central ? round(i) : own }];
   }).sort((a, b) => b.rank - a.rank || toss(a.i) - toss(b.i));
 
   const landAt = readLand(raw);
@@ -234,6 +238,9 @@ export function layout(grid, words, uses, raw) {
   // Steps of a spiral, each about as far from the next: the order in which spots are tried.
   const spiral = new Float64Array(400_000 * 2);
   for (let k = 0; k < spiral.length / 2; k++) { const d = 0.8 * Math.sqrt(k); spiral[2 * k] = Math.cos(k * 2.39996323) * d; spiral[2 * k + 1] = Math.sin(k * 2.39996323) * d; }
+  // The words of Israel take more and more room, the lighter they are.
+  for (const p of list) if (!p.far) p.room = ROOM[0];
+  const near = list.filter((p) => p.rank < 700 && !p.loose); near.forEach((p, k) => { p.room = ROOM[0] + (ROOM[1] - ROOM[0]) * (k / near.length) ** 1.3; });
   const taken = crowd(); const reached = new Map(); const moved = [];
   for (const p of list) {
     if (p.loose) continue;
@@ -242,7 +249,7 @@ export function layout(grid, words, uses, raw) {
     for (let k = reached.get(start) ?? 0; ; k++) {
       if (k >= spiral.length / 2) throw new Error(`no room on the map for ${words[p.i].id}`);
       const x = p.to[0] + spiral[2 * k]; const y = p.to[1] + spiral[2 * k + 1]; const r = Math.sqrt(x * x + y * y);
-      if (r > EDGE - 3 || (!p.far && !land[cell(x, y)]) || (r < 240 && kept(x, y, p.r)) || !taken.free(x, y, p.r)) continue;
+      if (r > EDGE - 3 || (!p.far && !land[cell(x, y)]) || (r < 240 && kept(x, y, p.r)) || !taken.free(x, y, p.r + (p.room ?? 0))) continue;
       p.x = x; p.y = y; reached.set(start, Math.max(0, k - 40)); moved.push(Math.hypot(x - p.to[0], y - p.to[1])); break;
     }
     taken.add(p); close(p); xy[p.i] = [p.x, p.y];
@@ -256,7 +263,7 @@ export function layout(grid, words, uses, raw) {
     const books = Map.groupBy(words[i].verses, (v) => bookOf[v]); const own = [...books.values()].reduce((a, b) => (b.length > a.length ? b : a));
     const a = own.reduce((sum, v) => sum + verseAngle[v], 0) / own.length; return [Math.cos(a) * RADIUS, Math.sin(a) * RADIUS];
   };
-  scatter(list.filter((p) => p.loose), words, taken, (x, y) => open[cell(x, y)], homeOf).forEach(([p, x, y]) => { p.x = x; p.y = y; xy[p.i] = [x, y]; });
+  scatter(list.filter((p) => p.loose), words, taken, (x, y) => open[cell(x, y)] && !kept(x, y, 5), homeOf).forEach(([p, x, y]) => { p.x = x; p.y = y; xy[p.i] = [x, y]; });
   moved.sort((a, b) => a - b);
 
   // Words used at places outside Israel that stand close together are a cluster, outlined on the map.
@@ -273,6 +280,6 @@ export function layout(grid, words, uses, raw) {
       sections, names: captions(clusters.map((c) => ({ dots: c.dots.map((p) => [p.x, p.y]) }))), coast: outlines(landAt), grid: graticule(),
       clusters: clusters.map(({ dots, greek }) => ({ greek: Math.round(greek * 100) / 100, words: dots.length, loops: around(dots) })),
     },
-    report: `${list.filter((p) => p.jerusalem).length} words at Jerusalem, ${list.filter((p) => p.central && !p.loose && !p.jerusalem).length} used everywhere round them, ${list.filter((p) => p.loose).length} scattered over the lands, ${list.filter((p) => !p.central && !p.loose).length} at other places they are used, ${clusters.length} clusters; half within ${Math.round(moved[moved.length >> 1])} units of their place, the furthest ${Math.round(moved.at(-1))}`,
+    report: `${list.filter((p) => p.jerusalem && !p.loose).length} words at Jerusalem, ${list.filter((p) => p.about && !p.loose).length} up and down Israel, ${list.filter((p) => p.central && !p.loose && !p.jerusalem && !p.about).length} used everywhere, ${list.filter((p) => p.loose).length} scattered over the lands, ${list.filter((p) => !p.central && !p.loose).length} at other places they are used, ${clusters.length} clusters; half within ${Math.round(moved[moved.length >> 1])} units of their place, the furthest ${Math.round(moved.at(-1))}`,
   };
 }

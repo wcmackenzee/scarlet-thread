@@ -1,10 +1,668 @@
-# Where each passage of the Gospels and Acts takes place, or where its words were spoken. TAB between:
-# the first verse of the passage, which runs on to the next row or the end of the book; the place, as
-# named in data/raw/places.jsonl (- for none); how it is known; and a note (. for none).
+# Where each passage of the Bible takes place, or where its words were spoken; the letters and
+# Revelation are not here, and count for where they were sent. TAB between: the first verse of the
+# passage, which runs on to the next row or the end of the book; the place, as named in
+# data/raw/places.jsonl (- for none); how it is known; and a note (. for none).
 #
 # text: the passage or its chapter says so. context: from the verses before and after, or the same
-# event in another Gospel, as noted. guess: the Bible does not say; the likeliest region.
+# event elsewhere, as noted. guess: the Bible does not say; the likeliest region.
+# heading: sayings and prophecy whose setting only the book as a whole gives.
+# none: lists, borders, speeches about other nations, and songs, sayings and prophecy whose place the
+# Bible does not give. Those verses count for the places they name.
 # Drafted by an AI and not yet reviewed by a person.
+Gen 1:1	-	none	.
+Gen 2:4	Eden 1	text	.
+Gen 4:1	-	none	.
+Gen 8:4	Ararat	text	.
+Gen 9:18	-	none	.
+Gen 11:1	Shinar	text	.
+Gen 11:10	-	none	.
+Gen 11:27	Ur 1	text	.
+Gen 11:31	Haran	text	.
+Gen 12:5	Shechem	text	.
+Gen 12:8	Bethel 1	text	.
+Gen 12:10	Egypt	text	.
+Gen 13:3	Bethel 1	text	.
+Gen 13:18	Hebron	text	.
+Gen 14:1	Valley of Siddim	text	.
+Gen 14:13	Mamre	text	.
+Gen 14:14	Dan	text	.
+Gen 14:17	Salem	text	.
+Gen 15:1	Hebron	context	13:18
+Gen 16:7	Beer-lahai-roi	text	.
+Gen 16:15	Hebron	context	13:18
+Gen 18:1	Mamre	text	.
+Gen 19:1	Sodom	text	.
+Gen 19:30	Zoar	text	.
+Gen 20:1	Gerar	text	.
+Gen 21:1	Gerar	context	.
+Gen 21:14	Beersheba 2	text	.
+Gen 22:1	Beersheba 2	context	22:19
+Gen 22:3	Jerusalem	context	Moriah, 2 Chronicles 3:1
+Gen 22:19	Beersheba 2	text	.
+Gen 23:1	Hebron	text	.
+Gen 24:1	Hebron	context	.
+Gen 24:10	Mesopotamia	text	.
+Gen 24:62	Beer-lahai-roi	text	.
+Gen 25:1	-	none	.
+Gen 25:7	Machpelah	text	.
+Gen 25:11	Beer-lahai-roi	text	.
+Gen 25:12	-	none	.
+Gen 25:19	Beer-lahai-roi	context	25:11
+Gen 26:1	Gerar	text	.
+Gen 26:23	Beersheba 2	text	.
+Gen 27:1	Beersheba 2	context	28:10
+Gen 28:10	Bethel 1	text	.
+Gen 29:1	Haran	text	.
+Gen 30:1	Paddan-aram	context	31:18
+Gen 31:21	Gilead 1	text	.
+Gen 32:1	Mahanaim	text	.
+Gen 32:22	Penuel	text	.
+Gen 33:1	Penuel	context	.
+Gen 33:17	Succoth 1	text	.
+Gen 33:18	Shechem	text	.
+Gen 35:6	Bethel 1	text	.
+Gen 35:16	Ephrath	text	.
+Gen 35:22	Hebron	text	.
+Gen 36:1	Edom	text	.
+Gen 37:1	Hebron	context	37:14
+Gen 37:12	Shechem	text	.
+Gen 37:17	Dothan	text	.
+Gen 37:31	Hebron	context	.
+Gen 38:1	Adullam	text	.
+Gen 38:12	Enaim	text	.
+Gen 38:24	Adullam	context	.
+Gen 39:1	Egypt	text	.
+Gen 42:1	Hebron	context	37:14
+Gen 42:5	Egypt	text	.
+Gen 42:29	Hebron	context	.
+Gen 43:15	Egypt	text	.
+Gen 45:25	Hebron	context	.
+Gen 46:1	Beersheba 1	text	.
+Gen 46:5	Egypt	text	.
+Gen 50:10	Atad	text	.
+Gen 50:13	Machpelah	text	.
+Gen 50:14	Egypt	text	.
+Exod 1:1	Egypt	text	.
+Exod 2:15	Midian	text	.
+Exod 3:1	Mount Horeb	text	.
+Exod 4:18	Midian	text	.
+Exod 4:27	Mount Horeb	context	the mountain of God
+Exod 4:29	Egypt	context	.
+Exod 13:17	Succoth 2	text	.
+Exod 14:1	Pi-hahiroth	text	.
+Exod 14:15	Red Sea 1	context	13:18
+Exod 15:1	Red Sea 1	text	.
+Exod 15:22	Marah	text	.
+Exod 15:27	Elim	text	.
+Exod 16:1	Sin	text	.
+Exod 17:1	Rephidim	text	.
+Exod 18:1	Mount Sinai	context	the mountain of God
+Exod 19:1	Mount Sinai	text	.
+Lev 1:1	Mount Sinai	text	7:38 and 27:34
+Num 1:1	Wilderness of Sinai	text	.
+Num 11:1	Taberah	text	.
+Num 11:4	Kibroth-hattaavah	text	.
+Num 11:35	Hazeroth	text	.
+Num 12:16	Paran	text	.
+Num 13:21	Hebron	text	the spies
+Num 13:25	Kadesh-barnea	text	.
+Num 14:40	Hormah	text	.
+Num 15:1	Kadesh-barnea	guess	in the wilderness: the Bible does not say where
+Num 20:1	Kadesh-barnea	text	.
+Num 20:22	Mount Hor 1	text	.
+Num 21:1	Hormah	text	.
+Num 21:4	Mount Hor 1	text	.
+Num 21:10	-	none	.
+Num 21:21	Heshbon	text	.
+Num 21:33	Edrei 1	text	.
+Num 22:1	Moab 2	text	.
+Num 22:5	Pethor	text	.
+Num 22:21	Moab 1	text	.
+Num 22:41	Bamoth-baal	text	.
+Num 23:14	Pisgah	text	.
+Num 23:27	Peor	text	.
+Num 25:1	Shittim	text	.
+Num 26:1	Moab 2	text	.
+Num 33:1	-	none	the stages of the journey
+Num 33:50	Moab 2	text	.
+Num 34:1	-	none	the borders
+Num 35:1	Moab 2	text	.
+Deut 1:1	Moab 2	text	.
+Deut 34:1	Mount Nebo	text	.
+Josh 1:1	Shittim	context	2:1
+Josh 2:1	Jericho 1	text	.
+Josh 2:23	Shittim	context	.
+Josh 3:1	Jordan	text	.
+Josh 4:19	Gilgal 1	text	.
+Josh 5:13	Jericho 1	text	.
+Josh 7:1	Ai 1	text	.
+Josh 7:6	Gilgal 1	context	9:6
+Josh 7:24	Valley of Achor	text	.
+Josh 8:1	Ai 1	text	.
+Josh 8:30	Mount Ebal	text	.
+Josh 9:1	-	none	.
+Josh 9:3	Gilgal 1	text	.
+Josh 9:16	Gibeon	text	.
+Josh 10:1	Gibeon	text	.
+Josh 10:10	Beth-horon	text	.
+Josh 10:15	Makkedah	text	.
+Josh 10:29	Libnah 1	text	.
+Josh 10:31	Lachish	text	.
+Josh 10:34	Eglon	text	.
+Josh 10:36	Hebron	text	.
+Josh 10:38	Debir 1	text	.
+Josh 10:40	-	none	.
+Josh 11:1	Waters of Merom	text	.
+Josh 11:10	Hazor 1	text	.
+Josh 11:16	-	none	.
+Josh 14:6	Gilgal 1	text	.
+Josh 14:13	Hebron	text	.
+Josh 15:1	-	none	the lands of the tribes
+Josh 18:1	Shiloh	text	.
+Josh 18:11	-	none	.
+Josh 19:51	Shiloh	text	.
+Josh 20:7	-	none	.
+Josh 21:1	Shiloh	text	.
+Josh 21:4	-	none	.
+Josh 22:1	Shiloh	text	.
+Josh 22:10	Jordan	text	.
+Josh 22:12	Shiloh	text	.
+Josh 22:13	Gilead 1	text	.
+Josh 23:1	-	none	.
+Josh 24:1	Shechem	text	.
+Josh 24:29	Timnath-heres	text	.
+Josh 24:32	Shechem	text	.
+Judg 1:1	-	none	.
+Judg 2:1	Bochim	text	.
+Judg 2:6	-	none	.
+Judg 3:12	City of Palms 1	text	.
+Judg 3:26	Seirah	text	.
+Judg 3:28	Jordan	text	.
+Judg 3:31	-	none	.
+Judg 4:4	Bethel 1	text	.
+Judg 4:6	Mount Tabor	text	.
+Judg 4:13	Kishon	text	.
+Judg 4:17	Zaanannim	context	4:11
+Judg 5:1	Kishon	text	.
+Judg 6:1	-	none	.
+Judg 6:11	Ophrah 2	text	.
+Judg 6:33	Valley of Jezreel	text	.
+Judg 7:1	Valley of Jezreel	context	6:33
+Judg 7:24	Jordan	text	.
+Judg 8:4	Jordan	text	.
+Judg 8:5	Succoth 1	text	.
+Judg 8:8	Penuel	text	.
+Judg 8:10	Jogbehah	text	.
+Judg 8:13	Succoth 1	text	.
+Judg 8:18	-	none	.
+Judg 8:22	Ophrah 2	text	.
+Judg 9:1	Shechem	text	.
+Judg 9:7	Mount Gerizim	text	.
+Judg 9:22	Shechem	text	.
+Judg 9:50	Thebez	text	.
+Judg 9:56	Shechem	text	.
+Judg 10:1	-	none	.
+Judg 10:17	Mizpah 1	text	.
+Judg 11:1	Tob	text	.
+Judg 11:4	Gilead 1	text	.
+Judg 11:11	Mizpah 1	text	.
+Judg 11:12	Ammon	text	.
+Judg 11:29	Mizpah 1	text	.
+Judg 11:32	Ammon	text	.
+Judg 11:34	Mizpah 1	text	.
+Judg 12:1	Gilead 1	text	.
+Judg 12:5	Jordan	text	.
+Judg 12:7	-	none	.
+Judg 13:1	Zorah	text	.
+Judg 14:1	Timnah 1	text	.
+Judg 14:19	Ashkelon	text	.
+Judg 15:1	Timnah 1	text	.
+Judg 15:8	Etam 1	text	.
+Judg 15:9	Lehi	text	.
+Judg 16:1	Gaza	text	.
+Judg 16:4	Zorah	context	the valley of Sorek
+Judg 16:21	Gaza	text	.
+Judg 17:1	Mount Ephraim	context	the hills of Ephraim
+Judg 18:1	-	none	.
+Judg 18:2	Mount Ephraim	context	.
+Judg 18:7	Dan	text	.
+Judg 18:11	Mount Ephraim	context	.
+Judg 18:27	Dan	text	.
+Judg 19:1	Bethlehem 1	text	.
+Judg 19:10	Gibeah 1	text	.
+Judg 20:1	Mizpah 3	text	.
+Judg 20:12	Gibeah 1	text	.
+Judg 20:18	Bethel 1	text	.
+Judg 20:19	Gibeah 1	text	.
+Judg 20:45	Rimmon 1	text	.
+Judg 21:1	Bethel 1	text	.
+Judg 21:8	Jabesh-gilead	text	.
+Judg 21:12	Shiloh	text	.
+Ruth 1:1	Moab 1	text	.
+Ruth 1:19	Bethlehem 1	text	.
+Ruth 2:1	Bethlehem 1	text	.
+Ruth 4:18	-	none	.
+1Sam 1:1	Shiloh	text	.
+1Sam 1:19	Ramah 4	text	.
+1Sam 1:24	Shiloh	text	.
+1Sam 4:1	Ebenezer 1	text	.
+1Sam 4:12	Shiloh	text	.
+1Sam 5:1	Ashdod	text	.
+1Sam 5:8	Gath 1	text	.
+1Sam 5:10	Ekron	text	.
+1Sam 6:1	Ekron	context	.
+1Sam 6:12	Beth-shemesh 1	text	.
+1Sam 6:21	Kiriath-jearim	text	.
+1Sam 7:3	Mizpah 3	text	.
+1Sam 7:15	Ramah 4	text	.
+1Sam 9:1	Gibeah 1	context	10:26
+1Sam 9:5	Ramah 4	context	7:17
+1Sam 10:5	Gibeah 1	text	.
+1Sam 10:17	Mizpah 3	text	.
+1Sam 10:26	Gibeah 1	text	.
+1Sam 11:1	Jabesh-gilead	text	.
+1Sam 11:14	Gilgal 1	text	.
+1Sam 13:1	Michmash	text	.
+1Sam 13:4	Gilgal 1	text	.
+1Sam 13:15	Gibeah 1	text	.
+1Sam 13:16	Michmash	text	.
+1Sam 14:47	-	none	.
+1Sam 15:1	Gibeah 1	context	.
+1Sam 15:4	Amalek	text	.
+1Sam 15:12	Gilgal 1	text	.
+1Sam 15:34	Ramah 4	text	.
+1Sam 16:1	Bethlehem 1	text	.
+1Sam 16:14	Gibeah 1	context	15:34
+1Sam 17:1	Valley of Elah	text	.
+1Sam 17:12	Bethlehem 1	text	.
+1Sam 17:19	Valley of Elah	text	.
+1Sam 18:1	Gibeah 1	context	15:34
+1Sam 19:18	Ramah 4	text	.
+1Sam 20:1	Gibeah 1	context	15:34
+1Sam 21:1	Nob	text	.
+1Sam 21:10	Gath 1	text	.
+1Sam 22:1	Adullam	text	.
+1Sam 22:3	Moab 1	text	.
+1Sam 22:6	Gibeah 1	text	.
+1Sam 22:19	Nob	text	.
+1Sam 23:1	Keilah	text	.
+1Sam 23:14	Wilderness of Ziph	text	.
+1Sam 23:24	Wilderness of Maon	text	.
+1Sam 23:29	Engedi	text	.
+1Sam 25:1	Carmel 1	text	.
+1Sam 26:1	Hachilah	text	.
+1Sam 27:1	Gath 1	text	.
+1Sam 27:6	Ziklag	text	.
+1Sam 28:1	Gath 1	context	.
+1Sam 28:3	Mount Gilboa	text	.
+1Sam 28:7	En-dor	text	.
+1Sam 29:1	Jezreel 2	text	.
+1Sam 30:1	Ziklag	text	.
+1Sam 30:9	Besor	text	.
+1Sam 30:26	Ziklag	text	.
+1Sam 31:1	Mount Gilboa	text	.
+1Sam 31:10	Beth-shan	text	.
+1Sam 31:11	Jabesh-gilead	text	.
+2Sam 1:1	Ziklag	text	.
+2Sam 2:1	Hebron	text	.
+2Sam 2:8	Mahanaim	text	.
+2Sam 2:12	Gibeon	text	.
+2Sam 2:32	Hebron	text	.
+2Sam 3:1	Hebron	text	.
+2Sam 4:5	Mahanaim	context	2:8
+2Sam 4:8	Hebron	text	.
+2Sam 5:6	Jerusalem	text	.
+2Sam 5:17	Valley of Rephaim	text	.
+2Sam 6:1	Kiriath-jearim	context	1 Chronicles 13:5
+2Sam 6:6	Perez-uzzah	text	.
+2Sam 6:12	City of David	text	.
+2Sam 7:1	Jerusalem	context	.
+2Sam 8:1	-	none	.
+2Sam 8:15	Jerusalem	context	.
+2Sam 9:1	Jerusalem	text	.
+2Sam 10:1	Ammon	text	.
+2Sam 10:15	Helam	text	.
+2Sam 11:1	Jerusalem	text	.
+2Sam 11:16	Rabbah 1	text	.
+2Sam 11:22	Jerusalem	context	.
+2Sam 12:26	Rabbah 1	text	.
+2Sam 13:1	Jerusalem	context	.
+2Sam 13:23	Baal-hazor	text	.
+2Sam 13:30	Jerusalem	context	.
+2Sam 13:37	Geshur	text	.
+2Sam 14:1	Jerusalem	text	.
+2Sam 15:7	Hebron	text	.
+2Sam 15:13	Jerusalem	text	.
+2Sam 15:23	Kidron	text	.
+2Sam 15:30	Mount of Olives	text	.
+2Sam 16:5	Bahurim	text	.
+2Sam 16:15	Jerusalem	text	.
+2Sam 17:17	En-rogel	text	.
+2Sam 17:22	Jordan	text	.
+2Sam 17:24	Mahanaim	text	.
+2Sam 18:1	Mahanaim	context	17:27
+2Sam 19:9	-	none	.
+2Sam 19:15	Jordan	text	.
+2Sam 19:40	Gilgal 1	text	.
+2Sam 20:3	Jerusalem	text	.
+2Sam 20:8	Gibeon	text	.
+2Sam 20:14	Abel-beth-maacah	text	.
+2Sam 20:22	Jerusalem	text	.
+2Sam 21:1	Gibeon	text	.
+2Sam 21:15	Gob	text	.
+2Sam 22:1	-	none	.
+2Sam 24:1	Jerusalem	context	.
+2Sam 24:5	-	none	.
+2Sam 24:8	Jerusalem	text	.
+1Kgs 1:1	Jerusalem	context	.
+1Kgs 1:9	En-rogel	text	.
+1Kgs 1:11	Jerusalem	context	.
+1Kgs 1:38	Gihon 2	text	.
+1Kgs 1:41	Jerusalem	context	.
+1Kgs 2:1	Jerusalem	text	.
+1Kgs 3:4	Gibeon	text	.
+1Kgs 3:15	Jerusalem	text	.
+1Kgs 4:7	-	none	.
+1Kgs 4:20	Jerusalem	context	.
+1Kgs 5:7	Tyre	text	.
+1Kgs 5:13	Lebanon	text	.
+1Kgs 5:18	Jerusalem	context	.
+1Kgs 6:1	Jerusalem	context	the temple
+1Kgs 7:1	Jerusalem	text	.
+1Kgs 9:26	Ezion-geber	text	.
+1Kgs 10:1	Jerusalem	text	.
+1Kgs 11:14	Edom	text	.
+1Kgs 11:17	Egypt	text	.
+1Kgs 11:23	Damascus	text	.
+1Kgs 11:26	Jerusalem	text	.
+1Kgs 12:1	Shechem	text	.
+1Kgs 12:18	Jerusalem	text	.
+1Kgs 12:25	Shechem	text	.
+1Kgs 12:28	Bethel 1	text	.
+1Kgs 14:1	Shiloh	text	.
+1Kgs 14:17	Tirzah	text	.
+1Kgs 14:21	Jerusalem	text	.
+1Kgs 15:16	Ramah 1	text	.
+1Kgs 15:23	Jerusalem	context	.
+1Kgs 15:25	Gibbethon	text	.
+1Kgs 15:33	Tirzah	text	.
+1Kgs 16:24	Samaria 1	text	.
+1Kgs 17:3	Cherith	text	.
+1Kgs 17:8	Zarephath	text	.
+1Kgs 18:1	Samaria 1	text	.
+1Kgs 18:19	Mount Carmel	text	.
+1Kgs 18:45	Jezreel 2	text	.
+1Kgs 19:3	Beersheba 1	text	.
+1Kgs 19:8	Mount Horeb	text	.
+1Kgs 19:19	Abel-meholah	context	19:16
+1Kgs 20:1	Samaria 1	text	.
+1Kgs 20:26	Aphek 3	text	.
+1Kgs 20:35	Samaria 1	text	.
+1Kgs 21:1	Jezreel 2	text	.
+1Kgs 22:1	Samaria 1	text	.
+1Kgs 22:29	Ramoth-gilead	text	.
+1Kgs 22:37	Samaria 1	text	.
+1Kgs 22:41	Jerusalem	text	.
+1Kgs 22:51	Samaria 1	text	.
+2Kgs 1:1	Samaria 1	text	.
+2Kgs 2:1	Gilgal 2	text	.
+2Kgs 2:2	Bethel 1	text	.
+2Kgs 2:4	Jericho 1	text	.
+2Kgs 2:6	Jordan	text	.
+2Kgs 2:15	Jericho 1	text	.
+2Kgs 2:23	Bethel 1	text	.
+2Kgs 3:1	Samaria 1	text	.
+2Kgs 3:8	Edom	text	.
+2Kgs 3:21	Moab 1	text	.
+2Kgs 4:1	-	none	.
+2Kgs 4:8	Shunem	text	.
+2Kgs 4:25	Mount Carmel	text	.
+2Kgs 4:32	Shunem	text	.
+2Kgs 4:38	Gilgal 2	text	.
+2Kgs 5:1	Syria 1	text	.
+2Kgs 5:6	Samaria 1	text	.
+2Kgs 5:14	Jordan	text	.
+2Kgs 5:19	Samaria 1	context	.
+2Kgs 6:1	Jordan	text	.
+2Kgs 6:8	Dothan	text	.
+2Kgs 6:19	Samaria 1	text	.
+2Kgs 8:1	Samaria 1	context	.
+2Kgs 8:7	Damascus	text	.
+2Kgs 8:16	Jerusalem	text	.
+2Kgs 8:28	Ramoth-gilead	text	.
+2Kgs 8:29	Jezreel 2	text	.
+2Kgs 9:1	Ramoth-gilead	text	.
+2Kgs 9:14	Jezreel 2	text	.
+2Kgs 9:27	Megiddo	text	.
+2Kgs 9:30	Jezreel 2	text	.
+2Kgs 10:1	Samaria 1	text	.
+2Kgs 10:12	Beth-eked	text	.
+2Kgs 10:17	Samaria 1	text	.
+2Kgs 10:32	-	none	.
+2Kgs 10:34	Samaria 1	text	.
+2Kgs 11:1	Jerusalem	context	the temple
+2Kgs 12:1	Jerusalem	text	.
+2Kgs 13:1	Samaria 1	text	.
+2Kgs 14:1	Jerusalem	text	.
+2Kgs 14:7	Valley of Salt	text	.
+2Kgs 14:8	Jerusalem	context	.
+2Kgs 14:11	Beth-shemesh 1	text	.
+2Kgs 14:13	Jerusalem	text	.
+2Kgs 14:23	Samaria 1	text	.
+2Kgs 15:1	Jerusalem	text	.
+2Kgs 15:8	Samaria 1	text	.
+2Kgs 15:32	Jerusalem	text	.
+2Kgs 16:9	Damascus	text	.
+2Kgs 16:12	Jerusalem	context	the temple
+2Kgs 17:1	Samaria 1	text	.
+2Kgs 18:1	Jerusalem	text	.
+2Kgs 18:9	Samaria 1	text	.
+2Kgs 18:13	Lachish	text	.
+2Kgs 18:17	Jerusalem	text	.
+2Kgs 19:8	Libnah 1	text	.
+2Kgs 19:14	Jerusalem	text	.
+2Kgs 19:36	Nineveh	text	.
+2Kgs 20:1	Jerusalem	context	.
+2Kgs 21:1	Jerusalem	text	.
+2Kgs 23:15	Bethel 1	text	.
+2Kgs 23:19	Samaria 1	text	.
+2Kgs 23:21	Jerusalem	text	.
+2Kgs 23:29	Megiddo	text	.
+2Kgs 23:30	Jerusalem	text	.
+2Kgs 23:33	Riblah 1	text	.
+2Kgs 23:35	Jerusalem	text	.
+2Kgs 25:6	Riblah 1	text	.
+2Kgs 25:8	Jerusalem	text	.
+2Kgs 25:20	Riblah 1	text	.
+2Kgs 25:22	Mizpah 3	text	.
+2Kgs 25:26	Egypt	text	.
+2Kgs 25:27	Babylon 1	text	.
+1Chr 1:1	-	none	the family lines
+1Chr 10:1	Mount Gilboa	text	.
+1Chr 10:11	Jabesh-gilead	text	.
+1Chr 10:13	-	none	.
+1Chr 11:1	Hebron	text	.
+1Chr 11:4	Jerusalem	text	.
+1Chr 11:10	-	none	.
+1Chr 12:1	Ziklag	text	.
+1Chr 12:23	Hebron	text	.
+1Chr 13:5	Kiriath-jearim	text	.
+1Chr 13:9	Perez-uzzah	text	.
+1Chr 14:1	Jerusalem	text	.
+1Chr 14:8	Valley of Rephaim	text	.
+1Chr 15:1	City of David	text	.
+1Chr 16:1	Jerusalem	context	15:29
+1Chr 16:39	Gibeon	text	.
+1Chr 16:43	Jerusalem	context	.
+1Chr 18:1	-	none	.
+1Chr 18:14	Jerusalem	context	.
+1Chr 19:1	Ammon	text	.
+1Chr 19:16	-	none	.
+1Chr 20:1	Rabbah 1	text	.
+1Chr 20:4	Gezer	text	.
+1Chr 21:1	Jerusalem	context	21:4
+1Chr 21:15	Jerusalem	text	.
+1Chr 22:1	Jerusalem	context	the temple site
+2Chr 1:1	Gibeon	text	.
+2Chr 1:14	Jerusalem	text	.
+2Chr 2:11	Tyre	text	.
+2Chr 2:17	Jerusalem	context	.
+2Chr 3:1	Jerusalem	text	.
+2Chr 8:1	-	none	.
+2Chr 8:11	Jerusalem	text	.
+2Chr 8:17	Ezion-geber	text	.
+2Chr 9:1	Jerusalem	text	.
+2Chr 10:1	Shechem	text	.
+2Chr 11:1	Jerusalem	text	.
+2Chr 13:3	Bethel 1	context	13:19
+2Chr 13:22	Jerusalem	context	.
+2Chr 14:9	Mareshah	text	.
+2Chr 14:13	Gerar	text	.
+2Chr 14:15	Jerusalem	text	.
+2Chr 16:1	Ramah 1	text	.
+2Chr 16:7	Jerusalem	context	.
+2Chr 18:1	Samaria 1	text	.
+2Chr 18:28	Ramoth-gilead	text	.
+2Chr 19:1	Jerusalem	text	.
+2Chr 20:20	Tekoa	text	.
+2Chr 20:27	Jerusalem	text	.
+2Chr 20:35	Ezion-geber	text	.
+2Chr 21:1	Jerusalem	text	.
+2Chr 22:5	Ramoth-gilead	text	.
+2Chr 22:6	Jezreel 2	text	.
+2Chr 22:10	Jerusalem	context	.
+2Chr 25:11	Valley of Salt	text	.
+2Chr 25:14	Jerusalem	context	.
+2Chr 25:21	Beth-shemesh 1	text	.
+2Chr 25:23	Jerusalem	text	.
+2Chr 28:6	-	none	.
+2Chr 28:8	Samaria 1	text	.
+2Chr 28:16	Jerusalem	context	.
+2Chr 33:11	Babylon 1	text	.
+2Chr 33:13	Jerusalem	text	.
+2Chr 35:20	Megiddo	text	.
+2Chr 35:24	Jerusalem	text	.
+2Chr 36:20	Babylon 1	text	.
+2Chr 36:22	Persia	text	.
+Ezra 1:1	Persia	text	.
+Ezra 1:5	Babylonia	text	.
+Ezra 2:1	-	none	.
+Ezra 2:68	Jerusalem	text	.
+Ezra 6:1	Babylonia	text	.
+Ezra 6:13	Jerusalem	context	the temple
+Ezra 7:1	Babylonia	text	.
+Ezra 8:15	Ahava	text	.
+Ezra 8:32	Jerusalem	text	.
+Ezra 9:1	Jerusalem	text	.
+Neh 1:1	Susa	text	.
+Neh 2:1	Susa	context	1:1
+Neh 2:11	Jerusalem	text	.
+Neh 7:6	-	none	.
+Neh 7:70	Jerusalem	context	.
+Neh 8:1	Jerusalem	text	.
+Neh 11:25	-	none	.
+Neh 12:27	Jerusalem	text	.
+Esth 1:1	Susa	text	.
+Job 1:1	Uz	text	.
+Ps 1:1	-	none	.
+Ps 120:1	Jerusalem	heading	the songs of going up
+Ps 135:1	-	none	.
+Ps 137:1	Babylon 1	text	.
+Ps 138:1	-	none	.
+Prov 1:1	-	none	.
+Eccl 1:1	Jerusalem	heading	the Preacher was king in Jerusalem
+Song 1:1	-	none	.
+Isa 1:1	Jerusalem	heading	.
+Isa 6:1	Jerusalem	context	the temple
+Isa 7:1	Jerusalem	text	.
+Isa 9:1	Jerusalem	heading	.
+Isa 13:1	-	none	against the nations
+Isa 22:1	Jerusalem	heading	.
+Isa 23:1	-	none	.
+Isa 28:14	Jerusalem	heading	.
+Isa 34:1	-	none	.
+Isa 36:1	Lachish	text	.
+Isa 36:2	Jerusalem	text	.
+Isa 37:8	Libnah 1	text	.
+Isa 37:14	Jerusalem	text	.
+Isa 37:37	Nineveh	text	.
+Isa 38:1	Jerusalem	context	.
+Isa 40:1	-	none	.
+Jer 1:1	Anathoth	text	.
+Jer 2:1	Jerusalem	heading	.
+Jer 7:1	Jerusalem	context	the temple gate, 26:2
+Jer 8:1	Jerusalem	heading	.
+Jer 18:1	Jerusalem	context	the potter's house
+Jer 21:1	Jerusalem	text	.
+Jer 23:1	Jerusalem	heading	.
+Jer 24:1	Jerusalem	text	.
+Jer 25:15	-	none	against the nations
+Jer 26:1	Jerusalem	text	.
+Jer 30:1	-	none	.
+Jer 32:1	Jerusalem	text	.
+Jer 39:5	Riblah 1	text	.
+Jer 39:8	Jerusalem	text	.
+Jer 40:1	Ramah 1	text	.
+Jer 40:6	Mizpah 3	text	.
+Jer 41:11	Gibeon	text	.
+Jer 41:17	Bethlehem 1	text	.
+Jer 42:1	Bethlehem 1	context	41:17
+Jer 43:7	Tahpanhes	text	.
+Jer 44:1	Egypt	text	.
+Jer 45:1	Jerusalem	context	36:4
+Jer 46:1	-	none	against the nations
+Jer 51:59	Babylon 1	text	.
+Jer 52:1	Jerusalem	text	.
+Jer 52:9	Riblah 1	text	.
+Jer 52:12	Jerusalem	text	.
+Jer 52:26	Riblah 1	text	.
+Jer 52:28	-	none	.
+Jer 52:31	Babylon 1	text	.
+Lam 1:1	Jerusalem	text	.
+Ezek 1:1	Chebar	text	.
+Ezek 8:1	Chebar	context	3:15
+Ezek 8:3	Jerusalem	text	in a vision
+Ezek 11:24	Chebar	context	3:15
+Ezek 25:1	-	none	against the nations
+Ezek 33:1	Chebar	context	3:15
+Ezek 35:1	Mount Seir 1	text	.
+Ezek 36:1	Chebar	context	3:15
+Ezek 38:1	-	none	.
+Ezek 40:1	Jerusalem	context	the temple, in a vision
+Ezek 47:13	-	none	the borders
+Ezek 48:30	Jerusalem	context	.
+Dan 1:1	Jerusalem	text	.
+Dan 1:3	Babylon 1	text	.
+Dan 8:1	Susa	text	.
+Dan 9:1	Babylon 1	context	.
+Dan 10:1	Tigris	text	.
+Dan 11:1	Tigris	context	10:4
+Dan 12:1	Tigris	context	10:4
+Hos 1:1	-	none	.
+Joel 1:1	Jerusalem	heading	2:15
+Joel 3:1	Valley of Jehoshaphat	text	.
+Amos 1:1	-	none	against the nations
+Amos 3:1	Samaria 1	text	.
+Amos 4:4	Bethel 1	text	.
+Amos 6:1	Samaria 1	text	.
+Amos 7:1	Bethel 1	text	.
+Amos 8:1	Bethel 1	context	7:13
+Amos 9:7	-	none	.
+Obad 1:1	Edom	text	.
+Jonah 1:1	Joppa	text	.
+Jonah 1:4	Great Sea	context	.
+Jonah 3:1	Nineveh	text	.
+Mic 1:1	-	none	.
+Nah 1:1	Nineveh	text	.
+Hab 1:1	-	none	.
+Zeph 1:1	Jerusalem	heading	.
+Zeph 2:4	-	none	against the nations
+Zeph 3:1	Jerusalem	heading	.
+Hag 1:1	Jerusalem	context	the temple
+Zech 1:1	Jerusalem	context	1:12
+Zech 9:1	-	none	.
+Zech 12:1	Jerusalem	heading	.
+Mal 1:1	Jerusalem	heading	the temple
 Matt 1:1	-	none	.
 Matt 1:18	Nazareth	context	Luke 1:26
 Matt 2:1	Jerusalem	text	.

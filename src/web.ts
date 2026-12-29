@@ -9,18 +9,21 @@ type Rect = { left: number; top: number; right: number; bottom: number };
 
 const NODE_VS = `#version 300 es
 layout(location=0) in vec2 pos; layout(location=1) in float size; layout(location=2) in float kind; layout(location=3) in float state;
-uniform vec2 view; uniform vec3 cam; uniform float grow, dpr, focused;
+uniform vec2 view; uniform vec3 cam; uniform float grow, dpr, focused, least, thin;
 uniform vec3 hebrew, greek, verse, thread;
 out vec4 color; out float round_; out float px; flat out float ring;
 void main() {
   gl_Position = vec4((pos * cam.z + cam.xy) / view * vec2(2, -2) + vec2(-1, 1), 0, 1);
   bool grammar = kind > 2.5, isVerse = !grammar && kind > 1.5, lit = state > 0.5;
-  float r = max(size * grow, isVerse ? 0.75 : 0.8);
+  // Seen from far off, words are smaller than a dot can be drawn: the rarer, the fainter.
+  float r = max(size * grow, isVerse ? 0.75 : least);
+  float full = isVerse || lit ? 1.0 : mix(min(1.0, size * grow / least), 1.0, thin);
   if (lit) r = isVerse ? max(r, 3.0) : max(r, 5.0);
   if (state > 1.5) r += 3.0;
   px = 2.0 * (r + 1.0) * dpr; gl_PointSize = px;
   vec3 c = isVerse ? (lit ? thread : verse) : (grammar ? kind - 3.0 : kind) > 0.5 ? greek : hebrew;
   color = vec4(c, focused > 0.5 && !lit ? (isVerse ? 0.3 : 0.16) : isVerse && !lit ? 0.75 : grammar && !lit ? 0.4 : 1.0);
+  color.a *= full;
   round_ = isVerse ? 0.0 : 1.0; ring = state > 1.5 ? 1.0 : 0.0;
 }`;
 const NODE_FS = `#version 300 es
@@ -330,6 +333,7 @@ export class Web {
       const v = this.nodes.u; gl.useProgram(this.nodes.p);
       gl.uniform2f(v('view'), this.w, this.h); gl.uniform3f(v('cam'), cam.x, cam.y, cam.s);
       gl.uniform1f(v('grow'), this.grow()); gl.uniform1f(v('dpr'), this.dpr); gl.uniform1f(v('focused'), focused ? 1 : 0);
+      gl.uniform1f(v('least'), Math.min(0.8, Math.max(0.35, cam.s * 2.5))); gl.uniform1f(v('thin'), Math.min(1, cam.s / 0.32));
       for (const c of ['hebrew', 'greek', 'verse', 'thread', 'ground']) gl.uniform3fv(v(c), this.colors[c]);
       gl.bindVertexArray(this.nodeVao); gl.drawArrays(gl.POINTS, 0, this.size.length);
       gl.bindVertexArray(null);
