@@ -10,7 +10,7 @@ It is written for anyone who maintains the site, adds meanings, or reviews them.
 - Most are drafts written by an AI model (Claude). **No reader of Hebrew or Greek has reviewed them.**
 - Each draft is tested by computer against three Japanese Bibles: the 口語訳, the 文語訳 and the フリーダム・バイブル. The test asks whether any of them uses that wording in the verses where the word occurs.
 - The test is good at catching a meaning that belongs to a different word. It cannot judge nuance, and it often cannot confirm a right meaning either.
-- The longer dictionary entries are being translated too. So far 2,953 of 14,526 are done, those of the most used words. [They are drafts that no test covers](#the-dictionary-entries).
+- The longer dictionary entries are being translated too. So far 3,694 of 14,526 are done, those of the most used words. [They are drafts that no test covers](#the-dictionary-entries).
 - The site marks every draft as a draft, whether or not it passes. Where a meaning has several parts and only some pass, it names those. Parts with weaker evidence, from a related word, get a separate note that does not call them confirmed.
 
 ## Where a meaning comes from
@@ -257,8 +257,8 @@ Under **Dictionary entry**, the site shows what the lexicon says about a word. I
 
 | Entries | Words | Share of all word uses |
 | --- | ---: | ---: |
-| In Japanese: all 2,203 words used 20 times or more, and 750 others | 2,953 | 89.6% |
-| Still in English, with a note that says so | 11,573 | 10.4% |
+| In Japanese: all 2,861 words used 14 times or more, and 833 others | 3,694 | 92.0% |
+| Still in English, with a note that says so | 10,832 | 8.0% |
 
 **These translations are drafts written by an AI model (Claude), and nobody has reviewed them.** The site says so above each one, and gives the English original below it. The test described on this page does not cover them.
 
@@ -266,7 +266,7 @@ An entry is translated line by line, by `scripts/lib/entries.mjs`:
 
 1. The computer takes out the Bible references, the Hebrew and Greek words, and the names that have a Strong's number, and puts them back afterwards. They are never retyped. References get Japanese book names, and names the spelling used on the site.
 2. Whatever has a fixed form is translated by rules: lines such as "son of: …", grammar notes ("with accusative"), works and authors cited, and names inside a phrase. The rules are in `scripts/lib/entry-formulas.mjs`.
-3. Every other phrase is translated once, in `data/ja-entries.tsv`, and used wherever it occurs. There are 12,258 so far. A phrase that needs another translation for one word has a line of its own, with the number in front: `H0168:home`. There are 37 of these.
+3. Every other phrase is translated once, in `data/ja-entries.tsv`, and used wherever it occurs. There are 14,372 so far. A phrase that needs another translation for one word has a line of its own, with the number in front: `H0168:home`. There are 37 of these.
 
 An entry appears in Japanese only when every line of it is translated, so no entry mixes the two languages. The titles of reference works keep their usual abbreviations, such as "Cremer" and "MM, VGT".
 
@@ -279,7 +279,7 @@ To translate more:
 3. `npm run ja:entries -- --add FILE` checks the lines and adds them. `npm run ja:entries` shows how much is done.
 4. Run `npm run data` and `npm test`, and update the figures here.
 
-About 22,000 phrases are left.
+About 19,900 phrases are left.
 
 ## Questions for the next revision
 
