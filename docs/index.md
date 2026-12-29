@@ -40,7 +40,7 @@ Scarlet Thread has not checked what these sites say, and is not run by any of th
 
 The Bible runs clockwise round the ring, from Genesis at the top. Each spoke is a chapter.
 
-Inside the ring is a map of the Bible's world, from Spain to India and from the Black Sea to Cush. Jerusalem is at the centre, with six names of God around it. Words stand near the places their verses name: Pharaoh in Egypt, "tongue" at Corinth. The larger groups away from Israel are outlined. Common words used everywhere fill the centre. Rarer words with no place of their own are scattered over the lands, towards the book they are found in most: Greek over Europe and Anatolia and Hebrew over the rest, mixing where they meet. [The map and the data](map-and-data.md) explains how each place is chosen.
+Inside the ring is a map of the Bible's world, from Spain to India and from the Black Sea to Cush. Jerusalem is at the centre, with six names of God around it. Words stand near where they are used: "crucify" at Jerusalem, "parable" in Galilee, Pharaoh in Egypt, "tongue" at Corinth. The larger groups away from Israel are outlined. Common words used everywhere lie round Israel. Rarer words with no place of their own are scattered over the lands, towards the book they are found in most: Greek over Europe and Anatolia and Hebrew over the rest, mixing where they meet. [The map and the data](map-and-data.md) explains how each place is chosen.
 
 Lines between two words join Hebrew and Greek:
 

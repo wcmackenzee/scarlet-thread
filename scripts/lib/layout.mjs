@@ -1,8 +1,8 @@
 // Where every node sits. The Bible runs clockwise round a ring from Genesis (top): each chapter
 // is a spoke, its verses stepping outwards, with gaps between the parts of the Bible. Inside the
 // ring lies a map (globe.mjs) with Jerusalem at its centre and the names of God round it. Each
-// word stands as near as there is room to where it is used (places.mjs); common words
-// used everywhere fill the centre, and rarer ones that belong nowhere in particular are scattered
+// word stands as near as there is room to where it is used (places.mjs), those of Jerusalem at
+// the centre; common words used everywhere lie loosely round Israel, and rarer ones that belong nowhere in particular are scattered
 // over the lands, towards their books. Grammar words keep to a band between the map and the ring.
 import { wordRadius } from '../../src/size.ts';
 import { NT_START, SECTIONS } from './books.mjs';
@@ -18,6 +18,9 @@ const BAND = [958, 990];
 const NAMES_AT = 138;
 const GAP_BETWEEN = 0.5; // least space between two dots
 const LOOSE = 60; // words used in fewer verses than this, and at no place in particular, are scattered over the lands
+const FEW = 5; // words used in fewer verses than this stand at a place in Israel only if their own verses tell of it
+const USED = 20; // from this many verses, a word of Israel chooses its spot ahead of the rarer ones
+const KNOWN = 0.4; // how much of a word's use must be known to be at a place in Israel for it to belong there
 const FAR = 300; // km from Jerusalem beyond which words form clusters of their own
 const JOIN = 11; const LEAST = 14; // the widest gap within a cluster, and the fewest words in one
 // The names of God, clockwise from the top: YHWH facing Christ, the two words for God side by side.
@@ -108,6 +111,15 @@ function nearest(words, spots) {
   return at;
 }
 
+/** Words with dots of one size change places, two at a time, wherever that brings them nearer to where they belong, all told. */
+function trade(dots) {
+  const off = (p, q) => Math.hypot(p.to[0] - q.x, p.to[1] - q.y);
+  for (let k = 0, idle = 0; k < 4e6 && idle < 60 * dots.length + dots.length ** 2 / 2; k++, idle++) {
+    const p = dots[Math.floor(chance(2 * k) * dots.length)]; const q = dots[Math.floor(chance(2 * k + 1) * dots.length)];
+    if (off(p, q) + off(q, p) < off(p, p) + off(q, q) - 1e-6) { [p.i, p.to, q.i, q.to] = [q.i, q.to, p.i, p.to]; idle = 0; }
+  }
+}
+
 /**
  * Words that belong to no place in particular lie thinly over the lands, each towards the book it is
  * found in most (`homeOf`), and the rarer the more so:
@@ -172,23 +184,31 @@ export function layout(grid, words, uses, raw) {
     });
   });
 
-  // The rest. Those used everywhere, or mainly at Jerusalem, gather round the centre: Greek to the
-  // north, towards Galilee and Anatolia, Hebrew round the rest. The more a word has to do with the
-  // other language, the further it may lean across, so that the two mix gradually.
+  // The rest. Those that belong to Jerusalem stand there, Greek towards the north, Hebrew the south. The
+  // more a word has to do with the other language, the further it may lean across, so that the two mix.
   const seat = (i) => {
     const w = words[i]; const lean = toss(i); const pull = w.linked ? 1 : 0.35; const x = 40 * (toss(i + 50021) - 0.5);
     return w.greek ? [x, -65 + pull * 105 * lean ** 2] : [x, 50 - pull * 130 * lean ** 3];
   };
+  // Words used everywhere lie loosely round Israel, the most used nearest: Greek towards Anatolia, Hebrew towards Arabia.
+  const round = (i) => {
+    const w = words[i]; const often = Math.min(1, Math.log(w.verses.length / LOOSE) / 3);
+    const a = ((w.greek ? 10 : 115) + 85 * (chance(i) + chance(i + 3e6) - 1)) / 360 * TAU; const d = 290 - 130 * often + 50 * (chance(i + 4e6) - 0.5);
+    return [Math.sin(a) * d, -Math.cos(a) * d];
+  };
   const list = words.flatMap((w, i) => {
     if (w.role) return [];
-    const n = w.verses.length; const { at, place, share } = uses[i]; const km = Math.hypot(...at);
-    const everywhere = !place && ((n >= 12 && share < 0.5) || (n >= 100 && share < 0.65));
+    const n = w.verses.length; const { at, place, share, sure, told } = uses[i]; const known = told >= KNOWN; const km = Math.hypot(...at);
+    const everywhere = !place && ((n >= 12 && share < 0.4) || (n >= 100 && share < 0.65));
     const central = everywhere || (km < 30 && !(place && km > 6));
-    const bearing = Math.atan2(at[0], at[1]);
-    // Places choose first, then the most used and most local words.
-    const rank = (place ? 1000 : 0) + Math.log(n + 1) * (central ? 0.9 : 0.35 + 0.65 * share);
-    const far = !central && km >= FAR; const loose = central && !place && n < LOOSE;
-    return [{ i, n, central, loose, far, rank, r: wordRadius(n), to: central ? seat(i) : toMap(Math.min(km / 6371, reach(bearing) * 0.985), bearing) }];
+    const bearing = Math.atan2(at[0], at[1]); const own = toMap(Math.min(km / 6371, reach(bearing) * 0.985), bearing);
+    const jerusalem = central && !place && !everywhere && (known || (n >= FEW && sure >= KNOWN));
+    const far = !central && km >= FAR; const loose = !place && !far && ((n < FEW && !known) || (central && !jerusalem && n < LOOSE));
+    // Places choose first. Then the words of Israel: the well-used ones by how much of their use is known to
+    // be at their place; the rest in no order, so that they mix. Then all others, the most used and most local first.
+    const local = !place && !loose && !everywhere && !far && (jerusalem || !central);
+    const rank = local ? 500 + (n < USED ? toss(i) : 1 + Math.min(1, sure)) : (place ? 1000 : 0) + Math.log(n + 1) * (central ? 0.9 : 0.35 + 0.65 * share);
+    return [{ i, n, central, jerusalem, local, loose, far, rank, r: wordRadius(n), to: jerusalem || place ? (central ? seat(i).map((x) => x / 2) : own) : central ? round(i) : own }];
   }).sort((a, b) => b.rank - a.rank || toss(a.i) - toss(b.i));
 
   const landAt = readLand(raw);
@@ -227,6 +247,10 @@ export function layout(grid, words, uses, raw) {
     }
     taken.add(p); close(p); xy[p.i] = [p.x, p.y];
   }
+  // Rarer words of Israel trade spots with others of the same size, until each lies as near its own place as it can.
+  for (const same of Map.groupBy(list.filter((p) => p.local && p.n < USED), (p) => p.n).values()) {
+    trade(same); for (const p of same) xy[p.i] = [p.x, p.y];
+  }
   const bookOf = grid.flatMap((counts, b) => counts.flatMap((n) => Array(n).fill(b)));
   const homeOf = (i) => { // on the ring, amid the word's verses in the book that has most of them
     const books = Map.groupBy(words[i].verses, (v) => bookOf[v]); const own = [...books.values()].reduce((a, b) => (b.length > a.length ? b : a));
@@ -249,6 +273,6 @@ export function layout(grid, words, uses, raw) {
       sections, names: captions(clusters.map((c) => ({ dots: c.dots.map((p) => [p.x, p.y]) }))), coast: outlines(landAt), grid: graticule(),
       clusters: clusters.map(({ dots, greek }) => ({ greek: Math.round(greek * 100) / 100, words: dots.length, loops: around(dots) })),
     },
-    report: `${list.filter((p) => p.central && !p.loose).length} words round Jerusalem, ${list.filter((p) => p.loose).length} scattered over the lands, ${list.filter((p) => !p.central).length} at the places they are used, ${clusters.length} clusters; half within ${Math.round(moved[moved.length >> 1])} units of their place, the furthest ${Math.round(moved.at(-1))}`,
+    report: `${list.filter((p) => p.jerusalem).length} words at Jerusalem, ${list.filter((p) => p.central && !p.loose && !p.jerusalem).length} used everywhere round them, ${list.filter((p) => p.loose).length} scattered over the lands, ${list.filter((p) => !p.central && !p.loose).length} at other places they are used, ${clusters.length} clusters; half within ${Math.round(moved[moved.length >> 1])} units of their place, the furthest ${Math.round(moved.at(-1))}`,
   };
 }

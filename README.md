@@ -8,7 +8,7 @@ Every Hebrew, Aramaic and Greek word of the Bible, and every verse it appears in
 - Each word and verse links to the same place on Blue Letter Bible, Bible Hub, STEP Bible and others for deeper study.
 - English and Japanese, for the interface, book names, meanings and Bible versions (KJV, Berean Standard Bible, フリーダム・バイブル, 文語訳). `npm run dev` adds the 口語訳 with furigana, which the published site must not carry: see [Sources and rights](docs/sources.md).
 
-The Bible runs clockwise round the ring from Genesis at the top. Each spoke is a chapter. Inside the ring is a map of the Bible's world, from Spain to India and from the Black Sea to Cush, centred on Jerusalem with six names of God around it. Words stand where they are used: Pharaoh in Egypt, "tongue" at Corinth. The larger groups away from Israel are outlined. Common words used everywhere fill the centre. Rarer ones with no place of their own are scattered over the lands, towards the book they are found in most: Greek over Europe and Anatolia and Hebrew over the rest, mixing where they meet.
+The Bible runs clockwise round the ring from Genesis at the top. Each spoke is a chapter. Inside the ring is a map of the Bible's world, from Spain to India and from the Black Sea to Cush, centred on Jerusalem with six names of God around it. Words stand where they are used: "crucify" at Jerusalem, "parable" in Galilee, Pharaoh in Egypt, "tongue" at Corinth. The larger groups away from Israel are outlined. Common words used everywhere lie round Israel. Rarer ones with no place of their own are scattered over the lands, towards the book they are found in most: Greek over Europe and Anatolia and Hebrew over the rest, mixing where they meet.
 
 ## Run it
 
@@ -62,6 +62,7 @@ The source files have errors, and these correct them. The build stops if a label
 
 - `data/en-labels.tsv`: English meanings.
 - `data/word-links.tsv`: links between Greek and Hebrew words.
+- `data/scenes.tsv`: where each passage of the Gospels and Acts takes place, which decides where its words stand on the map. **Machine-drafted, not read through by a person.**
 - `TAG_FIXES`, `MISPLACED` and `HEADWORDS` in `scripts/lib/tagged.mjs`: wrong Strong's numbers, dictionary entries and headwords.
 
 [What has been checked, and what has not](docs/checks.md) says how the errors were found and what nobody has looked at yet.

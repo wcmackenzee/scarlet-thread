@@ -160,6 +160,16 @@ test('words stand where they are used', () => { // the map is 1880 across; a nam
     ['H8659', 'Spain', 'Tarshish'], ['G1100', 'Corinth', 'tongue'], ['G4516', 'Rome', 'Rome'], ['H5210', 'Assyria', 'Nineveh'],
   ]) assert.ok(apart(spot(id), place(where)) < 110, `${what} is ${Math.round(apart(spot(id), place(where)))} from ${where}`);
 });
+test('words of the Gospels stand where the events happen and the words are spoken', () => {
+  for (const [id, what] of [['G4717', 'to crucify'], ['G4716', 'cross'], ['G2411', 'temple'], ['G3957', 'Passover']]) assert.ok(apart(spot(id), [0, 0]) < 90, `${what} ${Math.round(apart(spot(id), [0, 0]))}`);
+  for (const [id, what] of [['G3850', 'parable'], ['G4687', 'to sow'], ['G3107', 'blessed'], ['G0932', 'kingdom']]) assert.ok(apart(spot(id), place('Galilee')) < 50, `${what} ${Math.round(apart(spot(id), place('Galilee')))}`);
+});
+test('every verse of the Gospels and Acts is given a place, or none on purpose, and how it is known', () => {
+  const rows = table('scenes.tsv', 4); const at = rows.map(([ref]) => { const [b, c, v] = ref.split(/[ :]/); const k = books.findIndex((x) => x.id === b); assert.ok(+v <= books[k].chapters[c - 1], ref); return [k, +c, +v]; });
+  for (const id of ['Matt', 'Mark', 'Luke', 'John', 'Acts']) assert.ok(rows.some((r) => r[0] === `${id} 1:1`), id);
+  at.forEach((a, i) => { const b = at[i - 1]; if (b) assert.ok((a[0] - b[0] || a[1] - b[1] || a[2] - b[2]) > 0, rows[i][0]); });
+  for (const [ref, name, sure] of rows) assert.equal(name === '-', sure === 'none', ref);
+});
 test('Jerusalem is at the centre, among words, with the names of God round it', () => {
   assert.ok(apart(place('Jerusalem'), [0, 0]) < 5);
   for (const id of ['H3068', 'H0430', 'G2316', 'G2962', 'G2424', 'G5547']) { const d = apart(spot(id), [0, 0]); assert.ok(d > 100 && d < 150, `${id} ${d}`); }
@@ -178,9 +188,9 @@ test('groups of words away from Israel are outlined, in the colour of their lang
   assert.equal(at('H3389').length, 0); assert.ok(map.clusters.every((c) => c.words >= 14 && c.loops.length));
 });
 test('of the words that belong nowhere in particular, the rarer lie further out', () => {
-  // Words of Jerusalem and the whole Bible: the most used hold the centre.
+  // The centre itself is held by the words of Jerusalem and Galilee; the most used lie close round them.
   const far = (from, to) => { const d = [...Array(W).keys()].filter((i) => words.role[i] === '0' && versesOf[i].length >= from && versesOf[i].length < to).map((i) => apart([xy[2 * i] / 16, xy[2 * i + 1] / 16], [0, 0])).sort((a, b) => a - b); return d[d.length >> 1]; };
-  const steps = [far(100, 1e6), far(20, 60), far(1, 2)]; assert.ok(steps[0] < 200 && steps[0] < steps[1] && steps[1] < steps[2], steps.join(' '));
+  const steps = [far(100, 1e6), far(20, 60), far(1, 2)]; assert.ok(steps[0] < 250 && steps[0] < steps[1] && steps[1] < steps[2], steps.join(' '));
 });
 test('a scattered word lies towards the book it is found in, if that is a single verse', () => {
   const owner = books.flatMap((b, k) => Array(b.chapters.reduce((x, y) => x + y, 0)).fill(k)); const home = [];
@@ -203,10 +213,11 @@ test('the scattered words that stand among those of the other language are the o
   }
   for (const greek of [true, false]) { const [in_, out] = [amid[greek], apartFrom[greek]].map(([n, k]) => { assert.ok(n > 100, `${n}`); return k / n; }); assert.ok(in_ > 0.9 && out < 0.5, `${greek ? 'Greek' : 'Hebrew'} ${in_.toFixed(2)} ${out.toFixed(2)}`); }
 });
-test('Greek thins out southwards and Hebrew northwards, with no gap between', () => {
+test('Greek thins out south of Jerusalem, with no gap between the languages', () => {
   const part = (from, to) => { const mine = [...Array(W).keys()].filter((i) => { const [x, y] = [xy[2 * i] / 16, xy[2 * i + 1] / 16]; return Math.abs(x) < 200 && y >= from && y < to; }); assert.ok(mine.length > 150, `${from}`); return mine.filter((i) => words.id[i][0] === 'G').length / mine.length; };
   const [north, middle, south] = [part(-400, -230), part(-230, 0), part(100, 300)];
-  assert.ok(north > middle && middle > south && north > 0.5 && south < 0.2, [north, middle, south].map((x) => x.toFixed(2)).join(' '));
+  // The middle holds the words of the Gospels, which are Greek.
+  assert.ok(north > 0.5 && middle > 0.5 && middle < 0.8 && south < 0.2, [north, middle, south].map((x) => x.toFixed(2)).join(' '));
 });
 const inside = (loops, x, y) => { let hit = false; for (const l of loops) for (let i = 0, j = l.length - 2; i < l.length; j = i, i += 2) if ((l[i + 1] > y) !== (l[j + 1] > y) && x < ((l[j] - l[i]) * (y - l[i + 1])) / (l[j + 1] - l[i + 1]) + l[i]) hit = !hit; return hit; };
 test('ordinary words stand on land or in a group used away from Israel, inside the ring, and none overlap', () => {

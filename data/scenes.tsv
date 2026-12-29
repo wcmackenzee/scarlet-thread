@@ -1,0 +1,267 @@
+# Where each passage of the Gospels and Acts takes place, or where its words were spoken. TAB between:
+# the first verse of the passage, which runs on to the next row or the end of the book; the place, as
+# named in data/raw/places.jsonl (- for none); how it is known; and a note (. for none).
+#
+# text: the passage or its chapter says so. context: from the verses before and after, or the same
+# event in another Gospel, as noted. guess: the Bible does not say; the likeliest region.
+# Drafted by an AI and not yet reviewed by a person.
+Matt 1:1	-	none	.
+Matt 1:18	Nazareth	context	Luke 1:26
+Matt 2:1	Jerusalem	text	.
+Matt 2:9	Bethlehem 1	text	.
+Matt 2:14	Egypt	text	.
+Matt 2:16	Bethlehem 1	text	.
+Matt 2:19	Egypt	text	.
+Matt 2:22	Nazareth	text	.
+Matt 3:1	Jordan	text	the baptism
+Matt 4:1	Jordan	context	the wilderness
+Matt 4:5	Jerusalem	text	.
+Matt 4:8	Jordan	guess	the mountain is not named
+Matt 4:12	Capernaum	text	.
+Matt 4:18	Sea of Galilee	text	.
+Matt 4:23	Galilee 1	text	.
+Matt 5:1	Capernaum	context	the Sermon on the Mount: a hill in Galilee, before he enters Capernaum in 8:5
+Matt 8:5	Capernaum	text	.
+Matt 8:18	Sea of Galilee	text	.
+Matt 8:28	Gadara	text	.
+Matt 9:1	Capernaum	text	his own town
+Matt 9:35	Galilee 1	context	.
+Matt 11:20	Galilee 1	context	.
+Matt 13:1	Sea of Galilee	text	parables from the boat
+Matt 13:53	Nazareth	text	.
+Matt 14:1	Galilee 1	guess	the prison is not named
+Matt 14:13	Bethsaida 2	context	Luke 9:10
+Matt 14:22	Sea of Galilee	text	.
+Matt 14:34	Gennesaret	text	.
+Matt 15:21	Tyre	text	.
+Matt 15:29	Sea of Galilee	text	.
+Matt 15:39	Magadan	text	.
+Matt 16:5	Sea of Galilee	text	.
+Matt 16:13	Caesarea Philippi	text	.
+Matt 17:1	Caesarea Philippi	guess	the mountain is not named
+Matt 17:22	Galilee 1	text	.
+Matt 17:24	Capernaum	text	.
+Matt 19:1	Jordan	text	beyond the Jordan
+Matt 20:17	Jericho 2	context	on the way up
+Matt 20:29	Jericho 2	text	.
+Matt 21:1	Mount of Olives	text	.
+Matt 21:10	Jerusalem	text	.
+Matt 21:17	Bethany 1	text	.
+Matt 21:18	Jerusalem	text	.
+Matt 24:3	Mount of Olives	text	.
+Matt 26:1	Jerusalem	text	.
+Matt 26:6	Bethany 1	text	.
+Matt 26:14	Jerusalem	text	.
+Matt 26:30	Mount of Olives	text	.
+Matt 26:36	Gethsemane	text	.
+Matt 26:57	Jerusalem	text	.
+Matt 27:33	Golgotha	text	.
+Matt 27:62	Jerusalem	text	.
+Matt 28:16	Galilee 1	text	.
+Mark 1:1	Jordan	context	.
+Mark 1:4	Jordan	text	.
+Mark 1:14	Galilee 1	text	.
+Mark 1:16	Sea of Galilee	text	.
+Mark 1:21	Capernaum	text	.
+Mark 1:35	Galilee 1	text	.
+Mark 2:1	Capernaum	text	.
+Mark 2:13	Sea of Galilee	text	.
+Mark 2:15	Capernaum	context	Levi's house
+Mark 2:23	Galilee 1	context	.
+Mark 3:1	Capernaum	context	.
+Mark 3:7	Sea of Galilee	text	.
+Mark 3:13	Galilee 1	context	.
+Mark 3:20	Capernaum	context	.
+Mark 4:1	Sea of Galilee	text	parables from the boat
+Mark 5:1	Gerasa	text	.
+Mark 5:21	Sea of Galilee	text	.
+Mark 6:1	Nazareth	text	.
+Mark 6:7	Galilee 1	context	.
+Mark 6:14	Galilee 1	guess	the prison is not named
+Mark 6:30	Bethsaida 2	context	Luke 9:10
+Mark 6:45	Sea of Galilee	text	.
+Mark 6:53	Gennesaret	text	.
+Mark 7:24	Tyre	text	.
+Mark 7:31	Decapolis	text	.
+Mark 8:1	Decapolis	context	.
+Mark 8:10	Dalmanutha	text	.
+Mark 8:13	Sea of Galilee	text	.
+Mark 8:22	Bethsaida 2	text	.
+Mark 8:27	Caesarea Philippi	text	.
+Mark 9:2	Caesarea Philippi	guess	the mountain is not named
+Mark 9:30	Galilee 1	text	.
+Mark 9:33	Capernaum	text	.
+Mark 10:1	Jordan	text	beyond the Jordan
+Mark 10:32	Jericho 2	context	on the way up
+Mark 10:46	Jericho 2	text	.
+Mark 11:1	Mount of Olives	text	.
+Mark 11:11	Jerusalem	text	.
+Mark 11:12	Bethany 1	text	.
+Mark 11:15	Jerusalem	text	.
+Mark 13:3	Mount of Olives	text	.
+Mark 14:1	Jerusalem	text	.
+Mark 14:3	Bethany 1	text	.
+Mark 14:10	Jerusalem	text	.
+Mark 14:26	Mount of Olives	text	.
+Mark 14:32	Gethsemane	text	.
+Mark 14:53	Jerusalem	text	.
+Mark 15:22	Golgotha	text	.
+Mark 15:42	Jerusalem	text	.
+Mark 16:12	Jerusalem	guess	.
+Luke 1:1	-	none	.
+Luke 1:5	Jerusalem	text	the temple
+Luke 1:26	Nazareth	text	.
+Luke 1:39	Judea 1	text	the hill country
+Luke 1:56	Judea 1	context	.
+Luke 2:1	Bethlehem 1	text	.
+Luke 2:22	Jerusalem	text	.
+Luke 2:39	Nazareth	text	.
+Luke 2:41	Jerusalem	text	.
+Luke 2:51	Nazareth	text	.
+Luke 3:1	Jordan	text	.
+Luke 3:23	-	none	the family line
+Luke 4:1	Jordan	context	the wilderness
+Luke 4:9	Jerusalem	text	.
+Luke 4:13	Galilee 1	text	.
+Luke 4:16	Nazareth	text	.
+Luke 4:31	Capernaum	text	.
+Luke 4:42	Galilee 1	context	.
+Luke 5:1	Sea of Galilee	text	.
+Luke 5:12	Galilee 1	context	.
+Luke 5:17	Capernaum	context	Mark 2:1
+Luke 6:1	Galilee 1	context	.
+Luke 6:12	Capernaum	context	the sermon on level ground, before he enters Capernaum in 7:1
+Luke 7:1	Capernaum	text	.
+Luke 7:11	Nain	text	.
+Luke 7:18	Galilee 1	context	.
+Luke 8:4	Sea of Galilee	context	Matthew 13:1
+Luke 8:22	Sea of Galilee	text	.
+Luke 8:26	Gerasa	text	.
+Luke 8:40	Capernaum	context	.
+Luke 9:1	Galilee 1	context	.
+Luke 9:10	Bethsaida 2	text	.
+Luke 9:18	Caesarea Philippi	context	Matthew 16:13
+Luke 9:28	Caesarea Philippi	guess	the mountain is not named
+Luke 9:43	Galilee 1	context	.
+Luke 9:46	Capernaum	context	Mark 9:33
+Luke 9:51	Samaria 2	text	.
+Luke 9:57	Samaria 2	guess	.
+Luke 10:1	Jordan	guess	on the journey to Jerusalem: Luke does not say where
+Luke 10:38	Bethany 1	context	John 11:1
+Luke 11:1	Jordan	guess	on the journey to Jerusalem
+Luke 17:11	Samaria 2	text	.
+Luke 17:20	Jordan	guess	on the journey to Jerusalem
+Luke 18:15	Jordan	context	Mark 10:1
+Luke 18:31	Jericho 2	context	on the way up
+Luke 18:35	Jericho 2	text	.
+Luke 19:28	Mount of Olives	text	.
+Luke 19:45	Jerusalem	text	.
+Luke 22:39	Mount of Olives	text	.
+Luke 22:54	Jerusalem	text	.
+Luke 23:33	Golgotha	text	.
+Luke 23:50	Jerusalem	text	.
+Luke 24:13	Emmaus	text	.
+Luke 24:33	Jerusalem	text	.
+Luke 24:50	Bethany 1	text	.
+Luke 24:52	Jerusalem	text	.
+John 1:1	-	none	.
+John 1:19	Bethany 2	text	.
+John 1:43	Galilee 1	context	.
+John 2:1	Cana	text	.
+John 2:12	Capernaum	text	.
+John 2:13	Jerusalem	text	.
+John 3:22	Aenon	text	.
+John 4:4	Sychar	text	.
+John 4:43	Galilee 1	text	.
+John 4:46	Cana	text	.
+John 5:1	Jerusalem	text	.
+John 6:1	Sea of Galilee	text	.
+John 6:24	Capernaum	text	.
+John 7:1	Galilee 1	text	.
+John 7:10	Jerusalem	text	.
+John 10:40	Bethany 2	text	.
+John 11:1	Bethany 2	context	10:40
+John 11:17	Bethany 1	text	.
+John 11:46	Jerusalem	context	the council
+John 11:54	Ephraim 2	text	.
+John 11:55	Jerusalem	text	.
+John 12:1	Bethany 1	text	.
+John 12:12	Jerusalem	text	.
+John 13:1	Jerusalem	context	the last supper
+John 18:1	Kidron	text	.
+John 18:12	Jerusalem	context	.
+John 19:17	Golgotha	text	.
+John 20:1	Jerusalem	text	.
+John 20:30	-	none	.
+John 21:1	Sea of Galilee	text	.
+John 21:24	-	none	.
+Acts 1:1	-	none	.
+Acts 1:4	Jerusalem	text	.
+Acts 1:6	Mount of Olives	text	.
+Acts 1:12	Jerusalem	text	.
+Acts 8:4	Samaria 2	text	.
+Acts 8:26	Gaza	text	.
+Acts 8:40	Caesarea	text	.
+Acts 9:1	Jerusalem	context	.
+Acts 9:3	Damascus	text	.
+Acts 9:26	Jerusalem	text	.
+Acts 9:31	-	none	.
+Acts 9:32	Lod	text	.
+Acts 9:36	Joppa	text	.
+Acts 10:1	Caesarea	text	.
+Acts 10:9	Joppa	text	.
+Acts 10:24	Caesarea	text	.
+Acts 11:1	Jerusalem	text	.
+Acts 11:19	Antioch 1	text	.
+Acts 12:1	Jerusalem	text	.
+Acts 12:19	Caesarea	text	.
+Acts 12:24	Jerusalem	text	.
+Acts 13:1	Antioch 1	text	.
+Acts 13:4	Cyprus	text	.
+Acts 13:5	Salamis	text	.
+Acts 13:6	Paphos	text	.
+Acts 13:13	Perga	text	.
+Acts 13:14	Antioch 2	text	.
+Acts 14:1	Iconium	text	.
+Acts 14:6	Lystra	text	.
+Acts 14:20	Derbe	text	.
+Acts 14:22	Antioch 2	text	.
+Acts 14:24	Perga	text	.
+Acts 14:26	Antioch 1	text	.
+Acts 15:4	Jerusalem	text	.
+Acts 15:30	Antioch 1	text	.
+Acts 15:41	Cilicia	text	.
+Acts 16:1	Lystra	text	.
+Acts 16:6	Phrygia	text	.
+Acts 16:8	Troas	text	.
+Acts 16:12	Philippi	text	.
+Acts 17:1	Thessalonica	text	.
+Acts 17:10	Berea	text	.
+Acts 17:15	Athens	text	.
+Acts 18:1	Corinth	text	.
+Acts 18:18	Cenchreae	text	.
+Acts 18:19	Ephesus	text	.
+Acts 18:22	Antioch 1	text	.
+Acts 18:23	Phrygia	text	.
+Acts 18:24	Ephesus	text	.
+Acts 20:1	Macedonia	text	.
+Acts 20:2	Greece	text	.
+Acts 20:6	Troas	text	.
+Acts 20:13	Assos	text	.
+Acts 20:15	Miletus	text	.
+Acts 21:1	Patara	text	.
+Acts 21:3	Tyre	text	.
+Acts 21:7	Ptolemais	text	.
+Acts 21:8	Caesarea	text	.
+Acts 21:15	Jerusalem	text	.
+Acts 23:31	Aphek 2	text	Antipatris
+Acts 23:33	Caesarea	text	.
+Acts 27:3	Sidon	text	.
+Acts 27:5	Myra	text	.
+Acts 27:7	Crete	text	.
+Acts 27:16	Cauda	text	.
+Acts 27:17	Adriatic Sea	text	.
+Acts 27:39	Malta	text	.
+Acts 28:12	Syracuse	text	.
+Acts 28:13	Puteoli	text	.
+Acts 28:14	Rome	text	.

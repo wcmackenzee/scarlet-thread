@@ -9,7 +9,7 @@ import { matchNames, readDrafts, readOwn, readTable } from './lib/glosses.mjs';
 import { ENTRY_FILE, firstMeaning, japaneseEntries, readPhrases } from './lib/entries.mjs';
 import { WITNESSES, linkedWords, partsOf, witnesses } from './lib/witness.mjs';
 import { NAMES_OF_GOD, layout } from './lib/layout.mjs';
-import { readPlaces, whereUsed } from './lib/places.mjs';
+import { readPlaces, readScenes, whereUsed } from './lib/places.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const raw = join(root, 'data/raw');
@@ -195,7 +195,9 @@ const GRAMMAR = /^[HA]:(Part|Prep|Neg|DemP|PerP|RelP|IndP|Intg|Conj|Cond)|^G:(T|
 const linked = nodes.map(() => 0);
 for (const [k, kind] of relations) { const [a, b] = k.split(',').map(Number); if (nodes[a].greek !== nodes[b].greek) for (const i of [a, b]) linked[i] += kind === KIND.borrowed ? 100 : 1; }
 nodes.forEach((n, i) => { n.role = NAMES_OF_GOD.includes(n.id) ? 2 : GRAMMAR.test(n.senses[0].kind) ? 1 : 0; n.linked = linked[i]; });
-const placed = layout(grid, nodes, whereUsed(grid, nodes, readPlaces(raw, verseIndex)), raw);
+const places = readPlaces(raw, verseIndex);
+const scenes = readScenes(readTable(join(root, 'data/scenes.tsv'), 4), grid, places, verseIndex);
+const placed = layout(grid, nodes, whereUsed(grid, nodes, places, scenes), raw);
 write('map.json', placed.map);
 
 // graph.bin: little-endian; see src/graph.ts for the reader.

@@ -1,4 +1,5 @@
-// Where each word is used, on the ground. Positions are flat kilometres from Jerusalem,
+// Where each word is used, on the ground: by the places its verses name and, in the Gospels and Acts,
+// by where the events happen and the words are spoken (data/scenes.tsv). Positions are flat kilometres from Jerusalem,
 // [east, north], keeping true distance and direction from there.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -43,6 +44,27 @@ export function readPlaces(raw, verseIndex) {
   return places;
 }
 
+// How the place of a verse is known: from the passage itself, or only from where its book is set. Else, from verses close by.
+const TOLD = 2; const ASSUMED = 1;
+const SURE = { text: 1, context: 0.8, guess: 0.4 };
+
+/** Where the Gospels and Acts take place: for each verse the spot and how far to trust it, null for nowhere, or undefined in other books. */
+export function readScenes(rows, grid, places, verseIndex) {
+  const spots = new Map(places.map((p) => [p.name, p.at])); const scenes = [];
+  const from = rows.map(([ref, name, sure]) => {
+    const v = verseIndex(ref.replace(/[ :]/g, '.')); const at = spots.get(name); const none = name === '-';
+    if (v === undefined || (none ? sure !== 'none' : !at || !SURE[sure])) throw new Error(`scenes.tsv: cannot use "${ref} ${name} ${sure}"`);
+    return { v, book: ref.split(' ')[0], scene: none ? null : [at, SURE[sure], TOLD] };
+  });
+  from.forEach(({ v, book, scene }, i) => {
+    const next = from[i + 1]; const b = BOOKS.findIndex((x) => x.osis === book);
+    const end = next?.book === book ? next.v : verseIndex(`${book}.${grid[b].length}.${grid[b].at(-1)}`) + 1;
+    if (end <= v) throw new Error(`scenes.tsv: ${book} is out of order at ${rows[i][0]}`);
+    for (let u = v; u < end; u++) scenes[u] = scene;
+  });
+  return scenes;
+}
+
 const plain = (name) => name.toLowerCase().replace(/ \d+$/, '').replace(/^(mount|sea of|city of) /, '').replace(/[^a-z]/g, '');
 
 /** The one of these weighted spots that lies nearest, all told, to the others: never a spot between them. */
@@ -60,25 +82,29 @@ function middle(points) {
 
 /**
  * For each word: `at`, the spot; `place`, if the word is that place's own name; `share`, how much of
- * its use falls within 200 km of the spot.
+ * its use falls within 200 km of the spot; `sure`, how much of it is known to fall within 30 km, by
+ * more than where its books are set; `told`, how much of it falls within 200 km by what the
+ * passages themselves say.
  */
-export function whereUsed(grid, words, places) {
+export function whereUsed(grid, words, places, scenes) {
   const chapter = []; const book = [];
   grid.forEach((chapters, b) => chapters.forEach((n, c) => { for (let i = 0; i < n; i++) { chapter.push(b * 200 + c); book.push(b); } }));
   const named = chapter.map(() => []);
   places.forEach((p, i) => p.verses.forEach((v) => named[v].push(i)));
 
-  // The evidence of each verse: the places it names; failing that, those named close by in its
-  // chapter; failing that, weakly, where the book is set. Letters always count their destination.
+  // The evidence of each verse: where it takes place, and by half as much the places it names. Where
+  // the first is not known: the places it names; failing that, those named close by in its chapter;
+  // failing that, weakly, where the book is set. Letters always count their destination.
   const evidence = chapter.map((_, v) => {
     const id = BOOKS[book[v]].osis; const here = named[v];
-    const found = here.map((p) => [places[p].at, 1 / here.length]);
+    const found = here.map((p) => [places[p].at, 1 / here.length, TOLD]);
+    if (scenes[v]) return [scenes[v], ...found.map(([at, weight]) => [at, weight / 2, TOLD])];
     if (LETTERS[id]) return [...found, [fromJerusalem(LETTERS[id]), here.length ? 0.3 : 0.6]];
     if (found.length) return found;
     for (let step = 1; step <= 10 && found.length < 4; step++) for (const u of [v - step, v + step]) {
       if (chapter[u] === chapter[v]) for (const p of named[u]) found.push([places[p].at, (0.55 * Math.exp(-step / 5)) / named[u].length]);
     }
-    return found.length ? found : [[fromJerusalem(SETTINGS[id] ?? JERUSALEM), 0.12]];
+    return found.length ? found : [[fromJerusalem(SETTINGS[id] ?? JERUSALEM), 0.12, ASSUMED]];
   });
 
   return words.map((w) => {
@@ -91,8 +117,11 @@ export function whereUsed(grid, words, places) {
       if (((same && part >= 0.4) || overlap >= 0.6) && score > top) { own = places[p]; top = score; }
     }
     const points = w.verses.flatMap((v) => evidence[v]); const at = own?.at ?? middle(points);
-    let total = 0; let close = 0;
-    for (const [spot, weight] of points) { total += weight; if (apart(spot, at) <= 200) close += weight; }
-    return { at, place: own?.name ?? null, share: close / total };
+    let total = 0; let close = 0; let here = 0; let told = 0;
+    for (const [spot, weight, how] of points) {
+      const km = apart(spot, at); total += weight; if (km <= 30 && how !== ASSUMED) here += weight;
+      if (km <= 200) { close += weight; if (how === TOLD) told += weight; }
+    }
+    return { at, place: own?.name ?? null, share: close / total, sure: here / w.verses.length, told: told / w.verses.length };
   });
 }
