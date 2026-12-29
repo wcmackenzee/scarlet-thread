@@ -6,6 +6,7 @@ import { BOOKS, NT_START, byOsis } from './lib/books.mjs';
 import { readTexts } from './lib/texts.mjs';
 import { HEBREW_SPELLINGS, consonants, hebrewName, readLexicon, readTokens, septuagintHebrew } from './lib/tagged.mjs';
 import { matchNames, readDrafts, readOwn } from './lib/glosses.mjs';
+import { plainText, withReadings, witnesses } from './lib/witness.mjs';
 import { NAMES_OF_GOD, layout } from './lib/layout.mjs';
 import { readPlaces, whereUsed } from './lib/places.mjs';
 
@@ -78,10 +79,17 @@ versions.kougo.forEach((book) => book.text.forEach((ch) => ch.forEach((t) => kou
 const names = matchNames(
   nodes.filter((n) => n.name).map((n) => ({ ...n, verses: new Set(n.verses) })), kougo,
 );
-const ja = nodes.map((n) => {
+// Each draft is tested against the two Japanese Bibles in the verses that use its word.
+const wordsOf = Array.from({ length: total }, () => []);
+nodes.forEach((n, i) => { for (const v of n.verses) wordsOf[v].push(i); });
+const agrees = witnesses(
+  [[versions.kougo, withReadings], [versions.bungo, plainText]].map(([books, plain]) => books.flatMap((book) => book.text.flat().map(plain))),
+  nodes.map((n) => n.verses), wordsOf,
+);
+const ja = nodes.map((n, i) => {
   const plain = n.id.replace(/[a-z]$/, '');
   if (own[plain]) return [own[plain].gloss, 'own'];
-  if (drafts.has(n.id)) return [drafts.get(n.id), 'draft'];
+  if (drafts.has(n.id)) return [drafts.get(n.id), agrees(drafts.get(n.id), i) === 'yes' ? 'agreeing' : 'draft'];
   if (names.has(n.id)) return [names.get(n.id), 'name'];
   return ['', ''];
 });
@@ -170,7 +178,7 @@ const parts = [
 ];
 write('graph.bin', Buffer.concat(parts.map((p) => Buffer.from(p.buffer, p.byteOffset, p.byteLength))));
 
-const JA_SOURCE = { '': 0, own: 1, draft: 2, name: 3 };
+const JA_SOURCE = { '': 0, own: 1, draft: 2, name: 3, agreeing: 4 };
 write('words.json', {
   id: ids,
   lemma: nodes.map((n) => n.lemma),
@@ -218,9 +226,12 @@ console.log(`words     ${nodes.filter((n) => !n.greek).length} Hebrew/Aramaic, $
 console.log(`verses    ${total} (New Testament from ${chapterStart[NT_START][0]})`);
 console.log(`threads   ${links.length} word–verse; between words: ${kinds.join(', ')}`);
 console.log(`map       ${placed.report}`);
-console.log(`japanese  ${jaCount('own')} own, ${jaCount('draft')} drafts, ${jaCount('name')} of ${nodes.filter((n) => n.name).length} names; covers ${(jaTokens * 100).toFixed(1)}% of all occurrences`);
+console.log(`japanese  ${jaCount('own')} own, ${jaCount('agreeing') + jaCount('draft')} drafts (${jaCount('agreeing')} agree with the Japanese Bibles), ${jaCount('name')} of ${nodes.filter((n) => n.name).length} names; covers ${(jaTokens * 100).toFixed(1)}% of all occurrences`);
 console.log(`skipped   ${unknown.size} unknown tags ${[...unknown].slice(0, 10).join(' ')}`);
 for (const [id, missing] of Object.entries(report)) console.log(`${id.padEnd(9)} ${missing.length} blank verses${missing.length ? `: ${missing.join(' ')}` : ''}`);
+if (process.argv.includes('--list-unconfirmed')) {
+  nodes.forEach((n, i) => { if (ja[i][1] === 'draft') console.log([n.id, n.lemma, n.gloss, n.count, ja[i][0]].join('\t')); });
+}
 if (process.argv.includes('--list-frequent')) {
   nodes.filter((n) => !n.name).sort((a, b) => b.count - a.count).slice(0, 620)
     .forEach((n) => console.log([n.id, n.lemma, n.gloss, n.count, ja[nodes.indexOf(n)][0]].join('\t')));
