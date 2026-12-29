@@ -76,6 +76,6 @@ All 226 links marked as the same word, person or place were read, and 15 were co
 - **Other links between words**, such as related forms and Aramaic counterparts. They come from the dictionary, and only samples were read.
 - **What other sites say.** The links lead to the right word or verse. The content is theirs, and their addresses may change.
 - **Places.** The positions are those of OpenBible.info.
-- **5,508 words have no Japanese meaning yet.** The site shows the English one and says so.
+- **The Japanese meanings of rare words.** 2,898 drafts have no part that the test confirms, most of them for words used once or twice. The site marks them as unconfirmed.
 
 If you find a mistake, please [report it on GitHub](https://github.com/wcmackenzee/scarlet-thread/issues).

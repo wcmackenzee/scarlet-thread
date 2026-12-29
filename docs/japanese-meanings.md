@@ -6,32 +6,31 @@ It is written for anyone who maintains the site, adds meanings, or reviews them.
 
 ## In short
 
-- Every Hebrew, Aramaic and Greek word should have a short Japanese meaning. 9,018 of 14,526 now do. Because those are the common words, they cover 98.4% of all word uses in the Bible.
+- Every Hebrew, Aramaic and Greek word has a short Japanese meaning: all 14,526 of them.
 - Most are drafts written by an AI model (Claude). **No reader of Hebrew or Greek has reviewed them.**
 - Each draft is tested by computer against three Japanese Bibles: the 口語訳, the 文語訳 and the フリーダム・バイブル. The test asks whether any of them uses that wording in the verses where the word occurs.
-- The test is good at catching a meaning that belongs to a different word. It cannot judge nuance, and it often cannot confirm a right meaning either.
+- The test is good at catching a meaning that belongs to a different word. It cannot judge nuance, and it often cannot confirm a right meaning either, above all for rare words. 2,898 of the 11,924 drafts have no confirmed part.
 - The longer dictionary entries are in Japanese too, all 14,526 of them. [They are drafts that no test covers](#the-dictionary-entries).
 - The site marks every draft as a draft, whether or not it passes. Where a meaning has several parts and only some pass, it names those. Parts with weaker evidence, from a related word, get a separate note that does not call them confirmed.
 
 ## Where a meaning comes from
 
-The site shows the first of these that exists. If none does, it shows the English meaning and says that there is no Japanese one yet.
+The site shows the first of these that exists. Every word has one now. If a change to the data brings a word that has none, the site shows its English meaning and says so.
 
 | Order | Source | Words | Share of all word uses | Tested? |
 | --- | --- | ---: | ---: | --- |
 | 1 | `data/ja-lexicon.json`: the project owner's own entries | 2 | under 0.1% | No |
-| 2 | `data/ja-glosses.tsv`: drafts | 6,416 | 91.9% | Yes |
+| 2 | `data/ja-glosses.tsv`: drafts | 11,924 | 93.5% | Yes |
 | 3 | `data/ja-names.tsv`: names set by hand from the 口語訳 or the フリーダム・バイブル, where the matching went wrong | 25 | under 0.1% | No |
 | 4 | Names matched to the 口語訳 by computer | 2,575 | 6.5% | No |
-| – | No Japanese meaning yet | 5,508 | 1.6% | – |
 
 An owner's entry always replaces a draft. Moving a meaning there is also the only way, at present, to record that a person has approved it.
 
-"Word" means an entry in the STEPBible lexicon. These follow Strong's numbers, with a letter added where one number covers unrelated words. For example, H2617a חֶסֶד is いつくしみ ("kindness"), while H2617b, spelled the same, means "shame" and still has no Japanese meaning.
+"Word" means an entry in the STEPBible lexicon. These follow Strong's numbers, with a letter added where one number covers unrelated words. For example, H2617a חֶסֶד is いつくしみ ("kindness"), while H2617b, spelled the same, means "shame" and is 恥・恥ずべき事.
 
 ## How a draft is written
 
-The drafts were written in five rounds, from different evidence:
+The drafts were written in seven rounds, from different evidence:
 
 | Round | Words | Written from |
 | --- | --- | --- |
@@ -40,6 +39,8 @@ The drafts were written in five rounds, from different evidence:
 | Third | The 1,199 words used 10 to 19 times | The same as the second |
 | Fourth | The 1,653 words used 5 to 9 times | The same as the second |
 | Fifth | The 1,587 words used 3 or 4 times | The same as the second |
+| Sixth | The 1,673 words used twice | The same as the second |
+| Seventh | The 3,835 words used once | The same as the second |
 
 `npm run ja:worklist` prints the evidence used from the second round on, one word to a line. It leaves out the フリーダム・バイブル, so that no draft is written from it and it can serve as a separate check. This is one from the third:
 
@@ -108,20 +109,20 @@ The same test showed 金 agreeing with the word for *silver*, which looked like 
 
 | Result | Meaning | Drafts | What the site says |
 | --- | --- | ---: | --- |
-| Every part agrees | The wording of these verses supports each part | 3,853 | 訳語は下書きです。口語訳、文語訳、フリーダム・バイブルのいずれかの該当箇所の訳し方と合っています。 |
-| Some parts agree | It supports the parts the site names, and the others are unconfirmed | 1,928 | 訳語は下書きです。「銀」は口語訳、文語訳、フリーダム・バイブルのいずれかの該当箇所の訳し方と合っていますが、ほかは未確認です。 |
-| No part agrees | It supports none of them | 618 | 訳語は未確認の下書きです。 |
-| Cannot be tested | Nothing is left to look for, as with その（冠詞） | 17 | Same |
+| Every part agrees | The wording of these verses supports each part | 5,871 | 訳語は下書きです。口語訳、文語訳、フリーダム・バイブルのいずれかの該当箇所の訳し方と合っています。 |
+| Some parts agree | It supports the parts the site names, and the others are unconfirmed | 3,155 | 訳語は下書きです。「銀」は口語訳、文語訳、フリーダム・バイブルのいずれかの該当箇所の訳し方と合っていますが、ほかは未確認です。 |
+| No part agrees | It supports none of them | 2,864 | 訳語は未確認の下書きです。 |
+| Cannot be tested | Nothing is left to look for, as with その（冠詞） | 34 | Same |
 
 A part can fail in two ways. **No** means that the wording is not there often enough. **Shared** means that it is there, but another word may explain it, so it proves nothing.
 
-If a related word supports any of the unconfirmed parts, a second note names them: 「吹く」は、この単語の節にも、つながりのある単語の節にも見られます。弱い手がかりで、確認にはあたりません。 This is so for 418 parts of 367 drafts.
+If a related word supports any of the unconfirmed parts, a second note names them: 「吹く」は、この単語の節にも、つながりのある単語の節にも見られます。弱い手がかりで、確認にはあたりません。 This is so for 741 parts of 662 drafts.
 
 Names carry their own note, 口語訳との自動照合による表記です。 The 25 set by hand say 日本語訳聖書から選んだ表記です。人による確認はまだです。 The owner's entries carry none.
 
 A part that does not agree is not necessarily wrong. It is a reason to look again. Often it is a word the versions seldom use, as in しし・ライオン for "lion", or a sense found in one or two verses. This is why unconfirmed parts are kept and marked, and not removed.
 
-After looking at the evidence, about 195 meanings were reworded: about 30 in the second round, 28 in the third, 17 in the fourth and 120 in the fifth. The fifth has more because about 150 of its doubtful drafts were compared with every verse the word is used in, and many proved too literal or missed a sense. The others stayed as they were. **The rule should not be loosened to let more drafts pass.**
+After looking at the evidence, about 220 meanings were reworded: about 30 in the second round, 28 in the third, 17 in the fourth, 120 in the fifth and 26 in the last two. The fifth has more because about 150 of its doubtful drafts were compared with every verse the word is used in, and many proved too literal or missed a sense. In the last two rounds, only the 303 drafts that shared no wording with any of their verses were read again. **The rest of the unconfirmed drafts of those rounds were not looked up one by one.** The others stayed as they were. **The rule should not be loosened to let more drafts pass.**
 
 ## How far the test can be trusted
 
@@ -136,18 +137,18 @@ npm run ja:accuracy -- --drafts first-round.tsv --with kougo,bungo
 
 | Meaning given to each word | Agrees | Shared | No |
 | --- | ---: | ---: | ---: |
-| Its own draft | 87.6% | 11.4% | 1.0% |
-| A random other word's | 0.2% | 1.9% | 97.9% |
-| That of the word most often beside it | 8.9% | 60.2% | 30.9% |
-| Grammar words: their own draft | 51.6% | 26.0% | 22.4% |
-| Grammar words: a random other grammar word's | 2.8% | 6.9% | 90.3% |
+| Its own draft | 70.3% | 23.3% | 6.4% |
+| A random other word's | 0.1% | 1.4% | 98.5% |
+| That of the word most often beside it | 9.0% | 60.2% | 30.9% |
+| Grammar words: their own draft | 45.1% | 27.7% | 27.3% |
+| Grammar words: a random other grammar word's | 1.9% | 7.7% | 90.4% |
 
 In this table a meaning agrees if any one of its parts does. The first three rows leave out grammar words such as "from" and "if", which Japanese often expresses in other ways.
 
-**The 87.6% is not the share of meanings that are correct.** It is flattering for three reasons:
+**The 70.3% is not the share of meanings that are correct.** It is flattering for three reasons:
 
 - Meanings that failed were reworded before it was measured.
-- The second to fifth rounds were drafted using two of the three Bibles that test them.
+- The second to seventh rounds were drafted using two of the three Bibles that test them.
 - The limits in the rule (15%, 5%, 30%) were chosen by trying them on the words of the first two rounds.
 
 Fairer figures come from drafts as they were first written, before any rewording. The first two figures use the two Bibles the test had then. The last two use only the フリーダム・バイブル, which no draft was written from:
@@ -158,6 +159,8 @@ Fairer figures come from drafts as they were first written, before any rewording
 | Third, written with the evidence from the two Bibles | 1,159 | 88.8% | 69.6% | 76.4% | 57.4% |
 | Fourth, written with the same kind of evidence | 1,626 | 78.8% | 58.5% | 64.1% | 44.9% |
 | Fifth, written with the same kind of evidence | 1,560 | 70.1% | 49.2% | 55.2% | 36.9% |
+| Sixth, written with the same kind of evidence | 1,655 | 54.9% | 41.5% | 38.7% | 28.5% |
+| Seventh, written with the same kind of evidence | 3,795 | 41.2% | 34.5% | 24.2% | 20.2% |
 
 The figures fall from round to round because each round's words are rarer, and rarer words are harder to confirm. They do not show that the later drafts are worse, or that they are as good. No such figure was recorded for the second.
 
@@ -165,7 +168,7 @@ The フリーダム・バイブル alone confirms less. That is partly because o
 
 ### What the third Bible changed
 
-The フリーダム・バイブル was added on 29 December 2026, without changing any draft or the rule. This is what each version confirms, out of 8,646 parts confirmed in all, grammar words included:
+The フリーダム・バイブル was added on 29 December 2026, without changing any draft or the rule. The figures in this section were taken then, when there were 6,416 drafts. This is what each version confirmed, out of 8,646 parts confirmed in all, grammar words included:
 
 | Version | Parts it confirms by itself | Parts lost if it is left out |
 | --- | ---: | ---: |
@@ -177,22 +180,24 @@ The フリーダム・バイブル was added on 29 December 2026, without changi
 - 45 parts are no longer confirmed. All of them had passed only at step 5, which looks at the verses where no passing part is found. With a third version there are fewer of those.
 - Wrong meanings pass a little more often too, because there is one more chance to agree. For the word most often beside the tested one, it rose from 7.2% to 8.9%.
 
+With all 11,924 drafts, 12,296 parts are confirmed, and 1,543 of them would be lost without the フリーダム・バイブル.
+
 ### It leaves many right parts unconfirmed
 
 Each part of a meaning is judged by itself:
 
 | Part tested | Agrees | Shared | No |
 | --- | ---: | ---: | ---: |
-| The draft's own parts, without step 5 | 68.5% | 15.6% | 15.9% |
-| The draft's own parts, as the site shows them | 71.5% | 13.9% | 14.5% |
-| A random wrong part added to the draft | 0.2% | 1.3% | 98.5% |
-| A part added from the word most often beside it | 8.3% | 56.1% | 35.5% |
+| The draft's own parts, without step 5 | 58.2% | 21.1% | 20.6% |
+| The draft's own parts, as the site shows them | 60.1% | 20.0% | 19.9% |
+| A random wrong part added to the draft | 0.1% | 0.9% | 99.0% |
+| A part added from the word most often beside it | 8.3% | 56.2% | 35.5% |
 
 So a wrong part from elsewhere is almost never named as confirmed. A wrong part from a word that is often nearby is named about once in 12 times. Rare words are no worse on average: 8.4% for words in up to 4 verses, and 7.1% for those in 5 to 9.
 
 The danger is two rare words that nearly always occur together, such as the instruments listed in Daniel 3. Within the fifth round, 48 words had a neighbour like that, and its meaning passed for half of them when tested with two Bibles. That is the mistake to look for in a review.
 
-More than a quarter of the drafts' own parts are unconfirmed. Some of them were wrong. After the fourth round, the words that share a Strong's number were compared with each other, and 12 meanings held a sense of another word under the same number. H4759a "vision", for example, also said 鏡 ("mirror"), which is H4759b. Seven of the 12 were from earlier rounds, and an earlier read-through had missed them. All 12 are corrected. The test had left each of those parts unconfirmed. The same comparison found no such mix-up in the fifth round.
+About 40% of the drafts' own parts are unconfirmed. Some of them were wrong. After the fourth round, the words that share a Strong's number were compared with each other, and 12 meanings held a sense of another word under the same number. H4759a "vision", for example, also said 鏡 ("mirror"), which is H4759b. Seven of the 12 were from earlier rounds, and an earlier read-through had missed them. All 12 are corrected. The test had left each of those parts unconfirmed. The same comparison found no such mix-up in the fifth round, or in the last two.
 
 The drafts, the read-through and the comparison are all the work of the same AI model, so none of this is a review.
 
@@ -202,14 +207,14 @@ To imitate rare words, common words were tested on only a few of their verses. H
 
 | Verses | Right meaning agrees | Right meaning shared | Right meaning no | Neighbour's meaning agrees |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 1.0% | 70.9% | 28.1% | 0.9% |
+| 1 | 1.0% | 70.9% | 28.1% | 4.6% |
 | 2 | 39.6% | 38.3% | 22.1% | 0.0% |
 | 3 | 54.8% | 32.8% | 12.4% | 0.0% |
 | 5 | 67.5% | 26.6% | 5.8% | 1.0% |
 | 10 | 83.5% | 15.1% | 1.4% | 3.9% |
-| 20 | 92.5% | 6.4% | 1.1% | 6.3% |
+| 20 | 92.5% | 6.4% | 1.1% | 6.4% |
 
-With few verses the test stays cautious: it seldom passes a neighbour's meaning, but it cannot confirm most right ones either. In a single verse there is almost no way to tell which word a term translates. This matters for the words still to be done, of which 3,835 are used only once. Truly rare words may do somewhat better than this, since their meanings also tend to be rarer, but that has not been measured.
+With few verses the test stays cautious: it seldom passes a neighbour's meaning, but it cannot confirm most right ones either. In a single verse there is almost no way to tell which word a term translates. Truly rare words do better than this, since their meanings also tend to be rarer: at least one part agrees for 41.2% of the words used once, as first drafted. That is weaker evidence than it looks. Those drafts were written with the terms of that same verse at hand, and a rare term passes there whichever word it translates. With the フリーダム・バイブル alone it is 24.2%.
 
 ### Support from a related word is a hint
 
@@ -217,9 +222,9 @@ To see what the weaker label is worth, parts already confirmed for words in 5 to
 
 | Verses | The word's own confirmed parts | A random other word's | That of the word most often beside it | Another meaning of the linked word |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 37.3% | 0.0% | 2.1% | 7.4% |
-| 2 | 43.4% | 0.0% | 2.1% | 14.3% |
-| 3 | 45.2% | 0.0% | 3.3% | 20.9% |
+| 1 | 37.3% | 0.0% | 2.2% | 7.4% |
+| 2 | 43.4% | 0.0% | 2.2% | 14.3% |
+| 3 | 45.2% | 0.0% | 3.4% | 20.9% |
 
 In a single verse this finds far more right parts than the test itself, and it rarely supports a neighbour's. Its weak point is the last column: words that are related often differ in just the way that matters, and it can support a sense that belongs only to the other word. This is why it has its own label. The figures are probably a little generous, because the parts used were ones the test had already confirmed.
 
@@ -230,26 +235,22 @@ In a single verse this finds far more right parts than the test itself, and it r
 - **Which sense belongs in which verse.** A word has one meaning line for the whole Bible.
 - **Independence from the Bibles used.** If the versions share a habit or an old interpretation, the test rewards following it. One agreeing version is enough, and that may be the フリーダム・バイブル, whose origin is unknown. A better modern word can fail.
 - **Exact wording.** Comparing kanji without endings can confuse words that share a character, such as 金 "gold" and 金 "money".
-- **Names.** This test does not cover them. They are matched by where they occur and how they sound. A separate check on 29 December 2026 found that the フリーダム・バイブル spells 1,620 of the 2,575 the same way. The doubtful ones were read beside their verses, and the wrong ones corrected ([What has been checked](checks.md)). No person has reviewed them. 187 of 2,787 names still have no match.
+- **Names.** This test does not cover them. They are matched by where they occur and how they sound. A separate check on 29 December 2026 found that the フリーダム・バイブル spells 1,620 of the 2,575 the same way. The doubtful ones were read beside their verses, and the wrong ones corrected ([What has been checked](checks.md)). No person has reviewed them. 187 of 2,787 names have no match. Those have drafts instead, tested like the others.
 - **The owner's entries.** They are shown as written. An entry also applies to every word that shares its Strong's number, even unrelated ones (520 numbers cover more than one word), so an entry for H2617 would label both "kindness" and "shame".
 
-## Doing the next batch
+## Adding or changing meanings
+
+No word is without a meaning now. These steps are for words that new data brings, and steps 5 to 7 also for changes to a draft.
 
 1. Run `npm run data`, so that the lists are up to date.
-2. List the words: `npm run ja:worklist -- 2 2` gives those used twice that have no meaning.
+2. List the words: `npm run ja:worklist -- 2 2` gives those used twice that have no meaning. `-- 1 1` does the same for those used once.
 3. Write the meanings, following the conventions above.
 4. Add them to `data/ja-glosses.tsv`: the number, a TAB, the meaning. Use each number once.
 5. Run `npm run data -- --list-unconfirmed`. It rebuilds the site's data and lists every draft with no part that agrees.
 6. Look up the verses of each draft in that list. Reword it if the translators' choice is better, and leave it if there is a good reason for it. Compare words that share a Strong's number with each other.
 7. Run `npm test`, then `npm run ja:accuracy`, and update the figures here.
 
-What is left:
-
-| Uses | 2 | 1 | Total |
-| --- | ---: | ---: | ---: |
-| Words | 1,673 | 3,835 | 5,508 |
-
-About 455 of these are probably names, judging by the capital letter in their English meaning.
+The dictionary entries take a name's Japanese from its meaning here. So a new or changed name can leave a phrase in `data/ja-entries.tsv` without a use or without a translation, and the build then says which. Keep notes such as （人名） out of a name, because they would appear inside the entries.
 
 ## The dictionary entries
 
@@ -261,11 +262,11 @@ An entry is translated line by line, by `scripts/lib/entries.mjs`:
 
 1. The computer takes out the Bible references, the Hebrew and Greek words, and the names that have a Strong's number, and puts them back afterwards. They are never retyped. References get Japanese book names, and names the spelling used on the site.
 2. Whatever has a fixed form is translated by rules: lines such as "son of: …", grammar notes ("with accusative"), works and authors cited, and names inside a phrase. The rules are in `scripts/lib/entry-formulas.mjs`.
-3. Every other phrase is translated once, in `data/ja-entries.tsv`, and used wherever it occurs. There are 34,319 so far. A phrase that needs another translation for one word has a line of its own, with the number in front: `H0168:home`. There are 37 of these.
+3. Every other phrase is translated once, in `data/ja-entries.tsv`, and used wherever it occurs. There are 33,977. A phrase that needs another translation for one word has a line of its own, with the number in front: `H0168:home`. There are 35 of these.
 
 An entry appears in Japanese only when every line of it is translated, so no entry mixes the two languages. If a change to the data leaves one incomplete, the site shows it in English, with a note that says so. The titles of reference works keep their usual abbreviations, such as "Cremer" and "MM, VGT".
 
-The computer checks that each phrase keeps all its references, names and source words, that no English is left in the Hebrew entries, and that every translation is still in use. After that, short phrases shared by unrelated words were read again, because one translation may not suit them all. Most of the 37 separate translations come from that. **None of this shows that a translation is right.**
+The computer checks that each phrase keeps all its references, names and source words, that no English is left in the Hebrew entries, and that every translation is still in use. After that, short phrases shared by unrelated words were read again, because one translation may not suit them all. Most of the 35 separate translations come from that. **None of this shows that a translation is right.**
 
 To correct a translation, change its line in `data/ja-entries.tsv`. If new data brings phrases that have no translation yet:
 
@@ -280,9 +281,9 @@ None of these is decided.
 
 1. **Unconfirmed parts.** They are kept and marked. Who decides whether each is right, and should any be removed?
 2. **Human review.** Who reviews, in what order, and how is it recorded? A separate "reviewed" mark, with the reviewer and date, would keep a reviewed draft distinct from an owner's entry. Theologically weighty words such as חֶסֶד, πνεῦμα and λόγος could come first.
-3. **Rare words.** What could confirm them? Related words now give weak support to some, but the test can confirm almost nothing about a word used once. Printed Japanese lexicons, if their licences allow it, or a reader of Hebrew and Greek may be the only sound way to do the rest.
+3. **Rare words.** What could confirm them? Related words give weak support to some, but the test shows little about a word used once. Printed Japanese lexicons, if their licences allow it, or a reader of Hebrew and Greek may be the only sound way to check the rest.
 4. **An independent measure.** A reviewer could judge a random sample without seeing the test's results. That would give a true accuracy figure, which nothing here does.
-5. **Names.** Have a person check a sample, and find the 187 that are missing. The spellings follow the 口語訳, and some differ from the フリーダム・バイブル on the site: ネブカデネザル there is ネブカドネザル.
+5. **Names.** Have a person check a sample, and the 187 that could not be matched. The spellings follow the 口語訳, and some differ from the フリーダム・バイブル on the site: ネブカデネザル there is ネブカドネザル.
 6. **Meaning in context.** Should a word with several senses show the one that fits the verse?
 7. **Shared numbers.** Should an owner's entry name the exact word (H2617a) and not only the number?
 8. **The third Bible.** Should a part that only the フリーダム・バイブル confirms have a label of its own?
