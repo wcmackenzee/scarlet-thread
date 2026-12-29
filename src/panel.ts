@@ -1,0 +1,156 @@
+// The reading panel: a word with its verses, or a verse with its words.
+import { el, scripture } from './dom';
+import type { Graph, Kin, Token } from './graph';
+import { STRINGS, VERSIONS, type Lang, type VersionId } from './i18n';
+import type { Node } from './web';
+
+export interface Settings { lang: Lang; version: VersionId; furigana: boolean }
+const PAGE = 30;
+
+export class Panel {
+  private turn = 0; // guards against late loads after the reader has moved on
+  private observer?: IntersectionObserver;
+  constructor(private g: Graph, private root: HTMLElement, private settings: Settings, private go: (n: Node | null) => void) {}
+
+  show(node: Node | null) {
+    this.turn++; this.observer?.disconnect();
+    this.root.hidden = !node;
+    if (!node) { this.root.replaceChildren(); return; }
+    this.root.lang = this.settings.lang;
+    this.root.replaceChildren(...(node.type === 'word' ? this.word(node.index) : this.verse(node.index)));
+    this.root.scrollTop = 0;
+  }
+
+  private get s() { return STRINGS[this.settings.lang]; }
+  private tools(...extra: HTMLElement[]) {
+    return el('div.tools', {}, ...extra, el('span.grow'), el('button.icon', { type: 'button', title: this.s.close, 'aria-label': this.s.close, onclick: () => this.go(null) }, '×'));
+  }
+  private script(w: number) { return this.g.isGreek(w) ? { lang: 'grc', dir: 'ltr' } : { lang: 'he', dir: 'rtl' }; }
+  private chip(w: number) {
+    return el(`button.chip.${this.g.isGreek(w) ? 'greek' : 'hebrew'}`, { type: 'button', onclick: () => this.go({ type: 'word', index: w }) },
+      el('span.lemma', this.script(w), this.g.words.lemma[w]), el('span', {}, this.g.gloss(w, this.settings.lang)));
+  }
+
+  // ---- a word ----
+  private word(w: number): HTMLElement[] {
+    const { g, s } = this; const { lang } = this.settings; const greek = g.isGreek(w); const verses = g.versesOf(w);
+    const language = g.aramaic.has(w) ? s.aramaic : greek ? s.greek : s.hebrew;
+    const source = g.words.jaSource[w];
+    const note = lang === 'ja' ? [s.untranslated, '', s.draft, s.nameMatch][+source] : '';
+    const head = el('header.word', {},
+      el(`h2.lemma.${greek ? 'greek' : 'hebrew'}`, this.script(w), g.words.lemma[w]),
+      el('p.gloss', {}, g.gloss(w, lang)),
+      el('p.facts', {}, `${language} · ${g.words.translit[w]} · ${g.words.id[w]}`),
+      note && el('p.note', {}, note),
+      el('p.count', {}, s.counts(g.count[w], verses.length)));
+
+    const kin = g.kin[w]; const groups: HTMLElement[] = [];
+    const titles: Record<Kin['kind'], string> = {
+      0: greek ? s.septuagintFromGreek : s.septuagintFromHebrew, 1: greek ? s.borrowedFromGreek : s.borrowedFromHebrew, 2: s.aramaicKin, 3: s.related,
+    };
+    for (const kind of [1, 0, 2, 3] as const) {
+      const list = kin.filter((k) => k.kind === kind);
+      if (list.length) groups.push(el('section', {}, el('h3', {}, titles[kind]), el('div.chips', {}, ...list.map((k) => this.chip(k.word)))));
+    }
+
+    const meaning = el('div.entry');
+    const details = el('details', {}, el('summary', {}, s.meaning), meaning);
+    details.addEventListener('toggle', async () => {
+      if (!details.open || meaning.childElementCount) return;
+      try {
+        const entry = await g.entry(w);
+        if (entry.ja && lang === 'ja') meaning.append(el('p', { lang: 'ja' }, entry.ja));
+        else if (s.meaningNote) meaning.append(el('p.note', {}, s.meaningNote));
+        if (!(entry.ja && lang === 'ja')) for (const sense of entry.senses) {
+          meaning.append(el('p', { lang: 'en' }, entry.senses.length > 1 && el('strong', {}, `${sense.gloss.split(':').pop()!.trim()} (${sense.n}) `), sense.text));
+        }
+        if (entry.more && !(entry.ja && lang === 'ja')) meaning.append(el('p.note', {}, s.moreSenses(entry.more)));
+      } catch { meaning.replaceChildren(el('p.note', {}, s.failedPart)); }
+    });
+
+    // Verses, with a strip of the 66 books showing where they fall.
+    const perBook = new Array<number>(66).fill(0); for (const v of verses) perBook[g.verseBook[v]]++;
+    const list = el('ol.verses');
+    const pick = el('select', { 'aria-label': s.verses },
+      el('option', { value: '' }, s.allBooks(verses.length)),
+      ...g.books.flatMap((b, i) => (perBook[i] ? [el('option', { value: String(i) }, `${b[lang]} (${perBook[i]})`)] : [])));
+    const most = Math.max(...perBook);
+    const strip = el('div.strip', { 'aria-hidden': 'true' }, ...g.books.map((b, i) => el(`span${i === 39 ? '.nt' : ''}` as 'span', {
+      title: `${b[lang]}: ${perBook[i]}`,
+      onclick: perBook[i] ? () => { pick.value = pick.value === String(i) ? '' : String(i); fill(); } : undefined,
+    }, el('i', { style: `height:${perBook[i] ? Math.max(6, (perBook[i] / most) * 100) : 0}%` }))));
+    const fill = () => {
+      const only = pick.value;
+      [...strip.children].forEach((c, i) => c.classList.toggle('off', only !== '' && only !== String(i)));
+      this.list(list, only === '' ? [...verses] : [...verses].filter((v) => g.verseBook[v] === +only), w);
+    };
+    pick.onchange = fill; fill();
+    return [this.tools(), head, ...groups, details,
+      el('section', {}, el('div.row', {}, el('h3', {}, s.verses), pick), strip, list)];
+  }
+
+  /** Fills a list of verses a page at a time, as the reader scrolls. */
+  private list(into: HTMLElement, verses: number[], w: number) {
+    this.observer?.disconnect(); into.replaceChildren();
+    const turn = this.turn; let at = 0; const end = el('li.end');
+    const more = () => {
+      const page = verses.slice(at, (at += PAGE));
+      end.before(...page.map((v) => this.verseRow(v, w)));
+      if (at >= verses.length) { this.observer?.disconnect(); end.remove(); }
+    };
+    into.append(end);
+    this.observer = new IntersectionObserver((seen) => { if (turn === this.turn && seen.some((e) => e.isIntersecting)) { more(); if (at < verses.length) { this.observer!.unobserve(end); this.observer!.observe(end); } } }, { root: this.root, rootMargin: '600px' });
+    more(); if (at < verses.length) this.observer.observe(end); // the list may not be on the page yet
+  }
+
+  private verseRow(v: number, w: number) {
+    const { g } = this; const { lang } = this.settings;
+    const ref = el('span.ref', {}, g.verseLabel(v, lang)); const text = el('span.text', this.textLang()); const used = el('span.used');
+    void this.load(v, text, ref);
+    g.source(g.verseBook[v]).then((book) => {
+      const seen = new Set<string>();
+      for (const [form, gloss, ...words] of book[g.verseChapter[v] - 1][g.verseNumber[v] - 1]) {
+        if (!words.includes(w) || seen.has(form)) continue; seen.add(form);
+        used.append(el('span', {}, el('bdi.lemma', this.script(w), form), ` ${gloss}`));
+      }
+    }).catch(() => {});
+    return el('li', {}, el('button', { type: 'button', onclick: () => this.go({ type: 'verse', index: v }) }, ref, text, used));
+  }
+
+  private textLang() { return { lang: VERSIONS.find((x) => x.id === this.settings.version)!.lang }; }
+
+  private async load(v: number, into: HTMLElement, ref: HTMLElement) {
+    const { g } = this; const { version, furigana, lang } = this.settings; const c = g.verseChapter[v]; const n = g.verseNumber[v];
+    try {
+      const book = await g.text(version, g.verseBook[v]); const text = book.text[c - 1][n - 1];
+      if (text) into.replaceChildren(scripture(text, furigana));
+      else {
+        // The Bungo-yaku file has three holes; every other blank is a verse the translators left out.
+        const hole = version === 'bungo' && g.verseBook[v] < 39;
+        into.replaceChildren(el('span.note', { lang }, hole ? this.s.missing : this.s.omitted));
+      }
+      const merged = book.merged?.[`${c}:${n}`]; if (merged) ref.textContent = g.verseLabel(v, lang, false, merged);
+    } catch { into.replaceChildren(el('span.note', { lang }, this.s.failedPart)); }
+  }
+
+  // ---- a verse ----
+  private verse(v: number): HTMLElement[] {
+    const { g, s } = this; const { lang } = this.settings; const greek = g.verseBook[v] >= 39;
+    const title = el('h2.ref', {}, g.verseLabel(v, lang)); const text = el('p.scripture', this.textLang()); void this.load(v, text, title);
+    const words = el(`div.source.${greek ? 'greek' : 'hebrew'}`, { dir: greek ? 'ltr' : 'rtl' });
+    const step = (d: number, label: string, mark: string) => el('button.icon', { type: 'button', title: label, 'aria-label': label, disabled: v + d < 0 || v + d >= g.verseCount, onclick: () => this.go({ type: 'verse', index: v + d }) }, mark);
+    const turn = this.turn;
+    g.source(g.verseBook[v]).then((book) => {
+      if (turn === this.turn) words.append(...book[g.verseChapter[v] - 1][g.verseNumber[v] - 1].map((t) => this.token(t, greek)));
+    }).catch(() => words.append(el('p.note', { dir: 'auto' }, s.failedPart)));
+    return [this.tools(step(-1, s.previous, '‹'), step(1, s.next, '›')), el('header', {}, title, text),
+      el('section', {}, el('h3', {}, s.source), el('p.note', {}, greek ? s.sourceNote.greek : s.sourceNote.hebrew), words)];
+  }
+
+  private token([form, gloss, ...words]: Token, greek: boolean) {
+    const { lang } = this.settings; const w = words[0]; const ja = lang === 'ja' && w !== undefined && this.g.words.ja[w];
+    const inner = [el('span.lemma', { lang: greek ? 'grc' : 'he', dir: greek ? 'ltr' : 'rtl' }, form), el('span.sense', { dir: 'ltr', lang: ja ? 'ja' : 'en' }, ja || gloss)];
+    if (w === undefined) return el('span.token', {}, ...inner);
+    return el('button.token', { type: 'button', onclick: () => this.go({ type: 'word', index: w }) }, ...inner);
+  }
+}

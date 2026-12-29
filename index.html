@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scarlet Thread</title>
+    <meta name="description" content="Every Hebrew and Greek word of the Bible, and every verse it appears in, as one web." />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <script>
+      const theme = localStorage.getItem('theme');
+      if (theme) document.documentElement.dataset.theme = theme;
+    </script>
+  </head>
+  <body>
+    <main id="web">
+      <canvas id="threads" tabindex="0"></canvas>
+      <canvas id="labels" aria-hidden="true"></canvas>
+      <p id="status" role="status"></p>
+    </main>
+    <header id="bar"></header>
+    <section id="legend"></section>
+    <div id="zoom"></div>
+    <aside id="panel" hidden></aside>
+    <div id="tip" hidden></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

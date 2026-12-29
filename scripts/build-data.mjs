@@ -1,0 +1,207 @@
+// Turns data/raw/ into the static files the site loads. See README for the formats.
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { BOOKS, NT_START } from './lib/books.mjs';
+import { readTexts } from './lib/texts.mjs';
+import { consonants, readLexicon, readTokens, septuagintHebrew } from './lib/tagged.mjs';
+import { matchNames, readDrafts, readOwn } from './lib/glosses.mjs';
+import { layout } from './lib/layout.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const raw = join(root, 'data/raw');
+const out = join(root, 'public/data');
+// Files are replaced in place and stale ones removed at the end: a running dev server loses
+// track of a folder that is deleted and made again.
+const written = new Set();
+const write = (path, data) => {
+  const file = join(out, path);
+  mkdirSync(dirname(file), { recursive: true });
+  written.add(file);
+  writeFileSync(file, data instanceof Uint8Array ? data : JSON.stringify(data));
+};
+
+const { grid, versions, report } = readTexts(raw);
+const lexicon = readLexicon(raw);
+
+// Verse numbering: one running index over the grid.
+let total = 0;
+const chapterStart = grid.map((chapters) => chapters.map((n) => (total += n) - n));
+
+// A few tagged words point at a sub-entry the lexicon lacks; use the number's first entry.
+const byNumber = new Map();
+for (const e of lexicon.values()) if (!byNumber.has(e.tag.slice(0, 5))) byNumber.set(e.tag.slice(0, 5), e);
+const lookup = (tag) => lexicon.get(tag) ?? byNumber.get(tag.slice(0, 5));
+
+// Pass 1: gather words.
+const words = new Map(); // node → { count, verses:Set, senses:Map(tag → count), names }
+const tokens = [];
+const unknown = new Set();
+for (const t of readTokens(raw)) {
+  const verse = chapterStart[t.b][t.c - 1] + t.v - 1;
+  if (!(t.v <= grid[t.b][t.c - 1])) throw new Error(`verse off the grid: ${BOOKS[t.b].osis} ${t.c}:${t.v}`);
+  const nodes = [];
+  for (const tag of t.tags) {
+    const entry = lookup(tag);
+    if (!entry) { unknown.add(tag); continue; }
+    if (nodes.includes(entry.node)) continue;
+    nodes.push(entry.node);
+    const w = words.get(entry.node) ?? { count: 0, verses: new Set(), senses: new Map(), names: 0 };
+    w.count++; w.verses.add(verse); w.names += t.name ? 1 : 0;
+    w.senses.set(entry.tag, (w.senses.get(entry.tag) ?? 0) + 1);
+    words.set(entry.node, w);
+  }
+  tokens.push({ ...t, verse, nodes });
+}
+const ids = [...words.keys()].sort((a, b) => (a[0] === b[0] ? a.localeCompare(b, 'en') : a[0] === 'H' ? -1 : 1));
+const index = new Map(ids.map((id, i) => [id, i]));
+if (ids.length > 0xffff) throw new Error('too many words for 16-bit ids');
+
+// Pass 2: describe words.
+const nodes = ids.map((id) => {
+  const w = words.get(id);
+  const senses = [...w.senses].sort((a, b) => b[1] - a[1]).map(([tag, n]) => ({ ...lexicon.get(tag), n }));
+  const main = senses[0];
+  return {
+    id, greek: id[0] === 'G', aramaic: main.kind.startsWith('A:'), name: w.names > w.count / 2,
+    lemma: main.lemma, translit: main.translit, gloss: main.gloss.split(':')[0].trim() || main.gloss, count: w.count,
+    verses: [...w.verses].sort((a, b) => a - b), senses,
+  };
+});
+
+// Japanese glosses.
+const own = readOwn(join(root, 'data/ja-lexicon.json'));
+const drafts = readDrafts(join(root, 'data/ja-glosses.tsv'));
+const kougo = [];
+versions.kougo.forEach((book) => book.text.forEach((ch) => ch.forEach((t) => kougo.push(t.replace(/\{([^|]+)\|[^}]+\}/g, '$1')))));
+const names = matchNames(
+  nodes.filter((n) => n.name).map((n) => ({ ...n, verses: new Set(n.verses) })), kougo,
+);
+const ja = nodes.map((n) => {
+  const plain = n.id.replace(/[a-z]$/, '');
+  if (own[plain]) return [own[plain].gloss, 'own'];
+  if (drafts.has(n.id)) return [drafts.get(n.id), 'draft'];
+  if (names.has(n.id)) return [names.get(n.id), 'name'];
+  return ['', ''];
+});
+
+// Links between words: [a, b, kind].
+const KIND = { septuagint: 0, borrowed: 1, aramaic: 2, related: 3 };
+const relations = new Map();
+const relate = (a, b, kind) => {
+  if (a === undefined || b === undefined || a === b) return;
+  const k = `${Math.min(a, b)},${Math.max(a, b)}`;
+  if (!relations.has(k) || relations.get(k) > kind) relations.set(k, kind);
+};
+// The lexicon names Hebrew words by spelling. Match the full pointing first. Failing that (it is
+// often pointed differently, or not at all) match consonants, but only for words of three letters
+// or more where one candidate is at least four times as common as any other.
+const byLemma = new Map([['פָּנִים', index.get('H6440')]]); // listed under its singular
+const byConsonants = new Map();
+nodes.forEach((n, i) => {
+  if (n.greek) return;
+  for (const lemma of new Set(n.senses.map((s) => s.lemma))) {
+    const seen = byLemma.get(lemma);
+    if (seen === undefined || nodes[seen].count < n.count) byLemma.set(lemma, i);
+    const bare = consonants(lemma);
+    byConsonants.set(bare, (byConsonants.get(bare) ?? new Set()).add(i));
+  }
+});
+const hebrewWord = (spelling) => {
+  const exact = /[\u05b0-\u05bb]/.test(spelling) ? byLemma.get(spelling) : undefined;
+  const bare = consonants(spelling);
+  if (exact !== undefined || bare.replace(/[\u05c1\u05c2]/g, '').length < 3) return exact;
+  const [first, second] = [...(byConsonants.get(bare) ?? [])].sort((x, y) => nodes[y].count - nodes[x].count);
+  return second === undefined || nodes[first].count >= 4 * nodes[second].count ? first : undefined;
+};
+nodes.forEach((n, i) => {
+  for (const s of n.senses) {
+    if (n.greek) for (const w of septuagintHebrew(s.html)) relate(i, hebrewWord(w), KIND.septuagint);
+    const target = s.target && lookup(s.target);
+    if (!target) continue;
+    const j = index.get(target.node);
+    if (j === undefined) continue;
+    const crosses = nodes[j].greek !== n.greek;
+    relate(i, j, crosses ? KIND.borrowed : /Aramaic/.test(s.relation) ? KIND.aramaic : KIND.related);
+  }
+});
+
+// The layout is the slow step, and only changes with the links or its own code.
+const cacheFile = join(root, 'data/raw', `layout-${createHash('sha256')
+  .update(readFileSync(join(root, 'scripts/lib/layout.mjs')))
+  .update(JSON.stringify([grid, nodes.map((n) => n.verses)]))
+  .digest('hex').slice(0, 16)}.json`);
+const placed = existsSync(cacheFile) ? JSON.parse(readFileSync(cacheFile, 'utf8')) : layout(grid, nodes);
+if (!existsSync(cacheFile)) writeFileSync(cacheFile, JSON.stringify(placed));
+
+// graph.bin: little-endian; see src/graph.ts for the reader.
+const perVerse = Array.from({ length: total }, () => []);
+for (const t of tokens) for (const id of t.nodes) {
+  const i = index.get(id);
+  if (!perVerse[t.verse].includes(i)) perVerse[t.verse].push(i);
+}
+const links = perVerse.flat();
+const rel = [...relations].flatMap(([k, kind]) => [...k.split(',').map(Number), kind]);
+const q = (xs) => Int16Array.from(xs, (x) => Math.round(x * 16)); // 1/16 unit; |x| < 2048
+const parts = [
+  Uint32Array.of(ids.length, total, links.length, rel.length / 3),
+  Uint32Array.from(nodes, (n) => n.count),
+  q(placed.wordXY), q(placed.verseXY),
+  Uint16Array.from(perVerse, (v) => v.length), Uint16Array.from(links), Uint16Array.from(rel),
+];
+write('graph.bin', Buffer.concat(parts.map((p) => Buffer.from(p.buffer, p.byteOffset, p.byteLength))));
+
+const JA_SOURCE = { '': 0, own: 1, draft: 2, name: 3 };
+write('words.json', {
+  id: ids,
+  lemma: nodes.map((n) => n.lemma),
+  translit: nodes.map((n) => n.translit),
+  gloss: nodes.map((n) => n.gloss),
+  ja: ja.map((g) => g[0]),
+  jaSource: ja.map((g) => JA_SOURCE[g[1]]).join(''),
+  aramaic: nodes.flatMap((n, i) => (n.aramaic ? [i] : [])),
+});
+write('books.json', BOOKS.map(({ osis, en, enShort, ja: j, jaShort }, b) => ({
+  id: osis, en, enShort, ja: j, jaShort, chapters: grid[b], angles: placed.bookAngles[b],
+})));
+
+// Definitions, in shards of 250 numbers.
+const shards = {};
+nodes.forEach((n) => {
+  const shard = `${n.id[0]}${Math.floor(+n.id.slice(1, 5) / 250)}`;
+  const note = own[n.id.replace(/[a-z]$/, '')];
+  (shards[shard] ??= {})[n.id] = {
+    senses: n.senses.slice(0, 12).map((s) => ({ gloss: s.gloss, n: s.n, text: s.definition })),
+    more: Math.max(0, n.senses.length - 12),
+    ...(note && { ja: note.definition }),
+  };
+});
+for (const [name, data] of Object.entries(shards)) write(`lexicon/${name}.json`, data);
+
+// The four versions, and the source words in order: [form, gloss, ...word ids].
+for (const [id, books] of Object.entries(versions)) {
+  books.forEach((book, b) => write(`text/${id}/${BOOKS[b].osis}.json`, book));
+}
+const source = grid.map((chapters) => chapters.map((n) => Array.from({ length: n }, () => [])));
+for (const t of tokens) source[t.b][t.c - 1][t.v - 1].push([t.form, t.gloss, ...t.nodes.map((id) => index.get(id))]);
+source.forEach((book, b) => write(`source/${BOOKS[b].osis}.json`, book));
+
+for (const f of readdirSync(out, { recursive: true, withFileTypes: true })) {
+  const file = join(f.parentPath, f.name);
+  if (f.isFile() && !written.has(file)) rmSync(file);
+}
+
+const kinds = Object.keys(KIND).map((k, i) => `${k} ${[...relations.values()].filter((r) => r === i).length}`);
+const jaCount = (s) => ja.filter((g) => g[1] === s).length;
+const jaTokens = nodes.reduce((a, n, i) => a + (ja[i][0] ? n.count : 0), 0) / nodes.reduce((a, n) => a + n.count, 0);
+console.log(`words     ${nodes.filter((n) => !n.greek).length} Hebrew/Aramaic, ${nodes.filter((n) => n.greek).length} Greek`);
+console.log(`verses    ${total} (New Testament from ${chapterStart[NT_START][0]})`);
+console.log(`threads   ${links.length} word–verse; between words: ${kinds.join(', ')}`);
+console.log(`japanese  ${jaCount('own')} own, ${jaCount('draft')} drafts, ${jaCount('name')} of ${nodes.filter((n) => n.name).length} names; covers ${(jaTokens * 100).toFixed(1)}% of all occurrences`);
+console.log(`skipped   ${unknown.size} unknown tags ${[...unknown].slice(0, 10).join(' ')}`);
+for (const [id, missing] of Object.entries(report)) console.log(`${id.padEnd(9)} ${missing.length} blank verses${missing.length ? `: ${missing.join(' ')}` : ''}`);
+if (process.argv.includes('--list-frequent')) {
+  nodes.filter((n) => !n.name).sort((a, b) => b.count - a.count).slice(0, 620)
+    .forEach((n) => console.log([n.id, n.lemma, n.gloss, n.count, ja[nodes.indexOf(n)][0]].join('\t')));
+}

@@ -1,0 +1,29 @@
+{
+  "name": "scarlet-thread",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Every Hebrew and Greek word of the Bible, and every verse it appears in, as one web.",
+  "scripts": {
+    "fetch": "./scripts/fetch-sources.sh",
+    "data": "node scripts/build-data.mjs",
+    "import:strongs": "node scripts/import-strongs-db.mjs",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --test 'test/*.test.mjs'"
+  },
+  "dependencies": {
+    "d3-force": "^3.0.1"
+  },
+  "devDependencies": {
+    "@fontsource/alegreya-sans": "^6.0.1",
+    "@fontsource/gentium-plus": "^6.0.1",
+    "@fontsource/noto-serif-hebrew": "^6.0.0",
+    "@fontsource/zen-kaku-gothic-new": "^6.0.0",
+    "@fontsource/zen-old-mincho": "^6.0.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
