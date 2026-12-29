@@ -1,37 +1,4 @@
-@import '@fontsource/gentium-plus/latin-400.css';
-@import '@fontsource/gentium-plus/latin-400-italic.css';
-@import '@fontsource/gentium-plus/latin-ext-400.css';
-@import '@fontsource/gentium-plus/greek-400.css';
-@import '@fontsource/gentium-plus/greek-ext-400.css';
-@import '@fontsource/noto-serif-hebrew/hebrew-400.css';
-@import '@fontsource/alegreya-sans/latin-400.css';
-@import '@fontsource/alegreya-sans/latin-500.css';
-@import '@fontsource/alegreya-sans/latin-700.css';
-@import '@fontsource/alegreya-sans/latin-ext-400.css';
-@import '@fontsource/zen-old-mincho/400.css';
-@import '@fontsource/zen-kaku-gothic-new/400.css';
-@import '@fontsource/zen-kaku-gothic-new/500.css';
-@import '@fontsource/zen-kaku-gothic-new/700.css';
-
-/* The colours of the tabernacle curtains (Exodus 26:1): linen, blue and scarlet, with gold. */
-:root {
-  color-scheme: light;
-  --ground: #eef1f0; --surface: #fafcfb; --sunk: #e4e9e8; --line: #ccd5d4;
-  --ink: #16202e; --muted: #556170; --hebrew: #2356a8; --greek: #a06a00; --thread: #c8102e; --verse: #7d8a97;
-  --ui: 'Alegreya Sans', 'Zen Kaku Gothic New', sans-serif;
-  --read: 'Gentium Plus', 'Zen Old Mincho', serif;
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) {
-  color-scheme: dark;
-  --ground: #0e1524; --surface: #161f31; --sunk: #1f2a40; --line: #2f3c55;
-  --ink: #e8ecf2; --muted: #9ba7b9; --hebrew: #5b93e6; --greek: #c08a1e; --thread: #f0435a; --verse: #6b7a92;
-} }
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --ground: #0e1524; --surface: #161f31; --sunk: #1f2a40; --line: #2f3c55;
-  --ink: #e8ecf2; --muted: #9ba7b9; --hebrew: #5b93e6; --greek: #c08a1e; --thread: #f0435a; --verse: #6b7a92;
-}
-:root:lang(ja) { --ui: 'Zen Kaku Gothic New', 'Alegreya Sans', sans-serif; }
+@import './theme.css';
 
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
@@ -74,7 +41,8 @@ button { background: none; border: 0; cursor: pointer; }
 .switch button[lang='ja'] { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 14px; }
 .switch [aria-pressed='true'] { background: var(--ink); color: var(--surface); }
 .plain { height: 38px; padding: 0 10px; border-radius: 8px; white-space: nowrap; }
-.plain:hover, .icon:hover:not(:disabled) { background: var(--sunk); }
+.docs { flex: none; display: flex; align-items: center; height: 38px; padding: 0 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; text-decoration: none; color: inherit; white-space: nowrap; }
+.docs:hover, .plain:hover, .icon:hover:not(:disabled) { background: var(--sunk); }
 
 #legend { position: fixed; left: 18px; bottom: 16px; z-index: 2; max-width: 330px; font-size: 15px; line-height: 1.4; }
 html:lang(ja) #legend { font-size: 13px; line-height: 1.6; }
@@ -157,7 +125,8 @@ html:lang(ja) .token .sense:lang(ja) { font-size: 12.5px; }
   #bar h1 { font-size: 21px; }
   .controls { gap: 6px; }
   .check { font-size: 13px; }
-  .search { order: 3; flex: 1 0 100%; }
+  .search { order: 3; flex: 1 1 60%; }
+  .docs { order: 4; }
   .switch button { padding: 0 9px; }
   #bar select { max-width: 86px; }
   #legend { left: 12px; right: 66px; bottom: 12px; max-width: none; }

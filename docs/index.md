@@ -1,0 +1,32 @@
+# Using Scarlet Thread
+
+Scarlet Thread shows every Hebrew, Aramaic and Greek word of the Bible, and every verse it appears in, as one web. Choose a word to see where it runs. Choose a verse to see what it is made of.
+
+## Finding your way
+
+- **Search** by meaning, by the word itself, by Strong's number or by reference: `love`, `ἀγάπη`, `אהבה`, `G26`, `John 3:16`.
+- **Choose a word** to see its threads run out to every verse that uses it. The verses are listed beside the web, in the Bible version you picked.
+- **Choose a verse** to read it and see its source words in order. Choose any of them to follow it.
+- **Change the language** between English and Japanese. This changes the interface, the book names, the meanings and the versions offered first.
+- **Share what you see.** The address changes with each word or verse, so you can bookmark it or send it.
+
+There are four Bible versions: the King James Version, the Berean Standard Bible, the 口語訳 (with furigana) and the 文語訳.
+
+## Reading the web
+
+The Bible runs clockwise round the ring, from Genesis at the top. Each spoke is a chapter.
+
+Inside the ring is a map of the Bible's world, from Spain to India and from the Black Sea to Cush. Jerusalem is at the centre, with six names of God around it. Words stand near the places their verses name: Pharaoh in Egypt, "tongue" at Corinth. Words used everywhere fill the centre, Greek to the north and Hebrew to the south, mixing where they meet. [The map and the data](map-and-data.md) explains how each place is chosen.
+
+Lines between two words join Hebrew and Greek:
+
+- the Hebrew words that a Greek word translates in the Septuagint, the ancient Greek Old Testament
+- names and loanwords that passed from one language to the other
+- Hebrew words and their Aramaic counterparts
+
+## How far to trust it
+
+- **Hebrew and Greek words, and English meanings** come from published scholarly data. See [Sources and rights](sources.md).
+- **Japanese meanings are mostly machine-written drafts.** They are tested by computer, but no reader of Hebrew or Greek has reviewed them. The site marks each one. [How the Japanese meanings are made and checked](japanese-meanings.md) explains what the test can and cannot show.
+- **Links between Hebrew and Greek are incomplete.** If two words are not joined, that does not mean they are unrelated.
+- **Places are approximate.** Many biblical sites are uncertain, and the map is not to scale.

@@ -1,0 +1,37 @@
+# The map and the data
+
+How the files behind the site are built, and how each word gets its place on the map.
+
+## How the data is made
+
+| File in `public/data` | Contents |
+| --- | --- |
+| `graph.bin` | node positions, word counts, word–verse threads, word–word links (read by `src/graph.ts`) |
+| `map.json` | coasts, grid, names of lands and towns, the parts of the Bible |
+| `words.json`, `books.json` | labels, meanings, book names, verses per chapter |
+| `source/<book>.json` | each verse's words in order, with their form and contextual meaning |
+| `text/<version>/<book>.json` | the four versions, on the KJV's verse numbering |
+| `lexicon/*.json` | dictionary entries |
+
+Choices worth knowing:
+
+- Words are grouped as the STEPBible lexicon groups them: by Strong's number, with unrelated words that share a number kept apart (H2617a חֶסֶד "kindness", H2617b "shame").
+- Hebrew prefixes and suffixes ("and", "in", "his") are not nodes. Nor are the few Old Testament words rebuilt from the Greek.
+- New Testament words are included if either the critical text or the text behind the KJV has them.
+- Psalm titles count as part of verse 1.
+- Septuagint links come from notes in Abbott-Smith's lexicon, matched by spelling. Ambiguous spellings are left out, so an absent link does not mean there is none.
+- BSB leaves out 16 verses for textual reasons. The 文語訳 leaves out 15, and its source file lacks three more (Exodus 7:25, 2 Samuel 19:25, 2 Chronicles 2:13).
+
+## Where a word stands
+
+1. The name of a place stands at that place.
+2. Any other word goes to one of the places its verses name: the one nearest, all told, to the rest. It never lands at a spot between places that no verse mentions.
+3. A verse that names no place borrows from verses close by in its chapter. If there are none, it counts, weakly, for where its book is set. Letters always count for where they were sent.
+4. Words used often but mostly in no one region, and words used mainly at Jerusalem, gather round the centre.
+
+Things to keep in mind when reading the map:
+
+- Naming a place counts as being there, even if the event happens elsewhere.
+- Distances shrink away from Jerusalem, so Israel is drawn much larger than life.
+- Where there is no room, words move outwards to the nearest free land. About half of all words belong at the centre, so they spread well beyond Israel.
+- Many places are uncertain. Each stands at the spot OpenBible.info rates highest. "Babylon" in 1 Peter and Revelation, which it reads as Rome, is kept at Babylon.

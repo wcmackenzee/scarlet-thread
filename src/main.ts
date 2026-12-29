@@ -70,7 +70,7 @@ function drawBar() {
   const kana = settings.version === 'kougo' && el('label.check', {}, el('input', { type: 'checkbox', checked: settings.furigana, onchange: (e: Event) => {
     settings.furigana = (e.target as HTMLInputElement).checked; localStorage.setItem('furigana', settings.furigana ? 'on' : 'off'); refresh();
   } }), s.furigana);
-  $('bar').replaceChildren(el('h1', {}, el('a', { href: location.pathname, onclick: (e: Event) => { e.preventDefault(); if (graph) { go(null); web.whole(); } } }, s.title)), searchBox(), el('div.controls', {}, version, kana, langs, theme));
+  $('bar').replaceChildren(el('h1', {}, el('a', { href: location.pathname, onclick: (e: Event) => { e.preventDefault(); if (graph) { go(null); web.whole(); } } }, s.title)), searchBox(), el('div.controls', {}, version, kana, langs, theme), el('a.docs', { href: settings.lang === 'ja' ? 'docs/ja/' : 'docs/', title: s.docsNote }, s.docs));
 }
 
 function searchBox() {
