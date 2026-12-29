@@ -25,7 +25,7 @@ const en = {
   zoomIn: 'Zoom in', zoomOut: 'Zoom out', whole: 'Show the whole web',
   close: 'Close', back: 'Back',
   hebrew: 'Hebrew', greek: 'Greek', aramaic: 'Aramaic', verse: 'Verse', thread: 'Word appears in verse', kin: 'Words that correspond',
-  legend: 'The Bible runs clockwise from Genesis at the top; each spoke is a chapter. Words sit near the passages that use them, and the most widely used sit nearest the centre.',
+  legend: 'The Bible runs clockwise from Genesis at the top; each spoke is a chapter. Inside is a map centred on Jerusalem, not to scale. Words stand near the places their verses name; words used everywhere fill the centre. Faint dots by the ring are grammar words.',
   counts: (n: number, v: number) => `${n.toLocaleString('en')} ${n === 1 ? 'time' : 'times'} in ${v.toLocaleString('en')} ${v === 1 ? 'verse' : 'verses'}`,
   verses: 'Verses',
   allBooks: (n: number) => `All books (${n.toLocaleString('en')})`,
@@ -45,6 +45,7 @@ const en = {
   missing: 'This verse is missing from our copy of the translation.',
   draft: '', nameMatch: '', untranslated: '',
   credits: 'Word data: STEPBible.org, Tyndale House Cambridge (CC BY 4.0)',
+  placeCredits: 'Places: OpenBible.info (CC BY 4.0)',
 };
 type Strings = typeof en;
 
@@ -65,7 +66,7 @@ const ja: Strings = {
   zoomIn: '拡大', zoomOut: '縮小', whole: '全体を表示',
   close: '閉じる', back: '戻る',
   hebrew: 'ヘブライ語', greek: 'ギリシャ語', aramaic: 'アラム語', verse: '節', thread: '単語が使われている節', kin: '対応する単語',
-  legend: '聖書は上の創世記から時計回りに並び、放射状の線が一章ずつを表します。単語は使われている箇所の近くにあり、広く使われる語ほど中心に近づきます。',
+  legend: '聖書は上の創世記から時計回りに並び、放射状の線が一章ずつを表します。内側はエルサレムを中心とした地図で、縮尺は一定ではありません。単語は、使われている節に出てくる地名の近くにあり、どこでも使われる語は中心に集まっています。輪のすぐ内側の薄い点は、前置詞などの文法的な語です。',
   counts: (n, v) => `${v.toLocaleString('ja')}節に${n.toLocaleString('ja')}回`,
   verses: '使われている節',
   allBooks: (n) => `すべての書（${n.toLocaleString('ja')}）`,
@@ -87,5 +88,6 @@ const ja: Strings = {
   nameMatch: '口語訳との自動照合による表記です。',
   untranslated: '日本語の訳語はまだありません。',
   credits: '原語データ：STEPBible.org（Tyndale House Cambridge、CC BY 4.0）',
+  placeCredits: '地名データ：OpenBible.info（CC BY 4.0）',
 };
 export const STRINGS: Record<Lang, Strings> = { en, ja };

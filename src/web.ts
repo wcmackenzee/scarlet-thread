@@ -1,6 +1,7 @@
 // Draws the web with WebGL (nodes and threads) and a 2D canvas on top (labels).
 import type { Graph } from './graph';
 import type { Lang } from './i18n';
+import { wordRadius } from './size';
 
 export type Node = { type: 'word' | 'verse'; index: number };
 type Rect = { left: number; top: number; right: number; bottom: number };
@@ -12,13 +13,13 @@ uniform vec3 hebrew, greek, verse, thread;
 out vec4 color; out float round_; out float px; flat out float ring;
 void main() {
   gl_Position = vec4((pos * cam.z + cam.xy) / view * vec2(2, -2) + vec2(-1, 1), 0, 1);
-  bool isVerse = kind > 1.5, lit = state > 0.5;
+  bool grammar = kind > 2.5, isVerse = !grammar && kind > 1.5, lit = state > 0.5;
   float r = max(size * grow, isVerse ? 0.75 : 1.1);
   if (lit) r = isVerse ? max(r, 3.0) : max(r, 5.0);
   if (state > 1.5) r += 3.0;
   px = 2.0 * (r + 1.0) * dpr; gl_PointSize = px;
-  vec3 c = isVerse ? (lit ? thread : verse) : kind > 0.5 ? greek : hebrew;
-  color = vec4(c, focused > 0.5 && !lit ? (isVerse ? 0.3 : 0.16) : isVerse && !lit ? 0.75 : 1.0);
+  vec3 c = isVerse ? (lit ? thread : verse) : (grammar ? kind - 3.0 : kind) > 0.5 ? greek : hebrew;
+  color = vec4(c, focused > 0.5 && !lit ? (isVerse ? 0.3 : 0.16) : isVerse && !lit ? 0.75 : grammar && !lit ? 0.4 : 1.0);
   round_ = isVerse ? 0.0 : 1.0; ring = state > 1.5 ? 1.0 : 0.0;
 }`;
 const NODE_FS = `#version 300 es
@@ -96,7 +97,7 @@ export class Web {
   constructor(private g: Graph, private canvas: HTMLCanvasElement, private overlay: HTMLCanvasElement) {
     const total = g.wordCount + g.verseCount;
     this.size = new Float32Array(total); this.state = new Float32Array(total);
-    for (let w = 0; w < g.wordCount; w++) this.size[w] = 1.7 + 1.05 * Math.log(1 + g.versesOf(w).length) ** 1.15;
+    for (let w = 0; w < g.wordCount; w++) this.size[w] = wordRadius(g.versesOf(w).length, g.role(w));
     this.size.fill(1.5, g.wordCount);
     // Labels go to the most used words first.
     this.order = Uint32Array.from({ length: g.wordCount }, (_, i) => i).sort((a, b) => this.size[b] - this.size[a]);
@@ -124,7 +125,7 @@ export class Web {
     };
     this.nodeVao = gl.createVertexArray(); gl.bindVertexArray(this.nodeVao);
     buffer(0, 2, g.xy); buffer(1, 1, this.size);
-    buffer(2, 1, Float32Array.from(this.size, (_, i) => (i >= g.wordCount ? 2 : g.isGreek(i) ? 1 : 0)));
+    buffer(2, 1, Float32Array.from(this.size, (_, i) => (i >= g.wordCount ? 2 : (g.isGreek(i) ? 1 : 0) + (g.role(i) === 1 ? 3 : 0))));
     this.stateBuf = buffer(3, 1, this.state);
 
     // At rest, show the threads of words used a handful of times: they carry the local shape.
@@ -227,7 +228,7 @@ export class Web {
   whole(jump = false) {
     let r = 0; for (let i = this.g.wordCount * 2; i < this.g.xy.length; i += 2) r = Math.max(r, Math.hypot(this.g.xy[i], this.g.xy[i + 1]));
     // Psalm 119 reaches far out on one side only; frame the ring, not the spike.
-    r = Math.min(r, 1290); this.frame(-r, -r, r, r, 14, 4, jump);
+    r = Math.min(r, 1400); this.frame(-r, -r, r, r, 14, 4, jump);
   }
   zoom(k: number, x?: number, y?: number) {
     const f = this.free(); const px = x ?? (f.left + f.right) / 2; const py = y ?? (f.top + f.bottom) / 2;
@@ -302,7 +303,7 @@ export class Web {
         gl.uniform1f(u('steps'), steps); gl.uniform1f(u('width'), width); gl.uniform1f(u('alpha'), alpha); gl.uniform1f(u('bend'), bend); gl.uniform1f(u('drawn'), drawn);
         gl.bindVertexArray(set.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 2 * (steps + 1), set.n);
       };
-      if (!focused) run(this.ambient, 5, 0.8, Math.min(0.3, 0.05 * Math.max(0.35, cam.s) ** 0.9), 0.94, 1);
+      if (!focused) run(this.ambient, 5, 0.8, Math.min(0.09, 0.015 * Math.max(0.35, cam.s) ** 0.9), 0.94, 1);
       const n = this.active.n;
       if (focused) run(this.active, 20, n < 60 ? 1.6 : 1, n < 60 ? 0.85 : n < 400 ? 0.5 : n < 2000 ? 0.22 : 0.1, 0.86, this.drawn);
 
@@ -335,6 +336,7 @@ export class Web {
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); ctx.clearRect(0, 0, this.w, this.h);
     this.cols = Math.ceil(this.w / 6) + 1; const rows = Math.ceil(this.h / 6) + 1;
     if (this.taken.length !== this.cols * rows) this.taken = new Uint8Array(this.cols * rows); else this.taken.fill(0);
+    this.paintMap();
     ctx.lineJoin = 'round'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
     const ui = lang === 'ja' ? '"Zen Kaku Gothic New", sans-serif' : '"Alegreya Sans", sans-serif';
     const write = (text: string, font: string, x: number, y: number, color: string) => {
@@ -343,14 +345,15 @@ export class Web {
     const word = (i: number, must: boolean) => {
       const x = g.xy[i * 2] * cam.s + cam.x; const y = g.xy[i * 2 + 1] * cam.s + cam.y;
       if (x < -60 || y < -30 || x > this.w + 60 || y > this.h + 30) return;
-      const r = this.size[i] * grow; const main = this.selected === i;
-      const px = main ? 24 : Math.round(Math.min(22, Math.max(must ? 14 : 11, r * 1.5)));
+      const r = this.size[i] * grow; const main = this.selected === i; const god = g.role(i) === 2;
+      const px = main ? 24 : god ? Math.round(Math.min(30, Math.max(Math.min(17, 9 + cam.s * 22), r * 1.5))) : Math.round(Math.min(22, Math.max(must ? 14 : 11, r * 1.5)));
       const font = `${px}px ${g.isGreek(i) ? '"Gentium Plus"' : '"Noto Serif Hebrew"'}, serif`;
       const text = g.words.lemma[i]; const w = this.measure(font, text);
-      const small = must || r > 13; const gloss = small ? g.gloss(i, lang) : ''; const gf = `${main ? 14 : 12}px ${ui}`;
+      const small = must || r > (god ? 7 : 13); const gloss = small ? g.gloss(i, lang) : ''; const gf = `${main ? 14 : 12}px ${ui}`;
       const gw = small ? this.measure(gf, gloss) : 0;
       const top = y + Math.max(r, must ? 5 : 0) + 2; const h = px * 1.25 + (small ? 14 : 0); const bw = Math.max(w, gw);
-      if (!this.claim(x - bw / 2 - 2, top, bw + 4, h) && !main) return;
+      // All six names of God are always written.
+      if (!this.claim(x - bw / 2 - 2, top, bw + 4, h) && !main && !god) return;
       write(text, font, x, top + px * 0.62, this.css.ink);
       if (small) write(gloss, gf, x, top + px * 1.25 + 6, this.css.muted);
     };
@@ -365,24 +368,80 @@ export class Web {
       write(text, font, at, top + h / 2, must ? this.css.ink : this.css.muted);
     };
 
+    if (!focused) { for (let i = 0; i < W; i++) if (g.role(i) === 2) word(i, false); this.paintPlaces(ui); }
     if (focused) {
       if (this.selected < W) word(this.selected, true); else verse(this.selected - W, true);
       const words = this.lit.filter((i) => i < W && i !== this.selected).sort((a, b) => this.size[a] - this.size[b]);
       for (const i of words) word(i, true);
     }
-    this.paintBooks(ui);
+    this.paintBooks(ui); this.paintSections(ui);
     if (focused) { for (const i of this.lit) if (i >= W && i !== this.selected) verse(i - W, true); return; }
+    if (cam.s < 0.5) return; // from afar, only the names of God and the lands
     // Label what is big enough to read, and always the hundred most used words.
     let n = 0;
-    for (const i of this.order) { if (n >= 100 && (this.size[i] * grow < 4.2 || n > 2500)) break; n++; word(i, false); }
+    for (const i of this.order) { if (n >= 100 && (this.size[i] * grow < 4.2 || n > 2500)) break; n++; if (g.role(i) !== 2) word(i, false); }
     if (cam.s > 5) {
       const x0 = -cam.x / cam.s; const x1 = (this.w - cam.x) / cam.s; const y0 = -cam.y / cam.s; const y1 = (this.h - cam.y) / cam.s;
       for (let v = 0; v < g.verseCount; v++) { const x = g.xy[(W + v) * 2]; const y = g.xy[(W + v) * 2 + 1]; if (x > x0 && x < x1 && y > y0 && y < y1) verse(v, false); }
     }
   }
 
+  /** The land under the words, its coasts, and lines of longitude and latitude. */
+  private paintMap() {
+    const { ctx, cam } = this; const { coast, grid } = this.g.map;
+    const trace = (lines: number[][]) => {
+      ctx.beginPath();
+      for (const l of lines) for (let i = 0; i < l.length; i += 2) {
+        const x = l[i] * cam.s + cam.x; const y = l[i + 1] * cam.s + cam.y; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+      }
+    };
+    ctx.save(); ctx.lineWidth = 1; ctx.strokeStyle = ctx.fillStyle = this.css.muted;
+    trace(grid); ctx.globalAlpha = 0.16; ctx.stroke();
+    trace(coast); ctx.globalAlpha = 0.13; ctx.fill('evenodd'); ctx.globalAlpha = 0.6; ctx.stroke();
+    ctx.restore();
+  }
+
+  /** Names of lands and towns, the larger first. One that is in the way of another shifts a little, or waits for more room. */
+  private paintPlaces(ui: string) {
+    const { ctx, cam } = this; const size = Math.min(1.5, Math.max(0.75, cam.s ** 0.3 * 1.25));
+    ctx.save(); ctx.textAlign = 'center'; ctx.strokeStyle = this.css.ground; ctx.fillStyle = this.css.ink; ctx.lineWidth = 4.5;
+    for (const n of [...this.g.map.names].sort((a, b) => b.rank - a.rank)) {
+      if (!n.rank && cam.s < 0.2) continue;
+      const x = n.x * cam.s + cam.x; const y = n.y * cam.s + cam.y; const px = Math.round((n.rank ? 15 : 12.5) * size); let shift = 0;
+      if (n.rank === 2) {
+        ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill();
+        if (cam.s < 0.62) continue; // the names of God come first until there is room for both
+        shift = 14;
+      }
+      const text = this.lang === 'ja' ? n.ja : n.rank ? n.en.toUpperCase() : n.en;
+      ctx.font = `700 ${px}px ${ui}`; ctx.letterSpacing = n.rank ? '0.12em' : '0.02em';
+      const w = ctx.measureText(text).width;
+      const top = [0, 1.3, -1.3].map((k) => y + shift + k * px).find((v) => this.claim(x - w / 2 - 3, v - px * 0.6, w + 6, px * 1.2));
+      if (top !== undefined) { ctx.strokeText(text, x, top); ctx.fillText(text, x, top); }
+    }
+    ctx.restore();
+  }
+
+  /** The parts of the Bible, lettered along the outside of the ring. */
+  private paintSections(ui: string) {
+    const { ctx, cam } = this; const px = Math.round(Math.min(26, Math.max(12, 44 * cam.s))); const r = 1395 * cam.s;
+    ctx.save(); ctx.textAlign = 'center'; ctx.font = `700 ${px}px ${ui}`; ctx.fillStyle = this.css.ink; ctx.strokeStyle = this.css.muted; ctx.lineWidth = 1;
+    for (const { en, ja, angles: [from, to] } of this.g.map.sections) {
+      ctx.beginPath(); ctx.arc(cam.x, cam.y, 1004 * cam.s, from - 0.003, to + 0.003); ctx.stroke();
+      const middle = (from + to) / 2; const under = Math.sin(middle) > 0.25; // lettered the other way up along the bottom
+      const letters = [...(this.lang === 'ja' ? ja : en)]; const widths = letters.map((c) => ctx.measureText(c).width + px * 0.08);
+      let at = -widths.reduce((a, b) => a + b, 0) / 2;
+      letters.forEach((c, i) => {
+        const turn = (at + widths[i] / 2) / r; at += widths[i]; const a = middle + (under ? -turn : turn);
+        ctx.save(); ctx.translate(cam.x + Math.cos(a) * r, cam.y + Math.sin(a) * r); ctx.rotate(a + (under ? -Math.PI / 2 : Math.PI / 2)); ctx.fillText(c, 0, 0); ctx.restore();
+      });
+    }
+    ctx.restore();
+  }
+
   /** Book names stand round the outside of the ring, turned to face it. */
   private paintBooks(ui: string) {
+    if (this.cam.s < 0.2) return; // on a small screen, only the parts of the Bible
     const { ctx, cam, g } = this; const font = `500 ${cam.s > 0.6 ? 14 : 12}px ${ui}`; const need = cam.s > 0.6 ? 15 : 12.5;
     let last = -Infinity;
     g.books.forEach((book) => {

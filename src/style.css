@@ -83,7 +83,7 @@ html:lang(ja) #legend { font-size: 13px; line-height: 1.6; }
 #legend summary::-webkit-details-marker { display: none; }
 #legend ul { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0; list-style: none; }
 #legend li { display: flex; align-items: center; gap: 7px; }
-#legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--hebrew); }
+#legend i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--hebrew); }
 #legend i.greek { background: var(--greek); }
 #legend i.verse { width: 7px; height: 7px; border-radius: 1px; background: var(--verse); }
 #legend i.thread, #legend i.kin { width: 20px; height: 2px; border-radius: 0; background: var(--thread); }

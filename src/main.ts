@@ -105,7 +105,7 @@ function searchBox() {
 function drawLegend() {
   const key = (cls: string, label: string) => el('li', {}, el(`i.${cls}` as 'i'), label);
   const open = localStorage.getItem('legend') !== 'closed' && !narrow.matches;
-  const box = el('details', { open }, el('summary', {}, el('ul', {}, key('hebrew', s.hebrew), key('greek', s.greek), key('verse', s.verse), key('thread', s.thread), key('kin', s.kin))), el('p', {}, s.legend), el('p.credits', {}, el('a', { href: 'https://www.STEPBible.org' }, s.credits)));
+  const box = el('details', { open }, el('summary', {}, el('ul', {}, key('hebrew', s.hebrew), key('greek', s.greek), key('verse', s.verse), key('thread', s.thread), key('kin', s.kin))), el('p', {}, s.legend), el('p.credits', {}, el('a', { href: 'https://www.STEPBible.org' }, s.credits), el('br'), el('a', { href: 'https://www.openbible.info/geo/' }, s.placeCredits)));
   box.ontoggle = () => { if (!narrow.matches) localStorage.setItem('legend', box.open ? 'open' : 'closed'); };
   $('legend').replaceChildren(box);
 }
@@ -140,7 +140,9 @@ try {
   web.lang = settings.lang; web.onHover = hover; web.onPick = go;
   web.free = () => {
     const top = $('bar').getBoundingClientRect().bottom; const p = $('panel').getBoundingClientRect();
-    if ($('panel').hidden) return { left: 0, top, right: innerWidth, bottom: innerHeight };
+    // On a wide window the whole web moves over just enough to clear the legend.
+    const ring = innerHeight - top; const over = 2 * $('legend').getBoundingClientRect().right + ring - innerWidth;
+    if ($('panel').hidden) return { left: !narrow.matches && over > 0 && innerWidth - over >= ring ? over : 0, top, right: innerWidth, bottom: innerHeight };
     return narrow.matches ? { left: 0, top, right: innerWidth, bottom: p.top } : { left: 0, top, right: p.left, bottom: $('legend').getBoundingClientRect().top };
   };
   $('status').textContent = web.ready ? '' : s.noWebgl;

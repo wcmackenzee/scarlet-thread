@@ -1,13 +1,13 @@
 // Turns data/raw/ into the static files the site loads. See README for the formats.
-import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BOOKS, NT_START } from './lib/books.mjs';
+import { BOOKS, NT_START, byOsis } from './lib/books.mjs';
 import { readTexts } from './lib/texts.mjs';
 import { HEBREW_SPELLINGS, consonants, hebrewName, readLexicon, readTokens, septuagintHebrew } from './lib/tagged.mjs';
 import { matchNames, readDrafts, readOwn } from './lib/glosses.mjs';
-import { layout } from './lib/layout.mjs';
+import { NAMES_OF_GOD, layout } from './lib/layout.mjs';
+import { readPlaces, whereUsed } from './lib/places.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const raw = join(root, 'data/raw');
@@ -142,13 +142,16 @@ nodes.forEach((n, i) => {
   }
 });
 
-// The layout is the slow step, and only changes with the links or its own code.
-const cacheFile = join(root, 'data/raw', `layout-${createHash('sha256')
-  .update(readFileSync(join(root, 'scripts/lib/layout.mjs')))
-  .update(JSON.stringify([grid, nodes.map((n) => n.verses)]))
-  .digest('hex').slice(0, 16)}.json`);
-const placed = existsSync(cacheFile) ? JSON.parse(readFileSync(cacheFile, 'utf8')) : layout(grid, nodes);
-if (!existsSync(cacheFile)) writeFileSync(cacheFile, JSON.stringify(placed));
+// The map. A word's part of speech tells whether it is a grammar word.
+const GRAMMAR = /^[HA]:(Part|Prep|Neg|DemP|PerP|RelP|IndP|Intg|Conj|Cond)|^G:(T|CONJ|PREP|PRT|COND|P|P-\d|D|R|X|I|K|Q|C-|F-\d)($|[-+ ])/;
+const linked = new Set([...relations.keys()].flatMap((k) => { const [a, b] = k.split(',').map(Number); return nodes[a].greek !== nodes[b].greek ? [a, b] : []; }));
+nodes.forEach((n, i) => { n.role = NAMES_OF_GOD.includes(n.id) ? 2 : GRAMMAR.test(n.senses[0].kind) ? 1 : 0; n.linked = linked.has(i); });
+const verseIndex = (osis) => {
+  const [book, c, v] = osis.split('.'); const b = byOsis.get(book);
+  return +v <= (grid[b]?.[c - 1] ?? 0) ? chapterStart[b][c - 1] + +v - 1 : undefined;
+};
+const placed = layout(grid, nodes, whereUsed(grid, nodes, readPlaces(raw, verseIndex)), raw);
+write('map.json', placed.map);
 
 // graph.bin: little-endian; see src/graph.ts for the reader.
 const perVerse = Array.from({ length: total }, () => []);
@@ -175,6 +178,7 @@ write('words.json', {
   gloss: nodes.map((n) => n.gloss),
   ja: ja.map((g) => g[0]),
   jaSource: ja.map((g) => JA_SOURCE[g[1]]).join(''),
+  role: nodes.map((n) => n.role).join(''),
   aramaic: nodes.flatMap((n, i) => (n.aramaic ? [i] : [])),
 });
 write('books.json', BOOKS.map(({ osis, en, enShort, ja: j, jaShort }, b) => ({
@@ -213,6 +217,7 @@ const jaTokens = nodes.reduce((a, n, i) => a + (ja[i][0] ? n.count : 0), 0) / no
 console.log(`words     ${nodes.filter((n) => !n.greek).length} Hebrew/Aramaic, ${nodes.filter((n) => n.greek).length} Greek`);
 console.log(`verses    ${total} (New Testament from ${chapterStart[NT_START][0]})`);
 console.log(`threads   ${links.length} word–verse; between words: ${kinds.join(', ')}`);
+console.log(`map       ${placed.report}`);
 console.log(`japanese  ${jaCount('own')} own, ${jaCount('draft')} drafts, ${jaCount('name')} of ${nodes.filter((n) => n.name).length} names; covers ${(jaTokens * 100).toFixed(1)}% of all occurrences`);
 console.log(`skipped   ${unknown.size} unknown tags ${[...unknown].slice(0, 10).join(' ')}`);
 for (const [id, missing] of Object.entries(report)) console.log(`${id.padEnd(9)} ${missing.length} blank verses${missing.length ? `: ${missing.join(' ')}` : ''}`);

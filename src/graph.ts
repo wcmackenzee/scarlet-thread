@@ -1,8 +1,15 @@
 // Loads the web: every word, every verse, and the threads between them.
 import type { Lang, VersionId } from './i18n';
+import type { Role } from './size';
 
 export interface Book { id: string; en: string; enShort: string; ja: string; jaShort: string; chapters: number[]; angles: [number, number] }
-export interface Words { id: string[]; lemma: string[]; translit: string[]; gloss: string[]; ja: string[]; jaSource: string; aramaic: number[] }
+export interface Words { id: string[]; lemma: string[]; translit: string[]; gloss: string[]; ja: string[]; jaSource: string; role: string; aramaic: number[] }
+/** The map inside the ring. Outlines and lines run [x, y, x, y, …]. */
+export interface WorldMap {
+  coast: number[][]; grid: number[][];
+  names: { x: number; y: number; en: string; ja: string; rank: 0 | 1 | 2 }[]; // a town or district, a land, Jerusalem
+  sections: { en: string; ja: string; angles: [number, number] }[]; // the parts of the Bible, round the ring
+}
 export type Kin = { word: number; kind: 0 | 1 | 2 | 3 }; // septuagint, borrowed, aramaic, related
 export interface BookText { text: string[][]; merged?: Record<string, string> }
 export type Token = [form: string, gloss: string, ...words: number[]];
@@ -38,7 +45,7 @@ export class Graph {
   readonly bookFrom: number[] = [];
   readonly aramaic: Set<number>;
 
-  constructor(buffer: ArrayBuffer, readonly words: Words, readonly books: Book[]) {
+  constructor(buffer: ArrayBuffer, readonly words: Words, readonly books: Book[], readonly map: WorldMap) {
     let at = 0;
     const take = <T>(Type: { new (b: ArrayBuffer, o: number, n: number): T; BYTES_PER_ELEMENT: number }, n: number) => {
       const view = new Type(buffer, at, n);
@@ -82,13 +89,14 @@ export class Graph {
   }
 
   static async load(): Promise<Graph> {
-    const [buffer, words, books] = await Promise.all([
+    const [buffer, words, books, map] = await Promise.all([
       fetch('/data/graph.bin').then((r) => { if (!r.ok) throw new Error(`graph: ${r.status}`); return r.arrayBuffer(); }),
-      json<Words>('words.json'), json<Book[]>('books.json'),
+      json<Words>('words.json'), json<Book[]>('books.json'), json<WorldMap>('map.json'),
     ]);
-    return new Graph(buffer, words, books);
+    return new Graph(buffer, words, books, map);
   }
 
+  role(w: number) { return +this.words.role[w] as Role; }
   isGreek(w: number) { return this.words.id[w][0] === 'G'; }
   versesOf(w: number) { return this.wordVerses.subarray(this.wordFrom[w], this.wordFrom[w + 1]); }
   wordsOf(v: number) { return this.verseWords.subarray(this.verseFrom[v], this.verseFrom[v + 1]); }

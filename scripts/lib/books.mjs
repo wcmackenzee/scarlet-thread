@@ -73,5 +73,12 @@ export const BOOKS = rows.trim().split('\n').map((row) => {
   return { step, osis, en, enShort, ja, jaShort };
 });
 export const NT_START = 39;
+// The parts of the Bible, by the number of their first book.
+export const SECTIONS = [
+  { first: 0, en: 'Law', ja: '律法' }, { first: 5, en: 'History', ja: '歴史書' },
+  { first: 17, en: 'Poetry', ja: '詩歌' }, { first: 22, en: 'Prophets', ja: '預言書' },
+  { first: 39, en: 'Gospels', ja: '福音書' }, { first: 43, en: 'Acts', ja: '使徒行伝' },
+  { first: 44, en: 'Letters', ja: '書簡' }, { first: 65, en: 'Revelation', ja: '黙示録' },
+];
 export const byStep = new Map(BOOKS.map((b, i) => [b.step, i]));
 export const byOsis = new Map(BOOKS.map((b, i) => [b.osis, i]));

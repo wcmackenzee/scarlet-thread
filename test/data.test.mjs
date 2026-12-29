@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { wordRadius } from '../src/size.ts';
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url)));
 const words = read('words.json'); const books = read('books.json');
@@ -76,4 +77,46 @@ test('counterparts are found however the lexicon words its note or spells the He
 });
 test('names are paired with names, not with words spelled alike', () => {
   assert.ok(!joined('G0451', 'H2583'), 'Anna is not "to camp"'); assert.ok(!joined('G2197', 'H2140'), 'Zechariah is not Zaccai');
+});
+
+// ---- the map ----
+const map = read('map.json');
+const spot = (id) => { const i = w(id); assert.ok(i >= 0, id); return [xy[2 * i] / 16, xy[2 * i + 1] / 16]; };
+const place = (en) => { const n = map.names.find((x) => x.en === en); assert.ok(n, en); return [n.x, n.y]; };
+const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const radius = (i) => wordRadius(new Set(versesOf[i]).size, +words.role[i]);
+const versesOf = Array.from({ length: W }, () => []); { let k = 0; for (let v = 0; v < V; v++) for (let j = 0; j < per[v]; j++) versesOf[links[k++]].push(v); }
+
+test('words stand where they are used', () => { // the map is 1880 across; a name may be written up to 100 below its place
+  for (const [id, where, what] of [
+    ['H6547', 'Egypt', 'Pharaoh'], ['H4714', 'Egypt', 'Egypt'], ['H0894', 'Babylon', 'Babylon'], ['H0635', 'Susa', 'Esther'],
+    ['H8659', 'Spain', 'Tarshish'], ['G1100', 'Corinth', 'tongue'], ['G4516', 'Rome', 'Rome'], ['H5210', 'Assyria', 'Nineveh'],
+  ]) assert.ok(apart(spot(id), place(where)) < 110, `${what} is ${Math.round(apart(spot(id), place(where)))} from ${where}`);
+});
+test('Jerusalem is at the centre, among words, with the names of God round it', () => {
+  assert.ok(apart(place('Jerusalem'), [0, 0]) < 5);
+  for (const id of ['H3068', 'H0430', 'G2316', 'G2962', 'G2424', 'G5547']) { const d = apart(spot(id), [0, 0]); assert.ok(d > 100 && d < 150, `${id} ${d}`); }
+  const near = [...Array(W).keys()].filter((i) => apart([xy[2 * i] / 16, xy[2 * i + 1] / 16], [0, 0]) < 130).length;
+  assert.ok(near > 200, `only ${near} words close to Jerusalem`);
+});
+test('Greek thins out southwards and Hebrew northwards, with no gap between', () => {
+  const part = (from, to) => { const mine = [...Array(W).keys()].filter((i) => { const [x, y] = [xy[2 * i] / 16, xy[2 * i + 1] / 16]; return Math.abs(x) < 200 && y >= from && y < to; }); assert.ok(mine.length > 150, `${from}`); return mine.filter((i) => words.id[i][0] === 'G').length / mine.length; };
+  const [north, middle, south] = [part(-400, -230), part(-230, 0), part(100, 300)];
+  assert.ok(north > middle && middle > south && north > 0.5 && south < 0.2, [north, middle, south].map((x) => x.toFixed(2)).join(' '));
+});
+test('ordinary words stand on land, inside the ring, and none overlap', () => {
+  const inside = (x, y) => { let hit = false; for (const l of map.coast) for (let i = 0, j = l.length - 2; i < l.length; j = i, i += 2) if ((l[i + 1] > y) !== (l[j + 1] > y) && x < ((l[j] - l[i]) * (y - l[i + 1])) / (l[j + 1] - l[i + 1]) + l[i]) hit = !hit; return hit; };
+  let wet = 0; let touching = 0; const cells = new Map(); const mine = [...Array(W).keys()].filter((i) => words.role[i] === '0');
+  for (const i of mine) {
+    const x = xy[2 * i] / 16; const y = xy[2 * i + 1] / 16; const r = radius(i); assert.ok(Math.hypot(x, y) < 940, words.id[i]);
+    if (i % 7 === 0 && !inside(x, y) && !map.coast.some((l) => { for (let k = 0; k < l.length; k += 2) if (Math.hypot(l[k] - x, l[k + 1] - y) < 1.5) return true; return false; })) wet++;
+    const cx = Math.floor(x / 20); const cy = Math.floor(y / 20);
+    for (let a = cx - 1; a <= cx + 1; a++) for (let b = cy - 1; b <= cy + 1; b++) for (const p of cells.get(`${a},${b}`) ?? []) if (Math.hypot(p.x - x, p.y - y) < p.r + r) touching++;
+    const k = `${cx},${cy}`; cells.set(k, [...(cells.get(k) ?? []), { x, y, r }]);
+  }
+  assert.equal(touching, 0); assert.equal(wet, 0, `${wet} words at sea`); // the drawn coast is smoothed, by about a unit
+});
+test('every land and part of the Bible is named in both languages, on the map', () => {
+  for (const n of map.names) assert.ok(n.en && /^[ァ-ヶー]+$/.test(n.ja) && Math.hypot(n.x, n.y) < 940, n.en);
+  assert.equal(map.sections.length, 8); assert.ok(map.sections.every((s) => s.en && s.ja && s.angles[0] <= s.angles[1]));
 });
