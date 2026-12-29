@@ -1,5 +1,5 @@
 // The map inside the ring: the Bible's world seen from above Jerusalem, on a globe whose edges
-// curve away. Distances shrink outwards, so Israel is large and Spain and India still fit.
+// curve away. Distances shrink outwards, so Israel is larger than life and Spain and India still fit.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { JERUSALEM } from './places.mjs';
@@ -8,18 +8,18 @@ export const EDGE = 940;
 const RAD = Math.PI / 180;
 const LON = JERUSALEM[0] * RAD; const LAT = JERUSALEM[1] * RAD;
 
-// How far the map reaches, in degrees, by compass bearing: furthest west to Spain and east to India.
-const REACH = [[0, 15.5], [45, 17], [90, 30], [128, 24], [155, 21], [180, 17.5], [225, 18], [262, 29], [290, 36.5], [318, 23.5], [342, 16.5], [360, 15.5]];
-export function reach(bearing) {
-  const t = (((bearing / RAD) % 360) + 360) % 360;
-  const k = REACH.findIndex((_, i) => i < REACH.length - 1 && t >= REACH[i][0] && t <= REACH[i + 1][0]);
-  const [[a, from], [b, to]] = [REACH[k], REACH[k + 1]]; const f = (t - a) / (b - a);
-  return (from + (to - from) * f * f * (3 - 2 * f)) * RAD;
-}
-const NEAR = 0.3 * RAD; // inside this distance the scale is about even; past it, it falls off
+// How far the map reaches, in degrees: furthest west, to Spain, and east, to India.
+const [NORTH, SOUTH, WEST, EAST] = [27, 27, 37, 32].map((d) => d * RAD);
+export const reach = (bearing) => {
+  const x = Math.sin(bearing); const y = Math.cos(bearing); return 1 / Math.hypot(x / (x < 0 ? WEST : EAST), y / (y < 0 ? SOUTH : NORTH));
+};
+// Distances shrink outwards about as the square root does: enough to give Israel room, and little
+// enough that the coasts keep their shapes.
+const POWER = 0.5; const SOFT = 0.3 * RAD; // SOFT keeps the very centre from being stretched without limit
+const curve = (c) => (c + SOFT) ** POWER - SOFT ** POWER;
 /** An angle from Jerusalem along the earth, and a bearing → a point on the map. */
 export function toMap(distance, bearing) {
-  const r = (EDGE * Math.log(1 + distance / NEAR)) / Math.log(1 + reach(bearing) / NEAR);
+  const r = (EDGE * curve(distance)) / curve(reach(bearing));
   return [r * Math.sin(bearing), -r * Math.cos(bearing)];
 }
 export function project(lon, lat) {
@@ -30,7 +30,7 @@ export function project(lon, lat) {
 }
 function unproject(x, y) {
   const r = Math.hypot(x, y); if (r > EDGE) return null;
-  const bearing = Math.atan2(x, -y); const c = NEAR * (Math.exp((r / EDGE) * Math.log(1 + reach(bearing) / NEAR)) - 1);
+  const bearing = Math.atan2(x, -y); const c = ((r / EDGE) * curve(reach(bearing)) + SOFT ** POWER) ** (1 / POWER) - SOFT;
   const p = Math.asin(Math.sin(LAT) * Math.cos(c) + Math.cos(LAT) * Math.sin(c) * Math.cos(bearing));
   const l = LON + Math.atan2(Math.sin(bearing) * Math.sin(c) * Math.cos(LAT), Math.cos(c) - Math.sin(LAT) * Math.sin(p));
   return [l / RAD, p / RAD];
@@ -69,7 +69,7 @@ function chart(shapes, x0, y0, step, nx, ny) {
 export function readLand(raw) {
   const shapes = [['land', true], ['lakes', false]].flatMap(([file, land]) => JSON.parse(readFileSync(join(raw, `${file}.geojson`), 'utf8')).features
     .map(({ geometry: g }) => ({ land, polygons: g.type === 'Polygon' ? [g.coordinates] : g.coordinates })));
-  const wide = chart(shapes, -40, -5, 0.05, 2700, 1500); const close = chart(shapes, 32, 28.5, 0.005, 1300, 1300); // finer round Israel
+  const wide = chart(shapes, -40, -8, 0.05, 2700, 1560); const close = chart(shapes, 32, 28.5, 0.005, 1300, 1300); // finer round Israel
   return (x, y) => {
     const spot = unproject(x, y); if (!spot) return 0;
     const fine = close(...spot); return fine >= 0 ? fine : Math.max(0, wide(...spot));
@@ -85,17 +85,17 @@ function soften(loop) {
   return [...out, out[0], out[1]];
 }
 
-/** The outlines of the land on the map, as closed loops [x, y, x, y, …], traced along a fine grid. */
-export function coastlines(isLand) {
+/** Outlines of what `isIn` gives 1 for, as closed loops [x, y, x, y, …], traced along a fine grid. `box`: the part of the map to look at. */
+export function outlines(isIn, [left, top, right, bottom] = [-EDGE, -EDGE, EDGE, EDGE]) {
   const step = 2; const level = 0.3; // low, so that islands a step or two wide are still drawn
-  const from = -EDGE - step; const n = Math.ceil((2 * EDGE) / step) + 3; const land = new Float32Array(n * n);
+  const x0 = left - step; const y0 = top - step; const n = Math.ceil(Math.max(right - left, bottom - top) / step) + 3; const land = new Float32Array(n * n);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    let sum = 0; for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) sum += isLand(from + i * step + dx, from + j * step + dy);
+    let sum = 0; for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) sum += isIn(x0 + i * step + dx, y0 + j * step + dy);
     land[j * n + i] = sum / 9;
   }
   const cross = ([i, j], [k, l]) => {
     const p = land[j * n + i]; const t = (level - p) / (land[l * n + k] - p);
-    return [tenth(from + (i + (k - i) * t) * step), tenth(from + (j + (l - j) * t) * step)];
+    return [tenth(x0 + (i + (k - i) * t) * step), tenth(y0 + (j + (l - j) * t) * step)];
   };
   const pieces = [];
   for (let j = 0; j + 1 < n; j++) for (let i = 0; i + 1 < n; i++) {
@@ -132,15 +132,14 @@ export function graticule() {
   return lines;
 }
 
-// Names written on the map. Rank 2 is Jerusalem, 1 a land, 0 a town or district. `under`: written
-// below the cluster of words there, not across it.
+// Names written on the map. Rank 2 is Jerusalem, 1 a land, 0 a town or district.
 const NAMES = [
   { en: 'Jerusalem', ja: 'エルサレム', at: [35.235, 31.778], rank: 2 },
-  { en: 'Rome', ja: 'ローマ', at: [12.5, 41.9], rank: 1, under: true }, { en: 'Macedonia', ja: 'マケドニヤ', at: [22.9, 40.9], rank: 1 },
-  { en: 'Galatia', ja: 'ガラテヤ', at: [32.5, 39.2], rank: 1 }, { en: 'Egypt', ja: 'エジプト', at: [31.2, 29.6], rank: 1, under: true },
-  { en: 'Sinai', ja: 'シナイ', at: [34, 28.5], rank: 1, under: true }, { en: 'Cush', ja: 'クシ', at: [33.8, 17.5], rank: 1 },
-  { en: 'Sheba', ja: 'シバ', at: [44.2, 15.5], rank: 1 }, { en: 'Assyria', ja: 'アッスリヤ', at: [43.2, 36.4], rank: 1, under: true },
-  { en: 'Babylon', ja: 'バビロン', at: [44.4, 32.5], rank: 1, under: true }, { en: 'Persia', ja: 'ペルシャ', at: [50, 34.8], rank: 1 },
+  { en: 'Rome', ja: 'ローマ', at: [12.5, 41.9], rank: 1 }, { en: 'Macedonia', ja: 'マケドニヤ', at: [22.9, 40.9], rank: 1 },
+  { en: 'Galatia', ja: 'ガラテヤ', at: [32.5, 39.2], rank: 1 }, { en: 'Egypt', ja: 'エジプト', at: [31.2, 29.6], rank: 1 },
+  { en: 'Sinai', ja: 'シナイ', at: [34, 28.5], rank: 1 }, { en: 'Cush', ja: 'クシ', at: [33.8, 17.5], rank: 1 },
+  { en: 'Sheba', ja: 'シバ', at: [44.2, 15.5], rank: 1 }, { en: 'Assyria', ja: 'アッスリヤ', at: [43.2, 36.4], rank: 1 },
+  { en: 'Babylon', ja: 'バビロン', at: [44.4, 32.5], rank: 1 }, { en: 'Persia', ja: 'ペルシャ', at: [50, 34.8], rank: 1 },
   { en: 'Spain', ja: 'スペイン', at: [-5, 39], rank: 1 }, { en: 'India', ja: 'インド', at: [67, 25.5], rank: 1 },
   { en: 'Corinth', ja: 'コリント', at: [22.9, 37.9], rank: 0 }, { en: 'Ephesus', ja: 'エペソ', at: [27.3, 37.9], rank: 0 },
   { en: 'Crete', ja: 'クレテ', at: [24.9, 35.2], rank: 0 }, { en: 'Susa', ja: 'スサ', at: [48.3, 32.2], rank: 0 },
@@ -149,12 +148,12 @@ const NAMES = [
   { en: 'Edom', ja: 'エドム', at: [35.6, 30.7], rank: 0 }, { en: 'Moab', ja: 'モアブ', at: [35.75, 31.35], rank: 0 },
   { en: 'Tyre', ja: 'ツロ', at: [35.2, 33.27], rank: 0 }, { en: 'Gaza', ja: 'ガザ', at: [34.45, 31.5], rank: 0 },
 ];
-/** `words`: where the words used away from Jerusalem stand, as [x, y]. */
-export function captions(words) {
-  return NAMES.map(({ en, ja, at, rank, under }) => {
-    let [x, y] = project(...at);
-    const there = under ? words.filter((p) => Math.hypot(p[0] - x, p[1] - y) < 75).map((p) => p[1]).sort((a, b) => a - b) : [];
-    if (there.length) y = there[Math.floor(there.length * 0.97)] + 22;
-    return { en, ja, rank, x: Math.round(x), y: Math.round(y) };
+/** `clusters`: the dots of each, as [x, y]. The name of a place with a cluster is written below it or, failing that, above. */
+export function captions(clusters) {
+  return NAMES.map(({ en, ja, at, rank }) => {
+    let [x, y] = project(...at); let above;
+    const cluster = clusters.find((c) => c.dots.some((p) => Math.hypot(p[0] - x, p[1] - y) < 14));
+    if (cluster) { const near = cluster.dots.filter((p) => Math.abs(p[0] - x) < 30).map((p) => p[1]); y = Math.max(...near) + 24; above = Math.round(Math.min(...near) - 24); }
+    return { en, ja, rank, x: Math.round(x), y: Math.round(y), above };
   });
 }

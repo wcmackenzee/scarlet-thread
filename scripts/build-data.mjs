@@ -190,8 +190,11 @@ for (const [k, { used }] of amended) if (!used) throw new Error(`word-links.tsv:
 
 // The map. A word's part of speech tells whether it is a grammar word.
 const GRAMMAR = /^[HA]:(Part|Prep|Neg|DemP|PerP|RelP|IndP|Intg|Conj|Cond)|^G:(T|CONJ|PREP|PRT|COND|P|P-\d|D|R|X|I|K|Q|C-|F-\d)($|[-+ ])/;
-const linked = new Set([...relations.keys()].flatMap((k) => { const [a, b] = k.split(',').map(Number); return nodes[a].greek !== nodes[b].greek ? [a, b] : []; }));
-nodes.forEach((n, i) => { n.role = NAMES_OF_GOD.includes(n.id) ? 2 : GRAMMAR.test(n.senses[0].kind) ? 1 : 0; n.linked = linked.has(i); });
+// How closely each word is tied to the other language: by the number of its counterparts there, and
+// above all by being the same word, person or place.
+const linked = nodes.map(() => 0);
+for (const [k, kind] of relations) { const [a, b] = k.split(',').map(Number); if (nodes[a].greek !== nodes[b].greek) for (const i of [a, b]) linked[i] += kind === KIND.borrowed ? 100 : 1; }
+nodes.forEach((n, i) => { n.role = NAMES_OF_GOD.includes(n.id) ? 2 : GRAMMAR.test(n.senses[0].kind) ? 1 : 0; n.linked = linked[i]; });
 const placed = layout(grid, nodes, whereUsed(grid, nodes, readPlaces(raw, verseIndex)), raw);
 write('map.json', placed.map);
 

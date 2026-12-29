@@ -7,5 +7,5 @@ export type Role = 0 | 1 | 2;
 export function wordRadius(verses: number, role: Role = 0): number {
   if (role === 2) return 24;
   const r = 1.7 + 1.05 * Math.log(1 + verses) ** 1.15;
-  return role === 1 ? 1.4 + r * 0.3 : r * 0.6;
+  return role === 1 ? 1.4 + r * 0.3 : r * 0.4;
 }

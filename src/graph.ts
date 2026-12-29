@@ -10,8 +10,8 @@ const address = (path: string) => `/data/${path}?v=${__DATA_VERSION__}`;
 export interface Words { id: string[]; lemma: string[]; translit: string[]; gloss: string[]; ja: string[]; jaSource: string; jaParts: Record<string, number[]>; jaLinked: Record<string, number[]>; role: string; step: string; aramaic: number[] }
 /** The map inside the ring. Outlines and lines run [x, y, x, y, …]. */
 export interface WorldMap {
-  coast: number[][]; grid: number[][];
-  names: { x: number; y: number; en: string; ja: string; rank: 0 | 1 | 2 }[]; // a town or district, a land, Jerusalem
+  coast: number[][]; clusters: { greek: number; words: number; loops: number[][] }[]; grid: number[][];
+  names: { x: number; y: number; above?: number; en: string; ja: string; rank: 0 | 1 | 2 }[]; // a town or district, a land, Jerusalem
   sections: { en: string; ja: string; angles: [number, number] }[]; // the parts of the Bible, round the ring
 }
 export type Kin = { word: number; kind: 0 | 1 | 2 | 3 }; // septuagint, borrowed, aramaic, related

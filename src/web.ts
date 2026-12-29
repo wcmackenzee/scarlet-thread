@@ -15,7 +15,7 @@ out vec4 color; out float round_; out float px; flat out float ring;
 void main() {
   gl_Position = vec4((pos * cam.z + cam.xy) / view * vec2(2, -2) + vec2(-1, 1), 0, 1);
   bool grammar = kind > 2.5, isVerse = !grammar && kind > 1.5, lit = state > 0.5;
-  float r = max(size * grow, isVerse ? 0.75 : 1.1);
+  float r = max(size * grow, isVerse ? 0.75 : 0.8);
   if (lit) r = isVerse ? max(r, 3.0) : max(r, 5.0);
   if (state > 1.5) r += 3.0;
   px = 2.0 * (r + 1.0) * dpr; gl_PointSize = px;
@@ -337,11 +337,11 @@ export class Web {
     this.paintLabels(focused);
   }
 
-  /** Reserves screen space for a label; false if something is already there. */
-  private claim(x: number, y: number, w: number, h: number) {
+  /** Reserves screen space for a label; false if something is already there, and then only `always` reserves the rest. */
+  private claim(x: number, y: number, w: number, h: number, always = false) {
     const c = 6; const x0 = Math.max(0, (x / c) | 0); const y0 = Math.max(0, (y / c) | 0);
     const x1 = Math.min(this.cols - 1, ((x + w) / c) | 0); const y1 = Math.min(this.taken.length / this.cols - 1, ((y + h) / c) | 0);
-    for (let r = y0; r <= y1; r++) for (let q = x0; q <= x1; q++) if (this.taken[r * this.cols + q]) return false;
+    for (let r = y0; r <= y1; r++) for (let q = x0; q <= x1; q++) if (!always && this.taken[r * this.cols + q]) return false;
     for (let r = y0; r <= y1; r++) this.taken.fill(1, r * this.cols + x0, r * this.cols + x1 + 1);
     return true;
   }
@@ -357,7 +357,7 @@ export class Web {
     this.cols = Math.ceil(this.w / 6) + 1; const rows = Math.ceil(this.h / 6) + 1;
     if (this.taken.length !== this.cols * rows) this.taken = new Uint8Array(this.cols * rows); else this.taken.fill(0);
     this.marks = [];
-    this.paintMap();
+    this.paintMap(focused);
     ctx.lineJoin = 'round'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
     const ui = lang === 'ja' ? '"Zen Kaku Gothic New", sans-serif' : '"Alegreya Sans", sans-serif';
     const write = (text: string, font: string, x: number, y: number, color: string) => {
@@ -376,8 +376,9 @@ export class Web {
       if (god && !focused && cam.s < 0.25) { // on a small screen the six names stand a little further apart than their dots
         const [wx, wy] = this.at(i); x = cam.x + Math.sign(wx) * Math.max(Math.abs(wx) * cam.s, 27); top = cam.y + Math.sign(wy) * Math.max(Math.abs(wy) * cam.s, Math.abs(wy) > 100 ? 26 : 9) - px * 0.62;
       }
-      // All six names of God are always written.
-      if (!this.claim(x - bw / 2 - 2, top, bw + 4, h) && !main && !god) return;
+      // All six names of God are always written, and no name of a place covers their dots.
+      if (god) this.claim(x - r, y - r, 2 * r, 2 * r, true);
+      if (!this.claim(x - bw / 2 - 2, top, bw + 4, h, main || god) && !main && !god) return;
       this.marks.push([i, x - bw / 2, top, bw, h]);
       write(text, font, x, top + px * 0.62, this.css.ink);
       if (small) write(gloss, gf, x, top + px * 1.25 + 6, this.css.muted);
@@ -412,9 +413,9 @@ export class Web {
     }
   }
 
-  /** The land under the words, its coasts, and lines of longitude and latitude. */
-  private paintMap() {
-    const { ctx, cam } = this; const { coast, grid } = this.g.map;
+  /** The land and its coasts, lines of longitude and latitude, and the outlines of the clusters of words. */
+  private paintMap(focused: boolean) {
+    const { ctx, cam } = this; const { coast, grid, clusters } = this.g.map;
     const trace = (lines: number[][]) => {
       ctx.beginPath();
       for (const l of lines) for (let i = 0; i < l.length; i += 2) {
@@ -423,7 +424,14 @@ export class Web {
     };
     ctx.save(); ctx.lineWidth = 1; ctx.strokeStyle = ctx.fillStyle = this.css.muted;
     trace(grid); ctx.globalAlpha = 0.16; ctx.stroke();
-    trace(coast); ctx.globalAlpha = 0.13; ctx.fill('evenodd'); ctx.globalAlpha = 0.6; ctx.stroke();
+    trace(coast); ctx.globalAlpha = 0.13; ctx.fill('evenodd');
+    // The coast shows through the words as a seam.
+    ctx.strokeStyle = this.css.ground; ctx.lineWidth = cam.s < 0.25 ? 1.8 : 2.6; ctx.globalAlpha = 0.75; ctx.stroke();
+    ctx.strokeStyle = this.css.ink; ctx.lineWidth = 1; ctx.globalAlpha = 0.6; ctx.stroke();
+    for (const c of clusters) {
+      trace(c.loops); ctx.lineJoin = 'round'; ctx.strokeStyle = this.css[c.greek > 0.5 ? 'greek' : 'hebrew'];
+      const k = Math.min(1, Math.max(0.7, cam.s * 3)); for (const [width, alpha] of [[9, 0.12], [5, 0.2], [1.5, 1]]) { ctx.lineWidth = width * k; ctx.globalAlpha = alpha * (focused ? 0.35 : 1); ctx.stroke(); }
+    }
     ctx.restore();
   }
 
@@ -442,7 +450,8 @@ export class Web {
       const text = this.lang === 'ja' ? n.ja : n.rank ? n.en.toUpperCase() : n.en;
       ctx.font = `700 ${px}px ${ui}`; ctx.letterSpacing = n.rank ? '0.12em' : '0.02em';
       const w = ctx.measureText(text).width;
-      const top = [0, 1.3, -1.3].map((k) => y + shift + k * px).find((v) => this.claim(x - w / 2 - 3, v - px * 0.6, w + 6, px * 1.2));
+      const up = n.above === undefined ? [] : [n.above * cam.s + cam.y];
+      const top = [y + shift, ...up, y + shift + 1.3 * px, (up[0] ?? y + shift) - 1.3 * px, ...up.map((v) => (v + y) / 2)].find((v) => this.claim(x - w / 2 - 3, v - px * 0.6, w + 6, px * 1.2));
       if (top !== undefined) { ctx.strokeText(text, x, top); ctx.fillText(text, x, top); }
     }
     ctx.restore();

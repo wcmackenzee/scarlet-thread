@@ -7,7 +7,7 @@ How the files behind the site are built, and how each word gets its place on the
 | File in `public/data` | Contents |
 | --- | --- |
 | `graph.bin` | node positions, word counts, word–verse threads, word–word links (read by `src/graph.ts`) |
-| `map.json` | coasts, grid, names of lands and towns, the parts of the Bible |
+| `map.json` | coasts, grid, names of lands and towns, outlines of the groups of words, the parts of the Bible |
 | `words.json`, `books.json` | labels, meanings, book names, verses per chapter, and where Hebrew Bibles number verses differently |
 | `source/<book>.json` | each verse's words in order, with their form and contextual meaning |
 | `text/<version>/<book>.json` | the four versions, on the KJV's verse numbering |
@@ -32,12 +32,16 @@ Choices worth knowing:
 1. The name of a place stands at that place.
 2. Any other word goes to one of the places its verses name: the one nearest, all told, to the rest. It never lands at a spot between places that no verse mentions.
 3. A verse that names no place borrows from verses close by in its chapter. If there are none, it counts, weakly, for where its book is set. Letters always count for where they were sent.
-4. Words used often but mostly in no one region, and words used mainly at Jerusalem, gather round the centre.
+4. Words used often but mostly in no one region, and words used mainly at Jerusalem, belong to no place in particular. Those found in 60 verses or more gather round the centre.
+5. The rest of these, about 6,000, are scattered over the lands. Each is drawn towards the book on the ring that it is found in most, and the rarer it is, the more strongly. Greek ones lie to the north-west and Hebrew ones elsewhere. Near the border they mix. The words that cross it, or stand closest to it, are those tied most closely to the other language: first the same word, person or place in both, then those with the most counterparts. Words with no counterpart lie furthest from it.
 
 Things to keep in mind when reading the map:
 
 - Naming a place counts as being there, even if the event happens elsewhere.
-- Distances shrink away from Jerusalem, so Israel is drawn much larger than life.
-- Where there is no room, words move outwards to the nearest free land. About half of all words belong at the centre, so they spread well beyond Israel.
+- **A scattered word says nothing about the land it lies in.** Only words close to a name or inside an outline stand there because of the places in their verses.
+- A scattered word lies towards its book, but often not right beside it. Of those found in a single verse, about six in ten are within 10 degrees of their book, as seen from Jerusalem. Some books have more rare words than there is room for nearby, and the words near the border between the languages keep to it.
+- An outline marks 14 words or more used at places over 300 km from Jerusalem that stand close together. Its colour is that of the language most of them belong to. Nearby places can share one.
+- Distances shrink away from Jerusalem, so Israel is drawn larger than life. The map also reaches further to the west and east than to the north and south.
+- Where there is no room, words move outwards to the nearest free spot. In and near Israel they keep to the land. In the groups further away they may cover some sea, and the coast is drawn over them.
 - The faint lines seen while nothing is chosen are not a count. They show words found in 2 to 30 verses, and where a book is closely tied to a place, they are brightened or thinned so that each such tie can be seen. Without this, Daniel at Babylon would outshine all the rest. Choose a word to see all its threads, drawn alike.
 - Many places are uncertain. Each stands at the spot OpenBible.info rates highest. "Babylon" in 1 Peter and Revelation, which it reads as Rome, is kept at Babylon.

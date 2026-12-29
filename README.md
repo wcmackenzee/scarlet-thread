@@ -8,7 +8,7 @@ Every Hebrew, Aramaic and Greek word of the Bible, and every verse it appears in
 - Each word and verse links to the same place on Blue Letter Bible, Bible Hub, STEP Bible and others for deeper study.
 - English and Japanese, for the interface, book names, meanings and Bible versions (KJV, Berean Standard Bible, フリーダム・バイブル, 文語訳). `npm run dev` adds the 口語訳 with furigana, which the published site must not carry: see [Sources and rights](docs/sources.md).
 
-The Bible runs clockwise round the ring from Genesis at the top. Each spoke is a chapter. Inside the ring is a map of the Bible's world, from Spain to India and from the Black Sea to Cush, centred on Jerusalem with six names of God around it. Words stand where they are used: Pharaoh in Egypt, "tongue" at Corinth. Words used everywhere fill the centre, Greek to the north and Hebrew to the south, mixing where they meet.
+The Bible runs clockwise round the ring from Genesis at the top. Each spoke is a chapter. Inside the ring is a map of the Bible's world, from Spain to India and from the Black Sea to Cush, centred on Jerusalem with six names of God around it. Words stand where they are used: Pharaoh in Egypt, "tongue" at Corinth. The larger groups away from Israel are outlined. Common words used everywhere fill the centre. Rarer ones with no place of their own are scattered over the lands, towards the book they are found in most: Greek over Europe and Anatolia and Hebrew over the rest, mixing where they meet.
 
 ## Run it
 

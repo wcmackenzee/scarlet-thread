@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { read, readBook } from '../scripts/lib/built.mjs';
+import { read, readBook, readBuilt } from '../scripts/lib/built.mjs';
 import { DEV_ONLY } from '../scripts/lib/texts.mjs';
 import { readDrafts, readTable } from '../scripts/lib/glosses.mjs';
 import { wordRadius } from '../src/size.ts';
@@ -166,22 +166,59 @@ test('Jerusalem is at the centre, among words, with the names of God round it', 
   const near = [...Array(W).keys()].filter((i) => apart([xy[2 * i] / 16, xy[2 * i + 1] / 16], [0, 0]) < 130).length;
   assert.ok(near > 200, `only ${near} words close to Jerusalem`);
 });
+test('words lie under the lettering of the names of God, where there is land', () => {
+  for (const id of ['H3068', 'H0430', 'G2316', 'G5547', 'G2424']) {
+    const [x, y] = spot(id); const near = [...Array(W).keys()].filter((i) => Math.abs(xy[2 * i] / 16 - x) < 50 && Math.abs(xy[2 * i + 1] / 16 - y - 46) < 18).length;
+    assert.ok(near > 40, `${near} words under ${id}`);
+  }
+});
+test('groups of words away from Israel are outlined, in the colour of their language', () => {
+  const at = (id) => map.clusters.filter((c) => inside(c.loops, ...spot(id)));
+  for (const [id, greek] of [['H4714', false], ['H0894', false], ['H5210', false], ['G4516', true], ['G2882', true], ['G2181', true]]) { const found = at(id); assert.equal(found.length, 1, id); assert.equal(found[0].greek > 0.5, greek, id); }
+  assert.equal(at('H3389').length, 0); assert.ok(map.clusters.every((c) => c.words >= 14 && c.loops.length));
+});
+test('of the words that belong nowhere in particular, the rarer lie further out', () => {
+  // Words of Jerusalem and the whole Bible: the most used hold the centre.
+  const far = (from, to) => { const d = [...Array(W).keys()].filter((i) => words.role[i] === '0' && versesOf[i].length >= from && versesOf[i].length < to).map((i) => apart([xy[2 * i] / 16, xy[2 * i + 1] / 16], [0, 0])).sort((a, b) => a - b); return d[d.length >> 1]; };
+  const steps = [far(100, 1e6), far(20, 60), far(1, 2)]; assert.ok(steps[0] < 200 && steps[0] < steps[1] && steps[1] < steps[2], steps.join(' '));
+});
+test('a scattered word lies towards the book it is found in, if that is a single verse', () => {
+  const owner = books.flatMap((b, k) => Array(b.chapters.reduce((x, y) => x + y, 0)).fill(k)); const home = [];
+  const byName = (x, y) => map.names.some((n) => Math.hypot(n.x - x, n.y - y) < 130) || map.clusters.some((c) => inside(c.loops, x, y)); // these may stand there for their place
+  for (let i = 0; i < W; i++) {
+    const [x, y] = [xy[2 * i] / 16, xy[2 * i + 1] / 16]; if (words.role[i] !== '0' || versesOf[i].length !== 1 || byName(x, y)) continue;
+    const [from, to] = books[owner[versesOf[i][0]]].angles; const off = Math.abs((((Math.atan2(y, x) - (from + to) / 2) * 180) / Math.PI + 900) % 360 - 180) - ((to - from) * 90) / Math.PI; home.push(off < 10);
+  }
+  const part = home.filter(Boolean).length / home.length; assert.ok(home.length > 1000 && part > 0.55, `${home.length} ${part.toFixed(2)}`);
+});
+test('the scattered words that stand among those of the other language are the ones tied to it', () => {
+  const tied = new Set(readBuilt().relations.filter(([a, b]) => words.id[a][0] !== words.id[b][0]).flatMap(([a, b]) => [a, b]));
+  const all = [...Array(W).keys()].filter((i) => words.role[i] === '0').map((i) => ({ i, greek: words.id[i][0] === 'G', x: xy[2 * i] / 16, y: xy[2 * i + 1] / 16 })).filter((p) => Math.hypot(p.x, p.y) > 250);
+  const amid = { true: [0, 0], false: [0, 0] }; const apartFrom = { true: [0, 0], false: [0, 0] };
+  for (const p of all) {
+    const near = all.map((q) => [Math.hypot(p.x - q.x, p.y - q.y), q]).filter(([d]) => d < 60).sort((a, b) => a[0] - b[0]).slice(1, 9);
+    if (near.length < 5 || near[2][0] < 7) continue; // on its own, or in a group used at one place
+    const others = near.filter(([, q]) => q.greek !== p.greek).length / near.length; if (others > 0 && others <= 0.5) continue;
+    const tally = (others ? amid : apartFrom)[p.greek]; tally[0]++; tally[1] += +tied.has(p.i);
+  }
+  for (const greek of [true, false]) { const [in_, out] = [amid[greek], apartFrom[greek]].map(([n, k]) => { assert.ok(n > 100, `${n}`); return k / n; }); assert.ok(in_ > 0.9 && out < 0.5, `${greek ? 'Greek' : 'Hebrew'} ${in_.toFixed(2)} ${out.toFixed(2)}`); }
+});
 test('Greek thins out southwards and Hebrew northwards, with no gap between', () => {
   const part = (from, to) => { const mine = [...Array(W).keys()].filter((i) => { const [x, y] = [xy[2 * i] / 16, xy[2 * i + 1] / 16]; return Math.abs(x) < 200 && y >= from && y < to; }); assert.ok(mine.length > 150, `${from}`); return mine.filter((i) => words.id[i][0] === 'G').length / mine.length; };
   const [north, middle, south] = [part(-400, -230), part(-230, 0), part(100, 300)];
   assert.ok(north > middle && middle > south && north > 0.5 && south < 0.2, [north, middle, south].map((x) => x.toFixed(2)).join(' '));
 });
-test('ordinary words stand on land, inside the ring, and none overlap', () => {
-  const inside = (x, y) => { let hit = false; for (const l of map.coast) for (let i = 0, j = l.length - 2; i < l.length; j = i, i += 2) if ((l[i + 1] > y) !== (l[j + 1] > y) && x < ((l[j] - l[i]) * (y - l[i + 1])) / (l[j + 1] - l[i + 1]) + l[i]) hit = !hit; return hit; };
-  let wet = 0; let touching = 0; const cells = new Map(); const mine = [...Array(W).keys()].filter((i) => words.role[i] === '0');
+const inside = (loops, x, y) => { let hit = false; for (const l of loops) for (let i = 0, j = l.length - 2; i < l.length; j = i, i += 2) if ((l[i + 1] > y) !== (l[j + 1] > y) && x < ((l[j] - l[i]) * (y - l[i + 1])) / (l[j + 1] - l[i + 1]) + l[i]) hit = !hit; return hit; };
+test('ordinary words stand on land or in a group used away from Israel, inside the ring, and none overlap', () => {
+  let checked = 0; let wet = 0; let touching = 0; const cells = new Map(); const mine = [...Array(W).keys()].filter((i) => words.role[i] === '0');
   for (const i of mine) {
     const x = xy[2 * i] / 16; const y = xy[2 * i + 1] / 16; const r = radius(i); assert.ok(Math.hypot(x, y) < 940, words.id[i]);
-    if (i % 7 === 0 && !inside(x, y) && !map.coast.some((l) => { for (let k = 0; k < l.length; k += 2) if (Math.hypot(l[k] - x, l[k + 1] - y) < 1.5) return true; return false; })) wet++;
+    if (i % 7 === 0 && ++checked && !inside(map.coast, x, y) && !map.clusters.some((c) => inside(c.loops, x, y)) && !map.coast.some((l) => { for (let k = 0; k < l.length; k += 2) if (Math.hypot(l[k] - x, l[k + 1] - y) < 1.5) return true; return false; })) wet++;
     const cx = Math.floor(x / 20); const cy = Math.floor(y / 20);
     for (let a = cx - 1; a <= cx + 1; a++) for (let b = cy - 1; b <= cy + 1; b++) for (const p of cells.get(`${a},${b}`) ?? []) if (Math.hypot(p.x - x, p.y - y) < p.r + r) touching++;
     const k = `${cx},${cy}`; cells.set(k, [...(cells.get(k) ?? []), { x, y, r }]);
   }
-  assert.equal(touching, 0); assert.equal(wet, 0, `${wet} words at sea`); // the drawn coast is smoothed, by about a unit
+  assert.equal(touching, 0); assert.ok(wet < checked / 100, `${wet} of ${checked} words at sea`); // a few places too small to be outlined, such as Malta
 });
 test('every land and part of the Bible is named in both languages, on the map', () => {
   for (const n of map.names) assert.ok(n.en && /^[ァ-ヶー]+$/.test(n.ja) && Math.hypot(n.x, n.y) < 940, n.en);
