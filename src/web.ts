@@ -439,11 +439,13 @@ export class Web {
     ctx.restore();
   }
 
-  /** Names of lands and towns, the larger first. One that is in the way of another shifts a little, or waits for more room. */
+  /** Names of lands and towns, the larger first, and first of those the ones with a cluster of words. One that is in the way of
+   *  another shifts a little, or waits for more room. On a small screen the names of God crowd the lands just east and west of
+   *  Israel, so their names may also stand beside their clusters, on the side away from it. */
   private paintPlaces(ui: string) {
-    const { ctx, cam } = this; const size = Math.min(1.5, Math.max(0.75, cam.s ** 0.3 * 1.25));
+    const { ctx, cam } = this; const size = Math.min(1.5, Math.max(0.75, cam.s ** 0.3 * 1.25)); const small = cam.s < 0.25;
     ctx.save(); ctx.textAlign = 'center'; ctx.strokeStyle = this.css.ground; ctx.fillStyle = this.css.ink; ctx.lineWidth = 4.5;
-    for (const n of [...this.g.map.names].sort((a, b) => b.rank - a.rank)) {
+    for (const n of [...this.g.map.names].sort((a, b) => b.rank - a.rank || (small ? +(b.above !== undefined) - +(a.above !== undefined) : 0))) {
       if (!n.rank && cam.s < 0.2) continue;
       const x = n.x * cam.s + cam.x; const y = n.y * cam.s + cam.y; const px = Math.round((n.rank ? 15 : 12.5) * size); let shift = 0;
       if (n.rank === 2) {
@@ -455,8 +457,14 @@ export class Web {
       ctx.font = `700 ${px}px ${ui}`; ctx.letterSpacing = n.rank ? '0.12em' : '0.02em';
       const w = ctx.measureText(text).width;
       const up = n.above === undefined ? [] : [n.above * cam.s + cam.y];
-      const top = [y + shift, ...up, y + shift + 1.3 * px, (up[0] ?? y + shift) - 1.3 * px, ...up.map((v) => (v + y) / 2)].find((v) => this.claim(x - w / 2 - 3, v - px * 0.6, w + 6, px * 1.2));
-      if (top !== undefined) { ctx.strokeText(text, x, top); ctx.fillText(text, x, top); }
+      const middle = up.map((v) => (v + y) / 2); // of its cluster, whose words end 24 short of either name
+      const reach = up.map((v) => Math.min(45 * cam.s, Math.max(0, (y - v) / 2 - 24 * cam.s)));
+      const beside = !small || Math.hypot(n.x, n.y) > 450 || Math.abs(n.x) < Math.abs(n.y) ? [] : up.map(() => x + Math.sign(n.x) * (reach[0] + 6 + w / 2));
+      const spots = [[x, y + shift], ...up.map((v) => [x, v]), ...beside.flatMap((s) => [0, 0.7, -0.7, 1.4, -1.4].map((k) => [s, middle[0] + k * px])),
+        [x, y + shift + 1.3 * px], [x, (up[0] ?? y + shift) - 1.3 * px], ...middle.map((v) => [x, v])];
+      const spot = spots.find(([sx, sy]) => this.claim(sx - w / 2 - 3, sy - px * 0.6, w + 6, px * 1.2));
+      if (spot) { ctx.strokeText(text, spot[0], spot[1]); ctx.fillText(text, spot[0], spot[1]); }
+      if (spot && beside.length) this.claim(x - reach[0], middle[0] - reach[0], 2 * reach[0], 2 * reach[0], true); // no other name covers its cluster
     }
     ctx.restore();
   }
