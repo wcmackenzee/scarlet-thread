@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BOOKS, NT_START, byOsis } from './lib/books.mjs';
 import { DEV_ONLY, readTexts } from './lib/texts.mjs';
-import { HEBREW_SPELLINGS, consonants, hebrewName, readLexicon, readTokens, septuagintHebrew } from './lib/tagged.mjs';
+import { HEBREW_SPELLINGS, consonants, hebrewName, readHebrewNumbers, readLexicon, readTokens, septuagintHebrew } from './lib/tagged.mjs';
 import { matchNames, readDrafts, readOwn, readTable } from './lib/glosses.mjs';
 import { WITNESSES, linkedWords, partsOf, witnesses } from './lib/witness.mjs';
 import { NAMES_OF_GOD, layout } from './lib/layout.mjs';
@@ -229,10 +229,13 @@ write('words.json', {
   jaParts: Object.fromEntries(ja.flatMap((g, i) => (g[1] === 'partly' ? [[i, g[2]]] : []))), // which parts agree
   jaLinked: Object.fromEntries(supported), // which others a linked word supports
   role: nodes.map((n) => n.role).join(''),
+  step: nodes.map((n) => n.senses[0].tag[5] ?? ' ').join(''), // the lexicon's letter for the most used sense
   aramaic: nodes.flatMap((n, i) => (n.aramaic ? [i] : [])),
 });
+const hebrewNumbers = readHebrewNumbers(raw);
 write('books.json', BOOKS.map(({ osis, en, enShort, ja: j, jaShort }, b) => ({
   id: osis, en, enShort, ja: j, jaShort, chapters: grid[b], angles: placed.bookAngles[b],
+  ...(hebrewNumbers.get(b)?.length && { hebrew: hebrewNumbers.get(b) }),
 })));
 
 // Definitions, in shards of 250 numbers.

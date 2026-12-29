@@ -12,6 +12,24 @@ Scarlet Thread shows every Hebrew, Aramaic and Greek word of the Bible, and ever
 
 There are four Bible versions: the King James Version, the Berean Standard Bible, the フリーダム・バイブル (a modern Japanese translation that its publisher calls a draft) and the 文語訳.
 
+## Going deeper
+
+**Study further**, in the panel of each word and verse, opens the same word or verse on other sites:
+
+| Site | For a word | For a verse |
+| --- | --- | --- |
+| [Blue Letter Bible](https://www.blueletterbible.org) | Thayer's Greek or Gesenius' Hebrew lexicon | Word by word, with commentaries and cross-references |
+| [Bible Hub](https://biblehub.com) | Strong's beside Thayer's or Brown-Driver-Briggs | Classic commentaries |
+| [STEP Bible](https://www.stepbible.org) | Its verses, and related words | The Hebrew or Greek behind each English word |
+| [OpenBible.info](https://www.openbible.info/labs/cross-references/) | – | Related verses |
+| [Sefaria](https://www.sefaria.org) | – | Old Testament: the Hebrew text with Jewish commentaries |
+| [原語で聖書検索](https://gengodekensaku.com) | Its verses, listed in Japanese | The 口語訳 beside the KJV, with Strong's numbers |
+| [新共同訳](https://www.bible.com/ja/bible/1819/) | – | A modern Japanese translation |
+
+The last two are offered when the site is in Japanese. STEP Bible then opens in Japanese too, with the 口語訳 beside the KJV.
+
+Scarlet Thread has not checked what these sites say, and is not run by any of them. Their explanations are mostly in English.
+
 ## On a phone or tablet
 
 - **Move the web** with one finger, and spread or pinch two fingers to look closer or further away.

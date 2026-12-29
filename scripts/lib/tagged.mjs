@@ -74,6 +74,40 @@ export function* readTokens(raw) {
   if (pending.size) throw new Error(`tags to correct were not found: ${[...pending].join(' ')}`);
 }
 
+/**
+ * How Hebrew Bibles number the Old Testament's verses where the KJV differs: for each book, runs
+ * [chapter, verse, Hebrew chapter, first verse, last verse]. After a run starts, the verses count on
+ * together to the end of the KJV's chapter. src/links.ts reads them.
+ * Nehemiah 7:68, the horses and mules, is not in all Hebrew Bibles. The file counts it with 7:67,
+ * but those that have it print it at the start of their 7:68.
+ */
+export function readHebrewNumbers(raw) {
+  const books = new Map(); // book → "c.v" → Hebrew chapter → { words, from, to }
+  for (const part of ['Gen-Deu', 'Jos-Est', 'Job-Sng', 'Isa-Mal']) {
+    for (const line of lines(`${raw}/tahot-${part}.txt`)) {
+      const m = /^(\w{3})\.(\d+)\.(\d+)(?:\((\d+)\.(\d+)\))?[^#\t]*#/.exec(line);
+      if (!m) continue;
+      const b = byStep.get(m[1]); const at = `${+m[2]}.${Math.max(1, +m[3])}`; const [c, v] = [+(m[4] ?? m[2]), line.startsWith('Neh.7.68(') ? 68 : +(m[5] ?? m[3])];
+      if (!books.has(b)) books.set(b, new Map());
+      const verses = books.get(b); if (!verses.has(at)) verses.set(at, new Map());
+      const h = verses.get(at).get(c) ?? { words: 0, from: v, to: v };
+      verses.get(at).set(c, { words: h.words + 1, from: Math.min(h.from, v), to: Math.max(h.to, v) });
+    }
+  }
+  return new Map([...books].map(([b, verses]) => {
+    const runs = []; let chapter = 0; let next = [];
+    for (const [at, found] of [...verses].sort((x, y) => { const [a, b] = [x, y].map((z) => z[0].split('.').map(Number)); return a[0] - b[0] || a[1] - b[1]; })) {
+      const [c, v] = at.split('.').map(Number);
+      if (c !== chapter) { chapter = c; next = [c, 1]; }
+      // A verse split between two Hebrew chapters goes with the larger part.
+      const [hc, h] = [...found].sort((x, y) => y[1].words - x[1].words)[0];
+      if (hc !== next[0] || h.from !== next[1] || h.to !== h.from) runs.push([c, v, hc, h.from, h.to]);
+      next = [hc, h.to + 1];
+    }
+    return [b, runs];
+  }));
+}
+
 const plainText = (html) => html
   .replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '')
   .replace(/^\s*_+/gm, '').replace(/[ \t]+/g, ' ').replace(/ *\n\s*/g, '\n').trim();

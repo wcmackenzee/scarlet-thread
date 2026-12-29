@@ -2,6 +2,7 @@
 import { ICONS, el, icon, scripture } from './dom';
 import type { Graph, Kin, Token } from './graph';
 import { STRINGS, VERSIONS, type Lang, type VersionId } from './i18n';
+import { inStrongs, strongs, verseLinks, wordLinks, type Link } from './links';
 import type { Node } from './web';
 
 export interface Settings { lang: Lang; version: VersionId; furigana: boolean }
@@ -30,6 +31,22 @@ export class Panel {
   private chip(w: number) {
     return el(`button.chip.${this.g.isGreek(w) ? 'greek' : 'hebrew'}`, { type: 'button', onclick: () => this.go({ type: 'word', index: w }) },
       el('span.lemma', this.script(w), this.g.words.lemma[w]), el('span', {}, this.g.gloss(w, this.settings.lang)));
+  }
+
+  /** Other sites with more on this word or verse: folded for a word, whose verses come after. */
+  private further(links: Link[], folded: boolean, note?: string | false) {
+    const { lang } = this.settings;
+    return el(folded ? 'details' : 'section', {}, folded ? el('summary', {}, this.s.further) : el('h3', {}, this.s.further),
+      el('ul.links', {}, ...links.map((l) => el('li', {}, el('a', { href: l.url, target: '_blank', rel: 'noopener noreferrer' },
+        el('span', {}, el('b', {}, l.name), el('span.note', {}, l.about[lang])), icon(ICONS.away))))),
+      note && el('p.note', {}, note), el('p.note', {}, this.s.furtherNote));
+  }
+  /** Other words under the same Strong's number, which sites that go by the number put on one page. */
+  private sharing(w: number) {
+    const { id } = this.g.words; const number = id[w].slice(0, 5);
+    if (!inStrongs(id[w])) return false;
+    const others = id.flatMap((other, i) => (i !== w && other.startsWith(number) ? [i] : []));
+    return others.length > 0 && this.s.sharedNumber(`${number[0]}${strongs(number)}`, others.map((i) => this.g.gloss(i, this.settings.lang)));
   }
 
   // ---- a word ----
@@ -91,7 +108,7 @@ export class Panel {
     };
     pick.onchange = fill; fill();
     const brief = el('p.brief', { 'aria-hidden': 'true' }, el('span.lemma', this.script(w), g.words.lemma[w]), el('span', {}, g.gloss(w, lang)));
-    return [this.tools(brief), head, ...groups, details,
+    return [this.tools(brief), head, ...groups, details, this.further(wordLinks(g.words.id[w], g.words.step[w].trim(), lang), true, this.sharing(w)),
       el('section', {}, el('div.row', {}, el('h3', {}, s.verses), pick), strip, list)];
   }
 
@@ -146,7 +163,8 @@ export class Panel {
       if (turn === this.turn) words.append(...book[g.verseChapter[v] - 1][g.verseNumber[v] - 1].map((t) => this.token(t, greek)));
     }).catch(() => words.append(el('p.note', { dir: 'auto' }, s.failedPart)));
     return [this.tools(el('p.brief', { 'aria-hidden': 'true' }, el('span.ref', {}, g.verseLabel(v, lang))), step(-1, s.previous, ICONS.previous), step(1, s.next, ICONS.next)), el('header.passage', {}, title, text),
-      el('section', {}, el('h3', {}, s.source), el('p.note', {}, greek ? s.sourceNote.greek : s.sourceNote.hebrew), words)];
+      el('section', {}, el('h3', {}, s.source), el('p.note', {}, greek ? s.sourceNote.greek : s.sourceNote.hebrew), words),
+      this.further(verseLinks(g.verseBook[v], g.books[g.verseBook[v]], g.verseChapter[v], g.verseNumber[v], lang), false)];
   }
 
   private token([form, gloss, ...words]: Token, greek: boolean) {

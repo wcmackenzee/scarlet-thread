@@ -5,6 +5,7 @@ Every Hebrew, Aramaic and Greek word of the Bible, and every verse it appears in
 - Each source word is a node, labelled in its own script. Each of the 31,102 verses is a node, labelled by book, chapter and verse.
 - Choose a word to see its threads run out to every verse that uses it, with the verses listed in the Bible version you picked. Choose a verse to see its words, in order, and follow any of them.
 - Lines between words join Hebrew and Greek: the Hebrew words a Greek word translates in the Septuagint, names and loanwords, and Aramaic counterparts.
+- Each word and verse links to the same place on Blue Letter Bible, Bible Hub, STEP Bible and others for deeper study.
 - English and Japanese, for the interface, book names, meanings and Bible versions (KJV, Berean Standard Bible, フリーダム・バイブル, 文語訳). `npm run dev` adds the 口語訳 with furigana, which the published site must not carry: see [Sources and rights](docs/sources.md).
 
 The Bible runs clockwise round the ring from Genesis at the top. Each spoke is a chapter. Inside the ring is a map of the Bible's world, from Spain to India and from the Black Sea to Cush, centred on Jerusalem with six names of God around it. Words stand where they are used: Pharaoh in Egypt, "tongue" at Corinth. Words used everywhere fill the centre, Greek to the north and Hebrew to the south, mixing where they meet.

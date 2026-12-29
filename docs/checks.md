@@ -24,6 +24,7 @@ On 29 December 2026 the data behind the site was compared, as far as possible, w
 | Japanese names | The spelling in the フリーダム・バイブル | 1,620 of 2,575 are spelled the same. The doubtful ones were read beside their verses |
 | Septuagint links | The Open Scriptures list of the words in each verse of the Septuagint | See [below](#links-between-hebrew-and-greek) |
 | Dictionary entries | Strong's dictionary | Seven entries belonged to another word |
+| Links to other sites | The pages they open, on 29 December 2026 | Every Hebrew verse number was compared with Sefaria's text. The rest was sampled: the last verse of every book, and about 50 words on each site. Those errors found are corrected |
 
 ## What was corrected
 
@@ -72,6 +73,7 @@ All 226 links marked as the same word, person or place were read, and 15 were co
 - **Parts of the 文語訳 Old Testament.** Wikisource has no usable text for Numbers, for parts of 1 Samuel or for Isaiah 1.
 - **The フリーダム・バイブル.** Its verses stand beside the right verses. Nobody has checked the translation.
 - **Other links between words**, such as related forms and Aramaic counterparts. They come from the dictionary, and only samples were read.
+- **What other sites say.** The links lead to the right word or verse. The content is theirs, and their addresses may change.
 - **Places.** The positions are those of OpenBible.info.
 - **5,508 words have no Japanese meaning yet.** The site shows the English one and says so.
 

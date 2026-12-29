@@ -1,12 +1,13 @@
 // Loads the web: every word, every verse, and the threads between them.
 import type { Lang, VersionId } from './i18n';
+import type { HebrewRun } from './links';
 import type { Role } from './size';
 
-export interface Book { id: string; en: string; enShort: string; ja: string; jaShort: string; chapters: number[]; angles: [number, number] }
+export interface Book { id: string; en: string; enShort: string; ja: string; jaShort: string; chapters: number[]; angles: [number, number]; hebrew?: HebrewRun[] }
 declare const __DATA_VERSION__: string; // see vite.config.mjs
 const address = (path: string) => `/data/${path}?v=${__DATA_VERSION__}`;
 
-export interface Words { id: string[]; lemma: string[]; translit: string[]; gloss: string[]; ja: string[]; jaSource: string; jaParts: Record<string, number[]>; jaLinked: Record<string, number[]>; role: string; aramaic: number[] }
+export interface Words { id: string[]; lemma: string[]; translit: string[]; gloss: string[]; ja: string[]; jaSource: string; jaParts: Record<string, number[]>; jaLinked: Record<string, number[]>; role: string; step: string; aramaic: number[] }
 /** The map inside the ring. Outlines and lines run [x, y, x, y, …]. */
 export interface WorldMap {
   coast: number[][]; grid: number[][];

@@ -8,7 +8,7 @@ How the files behind the site are built, and how each word gets its place on the
 | --- | --- |
 | `graph.bin` | node positions, word counts, word–verse threads, word–word links (read by `src/graph.ts`) |
 | `map.json` | coasts, grid, names of lands and towns, the parts of the Bible |
-| `words.json`, `books.json` | labels, meanings, book names, verses per chapter |
+| `words.json`, `books.json` | labels, meanings, book names, verses per chapter, and where Hebrew Bibles number verses differently |
 | `source/<book>.json` | each verse's words in order, with their form and contextual meaning |
 | `text/<version>/<book>.json` | the four versions, on the KJV's verse numbering |
 | `lexicon/*.json` | dictionary entries |
@@ -24,6 +24,7 @@ Choices worth knowing:
 - Where the 文語訳 runs verses together, the text stands at each of them, marked with all their numbers, such as 4–5.
 - Errors found in the source files are corrected in separate tables, not in the files. [What has been checked](checks.md) lists them.
 - The フリーダム・バイブル closes Romans 14 with the three verses that the KJV has at 16:25–27. They are moved there.
+- Links to other sites are made in `src/links.ts`. Blue Letter Bible, Bible Hub and 原語で聖書検索 go by Strong's number. The STEP Bible needs the STEPBible's own letter too. Sefaria and the 新共同訳 number about 2,000 Old Testament verses as Hebrew Bibles do.
 - The 口語訳 goes to `data/dev`, not `public/data`. Only `npm run dev` serves it, and `npm run build` stops if it finds a copy among the site's files.
 
 ## Where a word stands

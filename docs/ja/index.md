@@ -14,6 +14,24 @@
 
 聖書の訳は、欽定訳（King James Version）、Berean Standard Bible、フリーダム・バイブル（現代語の訳。発行元は草案としています）、文語訳の四つです。
 
+## さらに深く調べる
+
+単語や節のパネルにある「**さらに調べる**」から、同じ単語や節を別のサイトで開けます。
+
+| サイト | 単語 | 節 |
+| --- | --- | --- |
+| [Blue Letter Bible](https://www.blueletterbible.org) | セイヤーのギリシャ語辞典、またはゲセニウスのヘブライ語辞典 | 逐語対訳、注解、関連する箇所 |
+| [Bible Hub](https://biblehub.com) | ストロングの辞典と、セイヤーまたはBDB（ヘブライ語辞典） | 古典的な注解 |
+| [STEP Bible](https://www.stepbible.org) | 使われている節と、関連する語 | 英語の単語ごとに、もとの原語 |
+| [OpenBible.info](https://www.openbible.info/labs/cross-references/) | – | 関連する節 |
+| [Sefaria](https://www.sefaria.org) | – | 旧約聖書のヘブライ語本文とユダヤ教の注解 |
+| [原語で聖書検索](https://gengodekensaku.com) | 使われている節を日本語で一覧 | 口語訳とKJVを並べ、ストロング番号を表示 |
+| [新共同訳](https://www.bible.com/ja/bible/1819/) | – | 現代の日本語訳 |
+
+最後の二つは、日本語表示のときだけ出ます。このときSTEP Bibleも日本語で開き、口語訳をKJVと並べて表示します。
+
+これらのサイトの内容は、緋の糸では確認していません。また、緋の糸とは別の人々が運営しています。説明は主に英語です。
+
 ## スマートフォンやタブレットで使う
 
 - **図を動かす**：一本の指でなぞると動きます。二本の指を広げると拡大、狭めると縮小します。
