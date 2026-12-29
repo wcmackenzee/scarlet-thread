@@ -6,7 +6,7 @@ import { BOOKS, NT_START, byOsis } from './lib/books.mjs';
 import { DEV_ONLY, readTexts } from './lib/texts.mjs';
 import { HEBREW_SPELLINGS, consonants, hebrewName, readHebrewNumbers, readLexicon, readTokens, septuagintHebrew } from './lib/tagged.mjs';
 import { matchNames, readDrafts, readOwn, readTable } from './lib/glosses.mjs';
-import { ENTRY_FILE, japaneseEntries, readPhrases } from './lib/entries.mjs';
+import { ENTRY_FILE, firstMeaning, japaneseEntries, readPhrases } from './lib/entries.mjs';
 import { WITNESSES, linkedWords, partsOf, witnesses } from './lib/witness.mjs';
 import { NAMES_OF_GOD, layout } from './lib/layout.mjs';
 import { readPlaces, whereUsed } from './lib/places.mjs';
@@ -244,7 +244,7 @@ const LISTED = 12; // senses shown
 const phrases = readPhrases(join(root, ENTRY_FILE));
 const entries = japaneseEntries(
   nodes.map((n, i) => ({ id: n.id, gloss: n.gloss, ja: ja[i][0], count: n.count, senses: n.senses.slice(0, LISTED).map((s) => ({ gloss: s.gloss, text: s.definition })) })),
-  (tag) => (ja[index.get(lookup(tag)?.node)]?.[0] ?? '').split('・')[0], phrases,
+  (tag) => { const i = index.get(lookup(tag)?.node); return i === undefined ? '' : firstMeaning(ja[i][0], nodes[i].gloss); }, phrases,
 );
 if (entries.stale.length) throw new Error(`${ENTRY_FILE}: no entry has ${entries.stale.length} of its phrases: ${entries.stale.slice(0, 5).map((k) => `"${k}"`).join(', ')}`);
 const shards = {};

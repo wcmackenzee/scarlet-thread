@@ -14,7 +14,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { read, readBuilt } from './lib/built.mjs';
-import { ENTRY_FILE, faulty, japaneseEntries, readPhrases, writePhrases } from './lib/entries.mjs';
+import { ENTRY_FILE, faulty, firstMeaning, japaneseEntries, readPhrases, writePhrases } from './lib/entries.mjs';
 import { readLexicon } from './lib/tagged.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -37,7 +37,7 @@ if (first === '--add') {
   const byNumber = new Map(); const lexicon = readLexicon(join(root, 'data/raw')); for (const e of lexicon.values()) if (!byNumber.has(e.tag.slice(0, 5))) byNumber.set(e.tag.slice(0, 5), e);
   const { said, missing, stale } = japaneseEntries(
     words.id.map((id, i) => ({ id, lemma: words.lemma[i], gloss: words.gloss[i], ja: words.ja[i], count: uses[i], senses: entryOf(id).senses })),
-    (tag) => (words.ja[index.get((lexicon.get(tag) ?? byNumber.get(tag.slice(0, 5)))?.node)] ?? '').split('・')[0], phrases,
+    (tag) => { const i = index.get((lexicon.get(tag) ?? byNumber.get(tag.slice(0, 5)))?.node); return i === undefined ? '' : firstMeaning(words.ja[i], words.gloss[i]); }, phrases,
   );
   if (stale.length) console.error(`no entry has these phrases, and the build will stop at them: ${stale.join(' | ')}`);
   if (first === undefined) {
@@ -49,7 +49,7 @@ if (first === '--add') {
     mkdirSync(dirname(list), { recursive: true }); writeFileSync(list, JSON.stringify(wanted.map(({ key }) => key)));
     wanted.forEach(({ key, word: w, names, others }, n) => {
       if (w !== last) console.log(`# ${w.id} ${w.lemma} ${w.gloss} ${w.ja} (${w.count})`); last = w;
-      console.log([`${n}\t${key}`, names.join(' '), others.length && `also: ${others.map((o) => `${o.id.slice(0, 5)} ${o.ja || o.gloss}`).join('; ')}`].filter(Boolean).join(' | '));
+      console.log([`${n}\t${key}`, names.join(' '), others.length && `also: ${others.slice(0, 2).map((o) => `${o.id.slice(0, 5)} ${(o.ja || o.gloss).split('・')[0]}`).join('; ')}`].filter(Boolean).join(' | '));
     });
   }
 }

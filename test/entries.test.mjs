@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { read } from '../scripts/lib/built.mjs';
-import { ENTRY_FILE, faulty, japaneseEntries, phrase, readPhrases, reference } from '../scripts/lib/entries.mjs';
+import { ENTRY_FILE, faulty, japaneseEntries, phrase, readPhrases, reference, translator } from '../scripts/lib/entries.mjs';
 
 const phrases = readPhrases(fileURLToPath(new URL(`../${ENTRY_FILE}`, import.meta.url)));
 const entries = readdirSync(new URL('../public/data/lexicon', import.meta.url)).flatMap((f) => Object.entries(read(`lexicon/${f}`)));
@@ -21,7 +21,7 @@ test('an entry is in Japanese whole or not at all', () => {
   }
 });
 test('no English is left in the Japanese Hebrew entries', () => {
-  const kept = /\b(?:[HG]\d{4}[A-Za-z]?|KJV|NIV|TWOT|CLBL|[a-z]\)|\d+[a-z]\d*[a-z]?\d*|el|yon|elohim|berith|Oshea|Hammelech)\b/g;
+  const kept = /\b(?:(?:NIV|KJV)： ?[A-Z][a-z]+|[HG]\d{4}[A-Za-z]?|KJV|NIV|TWOT|BDB|CLBL|[a-z]\)|\d+[a-z]\d*[a-z]?\d*|coccus|ilicis|el|yon|elohim|berith|Oshea|Hammelech)\b/g;
   for (const [id, { senses }] of done) if (id[0] === 'H') for (const s of senses) assert.doesNotMatch(s.ja.replace(kept, ''), /[A-Za-z]{3}/, id);
 });
 test('every phrase keeps its references, names and source words', () => {
@@ -40,4 +40,13 @@ test('a phrase no entry has is reported, and one word can have its own', () => {
   const { said, missing, stale } = japaneseEntries([word('H0001'), word('H0002')], () => '', new Map([['make', '作る'], ['H0002:make', '〜にする'], ['unused', '不要']]));
   assert.deepEqual(said.map((s) => s[0][1]), ['1) 作る', '1) 〜にする']); assert.deepEqual(missing, []); assert.deepEqual(stale, ['unused']);
   assert.deepEqual(japaneseEntries([word('H0001')], () => '', new Map()).missing.map((m) => m.key), ['make']);
+});
+test('grammar notes, works cited, authors and names go by rule', () => {
+  const t = translator(new Map([['to go in, enter', '入る'], ['father of {A}', '{A}の父'], ['to toil', '労する']]), () => '', (name) => ({ Harim: 'ハリム' })[name] ?? '');
+  const greek = (text) => t.entry(text, { greek: true }); const hebrew = (text) => t.entry(text);
+  assert.equal(greek('to go in, enter: with accusative of person(s), Mat.5:1, al.; before εἰς, Mrk.1:2 (cf. MM, VGT, see word)').ja, '入る：人の対格とともに、マタイ 5:1ほか；εἰςの前で、マルコ 1:2（MM, VGT の該当項を参照）');
+  assert.equal(greek('[in LXX chiefly for בּוֹא, also for יָצָא hi., etc. ;]').ja, '［七十人訳ではおもにבּוֹאの訳語。יָצָא（ヒフィル）などの訳語でもある］');
+  assert.equal(greek('(κόπος, to toil)').ja, '（κόπος「労する」）'); assert.equal(greek('Hom., Plat., al.').ja, 'ホメロス、プラトンほか。');
+  assert.equal(hebrew('the father of Harim (fig.)').ja, 'ハリムの父（比喩）');
+  assert.deepEqual(greek('to go out: with dative, Mat.5:1').missing, ['to go out']); assert.deepEqual(hebrew('son of Harim').missing, ['son of {A}']);
 });

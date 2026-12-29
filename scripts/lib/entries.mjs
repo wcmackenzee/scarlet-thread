@@ -6,6 +6,7 @@
 // An entry is shown in Japanese only if every line of it is translated.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { BOOKS } from './books.mjs';
+import { formulas } from './entry-formulas.mjs';
 
 const SCRIPT = '\\u0370-\\u03ff\\u1f00-\\u1fff\\u0590-\\u05ff\\ufb1d-\\ufb4f\\u0300-\\u036f';
 const book = new Map(BOOKS.map((b) => [b.step, b.jaShort]));
@@ -82,7 +83,7 @@ export const headingOf = (gloss) => gloss.split(':').pop().trim();
 
 /** What is wrong with a translation of `key`, or ''. */
 export function faulty(key, ja) {
-  const slots = (s) => (s.match(/\{\d+\}/g) ?? []).sort().join();
+  const slots = (s) => (s.match(/\{(?:\d+|[A-Z])\}/g) ?? []).sort().join();
   if (!ja.trim()) return 'empty';
   if (slots(key) !== slots(ja)) return `has ${slots(ja) || 'no slots'}, not ${slots(key) || 'none'}`;
   return '';
@@ -121,7 +122,9 @@ export function translator(phrases, nameOf, named) {
   return { entry(text, { greek = false, name = '', number = '' } = {}) {
     const missing = []; const used = [];
     // A phrase may have a translation for one word only: "H5414:make".
-    const look = (key) => { const k = [`${number}:${key}`, key].find((x) => phrases.has(x)); if (k === undefined) missing.push(key); else used.push(k); return phrases.get(k); };
+    const find = (key) => { const k = [`${number}:${key}`, key].find((x) => phrases.has(x)); if (k !== undefined) used.push(k); return phrases.get(k); };
+    const look = (key) => { const ja = find(key); if (ja === undefined) missing.push(key); return ja; };
+    const rules = formulas(find, named);
     const short = (english) => {
       const plain = english.replace(/^\W+/, '').trim(); const known = !phrases.has(plain) && !phrases.has(`${number}:${plain}`) && named(plain);
       return known || (look(plain) ?? plain);
@@ -139,7 +142,9 @@ export function translator(phrases, nameOf, named) {
       if (!/[A-Za-z]/.test(s)) return s;
       const { key, tokens } = phrase(s); const fill = (ja) => ja.replace(/\{(\d+)\}/g, (_, n) => token(tokens[n - 1]));
       if (!/[A-Za-z]/.test(key)) return fill(key);
-      const ja = look(key); return ja === undefined ? s : fill(ja);
+      const whole = find(key); if (whole !== undefined) return fill(whole);
+      const parts = rules[greek ? 'greek' : 'hebrew'](key, tokens); missing.push(...parts.missing);
+      return parts.missing.length ? s : fill(parts.ja);
     };
     const who = (s) => {
       const from = s.match(/^(Someone|People|A woman) descended from ([A-Z][\w'\-]+)(?:(?:,| who was) (a (?:man|woman)(?: of .+)?))?$/);
@@ -202,6 +207,13 @@ export function translator(phrases, nameOf, named) {
   } };
 }
 
+/** The first part of a short meaning; of a name in several parts ("Baal-hermon", バアル・ヘルモン), all of the name. */
+export function firstMeaning(ja, gloss) {
+  const parts = ja.split('・'); const n = /^[A-Z]/.test(gloss) ? gloss.split(/[- ]/).length : 1; const name = parts.slice(0, n);
+  const whole = n > 1 && name.length > 1 && name.every((x) => /^[゠-ヿ]+$/.test(x)) && new Set(name.map((x) => x.slice(0, 2))).size === name.length;
+  return whole ? name.join('・') : parts[0];
+}
+
 /**
  * The entries of all words, in Japanese where every line is translated.
  * words: [{ id, lemma, gloss, ja, count, senses: [{ gloss, text }] }]; nameOf(tag): a word's Japanese.
@@ -210,13 +222,13 @@ export function translator(phrases, nameOf, named) {
  */
 export function japaneseEntries(words, nameOf, phrases) {
   const known = new Map(); // English name → its Japanese, from the name used most
-  for (const w of words) if (/^[A-Z]/.test(w.gloss) && w.ja && !(known.get(w.gloss)?.count >= w.count)) known.set(w.gloss, { ja: w.ja.split('・')[0], count: w.count });
+  for (const w of words) if (/^[A-Z]/.test(w.gloss) && w.ja && !(known.get(w.gloss)?.count >= w.count)) known.set(w.gloss, { ja: firstMeaning(w.ja, w.gloss), count: w.count });
   const named = (english) => known.get(english)?.ja ?? '';
   const translate = translator(phrases, nameOf, named); const missing = new Map(); const used = new Set();
   const said = words.map((w) => {
     const number = w.id.slice(0, 5);
     const senses = w.senses.map((s) => {
-      const text = translate.entry(s.text, { greek: w.id[0] === 'G', name: w.ja.split('・')[0], number });
+      const text = translate.entry(s.text, { greek: w.id[0] === 'G', name: firstMeaning(w.ja, w.gloss), number });
       const head = w.senses.length > 1 ? translate.heading(headingOf(s.gloss), number) : { ja: '', missing: [], used: [] };
       for (const key of [...head.used, ...text.used]) used.add(key);
       return { ja: [head.ja, text.ja], missing: [...head.missing, ...text.missing] };
