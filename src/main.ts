@@ -15,7 +15,7 @@ const query = new URLSearchParams(location.search);
 const isVersion = (v: string | null, lang: Lang): v is VersionId => VERSIONS.some((x) => x.id === v && x.lang === lang);
 const versionFor = (lang: Lang): VersionId => {
   const saved = localStorage.getItem(`version.${lang}`);
-  return isVersion(saved, lang) ? saved : lang === 'ja' ? 'kougo' : 'kjv';
+  return isVersion(saved, lang) ? saved : lang === 'ja' ? 'freedom' : 'kjv';
 };
 const asked = query.get('lang') ?? localStorage.getItem('lang') ?? navigator.language.slice(0, 2);
 const lang: Lang = asked === 'ja' ? 'ja' : 'en';

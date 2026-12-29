@@ -1,7 +1,8 @@
-// Checks a Japanese meaning against the two Japanese Bibles. Both were made from the Hebrew and
-// Greek by scholars, so the right word for a Hebrew or Greek one should turn up in the verses that
-// use it far more often than chance. This shows that a meaning is one translators chose. It does
-// not show that it is the best one, or that it covers every shade of the word.
+// Checks a Japanese meaning against three Japanese Bibles. The right word for a Hebrew or Greek one
+// should turn up in the verses that use it far more often than chance. This shows that a meaning is
+// one a version chose. It does not show that it is the best one, or that it covers every shade of
+// the word. The Kougo-yaku and the Bungo-yaku were made from the Hebrew and Greek by scholars. The
+// Freedom Bible is a draft that does not say who made it or from what: docs/japanese-meanings.md.
 
 // Old character forms in the Bungo-yaku → the forms used today.
 const OLD = '黑黒靈霊觀観視視來来國国爾爾惡悪善善學学聲声聽聴體体與与譽誉寶宝賣売讀読變変邊辺澤沢擇択釋釈驛駅歸帰舊旧樂楽藥薬證証燒焼曉暁勞労榮栄營営螢蛍豐豊禮礼醫医區区歐欧參参慘惨處処據拠擧挙圓円圍囲壓圧專専傳伝轉転團団對対將将獎奨裝装壯壮莊荘狹狭峽峡廣広擴拡鑛鉱齒歯齡齢濟済劑剤齋斎顯顕濕湿縣県縱縦從従總総聰聡竊窃屬属續続眞真愼慎鎭鎮盡尽晝昼畫画氣気淸清靜静淨浄爭争滿満數数樓楼龍竜瀧滝亂乱辭辞戰戦單単彈弾獨独觸触燭燭濁濁戀恋蠻蛮灣湾發発廢廃佛仏拂払假仮價価會会繪絵兒児兩両乘乗剩剰劍剣險険檢検驗験儉倹劒剣勸勧權権歡歓勳勲卽即卷巻巢巣單単嚴厳壽寿奧奥姬姫孃嬢寢寝實実寫写寬寛層層屆届嶽岳帶帯幷併廳庁彌弥徑径經経輕軽莖茎德徳恆恒惠恵愛愛慽憾應応懷懐壞壊拔抜拜拝搖揺謠謡遙遥搜捜敎教斷断晉晋條条櫻桜殘残錢銭踐践淺浅毆殴沒没涉渉渴渇溫温潛潜爲為狀状獵猟獸獣瓣弁產産疊畳癡痴碎砕祕秘祿禄稱称稻稲穗穂穩穏隱隠絲糸綠緑緣縁縣県繼継纖繊罐缶羣群肅粛脫脱說説稅税悅悦閱閲鋭鋭膽胆臟臓臺台舍舎萬万蒸蒸藏蔵蟲虫衞衛覺覚覽覧謁謁譯訳讓譲豫予貳弐賴頼瀨瀬贊賛遞逓遲遅醉酔釀醸錄録鍊錬鐵鉄關関陷陥隨随髓髄雜雑靑青顏顔飮飲館館餠餅騷騒驅駆髮髪鬪闘鷄鶏鹽塩麥麦黃黄默黙鼠鼠龜亀凉涼勵励毀毀槪概歷歴曆暦曾曽僧僧增増憎憎贈贈墮堕隸隷兹茲祖祖神神福福者者都都著著諸諸塚塚海海每毎敏敏侮侮悔悔殼殻穀穀步歩涙涙類類戾戻突突器器臭臭逸逸免免勉勉晚晩社社祈祈祝祝祥祥視視謹謹難難漢漢嘆嘆僞偽叛叛';
@@ -10,6 +11,9 @@ export const plainText = (text) => [...text.replace(/\{([^|{}]+)\|[^{}]+\}/g, '$
 
 /** The Kougo-yaku with its furigana added, so that しもべ is found where the text has 僕. */
 export const withReadings = (text) => `${plainText(text)}\n${plainText(text.replace(/\{[^|{}]+\|([^{}]+)\}/g, '$1'))}`;
+
+/** The versions a meaning is checked against, and how each is made comparable. */
+export const WITNESSES = { kougo: withReadings, bungo: plainText, freedom: plainText };
 
 const KANJI = '\\u3400-\\u9fff々';
 const LIGHT = /^[者物事人所時方]$/; // too general to show anything beside another word

@@ -1,11 +1,13 @@
 export type Lang = 'en' | 'ja';
-export type VersionId = 'kjv' | 'bsb' | 'kougo' | 'bungo';
+export type VersionId = 'kjv' | 'bsb' | 'freedom' | 'bungo' | 'kougo';
 
 export const VERSIONS: { id: VersionId; lang: Lang; name: string; short: string }[] = [
   { id: 'kjv', lang: 'en', name: 'King James Version', short: 'KJV' },
   { id: 'bsb', lang: 'en', name: 'Berean Standard Bible', short: 'BSB' },
-  { id: 'kougo', lang: 'ja', name: '口語訳聖書（1955年）', short: '口語訳' },
+  { id: 'freedom', lang: 'ja', name: 'フリーダム・バイブル（草案）', short: 'フリーダム' },
   { id: 'bungo', lang: 'ja', name: '文語訳聖書', short: '文語訳' },
+  // Only `npm run dev` offers the Kougo-yaku: see DEV_ONLY in scripts/lib/texts.mjs.
+  ...(import.meta.env.DEV ? [{ id: 'kougo', lang: 'ja', name: '口語訳聖書（1955年、開発用）', short: '口語訳' } as const] : []),
 ];
 
 const en = {
@@ -42,7 +44,7 @@ const en = {
   source: 'Word by word',
   sourceNote: { hebrew: 'Hebrew reads right to left. Choose a word to follow it.', greek: 'Choose a word to follow it.' },
   previous: 'Previous verse', next: 'Next verse',
-  omitted: 'This version leaves the verse out, following older manuscripts.',
+  omitted: 'This version leaves the verse out. Not all manuscripts have it.',
   missing: 'This verse is missing from our copy of the translation.',
   draft: '', draftAgrees: '', draftPart: (_: string) => '', draftLinked: (_: string) => '', nameMatch: '', untranslated: '',
   credits: 'Word data: STEPBible.org, Tyndale House Cambridge (CC BY 4.0)',
@@ -84,11 +86,11 @@ const ja: Strings = {
   source: '原語（一語ずつ）',
   sourceNote: { hebrew: 'ヘブライ語は右から左に読みます。単語を選ぶと、その語をたどれます。', greek: '単語を選ぶと、その語をたどれます。' },
   previous: '前の節', next: '次の節',
-  omitted: 'この訳では、古い写本に従ってこの節が省かれています。',
+  omitted: 'この訳では、この節が省かれています。この節のない写本もあります。',
   missing: 'お使いの訳のデータに、この節が欠けています。',
   draft: '訳語は未確認の下書きです。',
-  draftAgrees: '訳語は下書きです。口語訳または文語訳の該当箇所の訳し方と合っています。',
-  draftPart: (parts) => `訳語は下書きです。${parts}は口語訳または文語訳の該当箇所の訳し方と合っていますが、ほかは未確認です。`,
+  draftAgrees: '訳語は下書きです。口語訳、文語訳、フリーダム・バイブルのいずれかの該当箇所の訳し方と合っています。',
+  draftPart: (parts) => `訳語は下書きです。${parts}は口語訳、文語訳、フリーダム・バイブルのいずれかの該当箇所の訳し方と合っていますが、ほかは未確認です。`,
   draftLinked: (parts) => `${parts}は、この単語の節にも、つながりのある単語の節にも見られます。弱い手がかりで、確認にはあたりません。`,
   nameMatch: '口語訳との自動照合による表記です。',
   untranslated: '日本語の訳語はまだありません。',

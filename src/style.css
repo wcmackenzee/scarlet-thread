@@ -32,7 +32,7 @@ button { background: none; border: 0; cursor: pointer; }
 #hits .what { flex: 1; }
 #hits .num { color: var(--muted); font-size: 14px; white-space: nowrap; }
 .controls { display: flex; align-items: center; gap: 10px; margin-left: auto; }
-#bar select { width: auto; max-width: 210px; padding-right: 6px; }
+#bar select { width: auto; max-width: 270px; padding-right: 6px; }
 .check { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .check input { accent-color: var(--hebrew); }
 .switch { display: flex; height: 38px; padding: 3px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }

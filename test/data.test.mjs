@@ -1,10 +1,11 @@
 // Checks the generated web against facts that can be looked up in any concordance.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { read, readBook } from '../scripts/lib/built.mjs';
+import { DEV_ONLY } from '../scripts/lib/texts.mjs';
 import { wordRadius } from '../src/size.ts';
 
-const read = (p) => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url)));
 const words = read('words.json'); const books = read('books.json');
 const bin = readFileSync(new URL('../public/data/graph.bin', import.meta.url));
 const buf = bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength);
@@ -52,19 +53,25 @@ test('nodes do not sit on top of each other', () => {
   const seen = new Set(); for (let i = 0; i < xy.length; i += 2) seen.add(`${xy[i]},${xy[i + 1]}`);
   assert.ok(seen.size > (W + V) * 0.999, `${W + V - seen.size} share a place`);
 });
-for (const id of ['kjv', 'bsb', 'kougo', 'bungo']) test(`${id} fits the verse grid, with only known blanks`, () => {
+for (const id of ['kjv', 'bsb', 'freedom', 'bungo', 'kougo']) test(`${id} fits the verse grid, with only known blanks`, () => {
   const blanks = [];
   for (const b of books) {
-    const { text } = read(`text/${id}/${b.id}.json`);
+    const { text } = readBook(id, b.id);
     assert.deepEqual(text.map((c) => c.length), b.chapters, b.id);
     text.forEach((c, i) => c.forEach((t, j) => { if (!t) blanks.push(`${b.id}.${i + 1}.${j + 1}`); assert.doesNotMatch(t, /osisID|\\|undefined/); }));
   }
-  assert.equal(blanks.length, { kjv: 0, bsb: 16, kougo: 0, bungo: 18 }[id], blanks.join(' '));
+  assert.equal(blanks.length, { kjv: 0, bsb: 16, freedom: 4, bungo: 18, kougo: 0 }[id], blanks.join(' '));
+});
+test('versions for development only are kept apart from the site', () => {
+  for (const id of DEV_ONLY) assert.ok(!existsSync(new URL(`../public/data/text/${id}`, import.meta.url)), id);
+  assert.ok(DEV_ONLY.includes('kougo'));
 });
 test('versions line up on well-known verses', () => {
-  const t = (id, b, c, v) => read(`text/${id}/${b}.json`).text[c - 1][v - 1].replace(/\{([^|]+)\|[^}]+\}/g, '$1');
+  const t = (id, b, c, v) => readBook(id, b).text[c - 1][v - 1].replace(/\{([^|]+)\|[^}]+\}/g, '$1');
   assert.match(t('kjv', 'Ps', 23, 1), /The LORD is my shepherd/); assert.match(t('kougo', 'Ps', 23, 1), /主はわたしの牧者/);
   assert.match(t('kougo', 'Exod', 22, 3), /日がのぼって/); assert.match(t('kougo', '2Cor', 13, 14), /聖霊の交わり/);
+  assert.match(t('freedom', 'Ps', 23, 1), /主は私の羊飼い/); assert.match(t('freedom', 'Rom', 16, 27), /唯一の知恵ある神/); assert.match(t('freedom', '2Cor', 13, 14), /聖霊の交わり/);
+  assert.match(t('freedom', 'Rev', 13, 1), /海辺の砂の上に立った/); assert.match(t('freedom', 'Mal', 4, 5), /エリヤ/); assert.match(t('freedom', 'Joel', 2, 28), /霊を/);
   assert.match(t('bungo', '2Cor', 13, 14), /聖靈の交感/); assert.match(t('kougo', '3John', 1, 14), /平安/); assert.match(t('kougo', 'Rev', 13, 1), /海の砂の上に立った/);
 });
 test('counterparts are found however the lexicon words its note or spells the Hebrew', () => {

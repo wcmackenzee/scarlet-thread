@@ -1,5 +1,5 @@
-// Lists words with no Japanese meaning, most used first, with what the two Japanese Bibles say in
-// their verses. For whoever writes the meanings: npm run ja:worklist -- <least uses> <most uses>
+// Lists words with no Japanese meaning, most used first, with what the Kougo-yaku and Bungo-yaku say
+// in their verses. The Freedom Bible is left out, so that it can check what is written from these. For whoever writes the meanings: npm run ja:worklist -- <least uses> <most uses>
 // Each line: number, word, English senses, uses | Kougo-yaku terms with the verses they appear in | Bungo-yaku terms.
 // Words that share a Strong's number end with "not:" and the others under it, whose senses do not belong here.
 import { read, readBuilt } from './lib/built.mjs';

@@ -5,7 +5,7 @@ Every Hebrew, Aramaic and Greek word of the Bible, and every verse it appears in
 - Each source word is a node, labelled in its own script. Each of the 31,102 verses is a node, labelled by book, chapter and verse.
 - Choose a word to see its threads run out to every verse that uses it, with the verses listed in the Bible version you picked. Choose a verse to see its words, in order, and follow any of them.
 - Lines between words join Hebrew and Greek: the Hebrew words a Greek word translates in the Septuagint, names and loanwords, and Aramaic counterparts.
-- English and Japanese, for the interface, book names, meanings and Bible versions (KJV, Berean Standard Bible, 口語訳 with furigana, 文語訳).
+- English and Japanese, for the interface, book names, meanings and Bible versions (KJV, Berean Standard Bible, フリーダム・バイブル, 文語訳). `npm run dev` adds the 口語訳 with furigana, which the published site must not carry: see [Sources and rights](docs/sources.md).
 
 The Bible runs clockwise round the ring from Genesis at the top. Each spoke is a chapter. Inside the ring is a map of the Bible's world, from Spain to India and from the Black Sea to Cush, centred on Jerusalem with six names of God around it. Words stand where they are used: Pharaoh in Egypt, "tongue" at Corinth. Words used everywhere fill the centre, Greek to the north and Hebrew to the south, mixing where they meet.
 
@@ -22,6 +22,12 @@ npm run dev
 
 `npm test` checks the built data. `npm run build` writes a static site to `dist/`; any static host will do.
 
+## Publishing
+
+Each push to `main` rebuilds the site from the pinned sources, tests it and publishes it to GitHub Pages at [scarlet.wcmackenzee.org](https://scarlet.wcmackenzee.org) (`.github/workflows/pages.yml`). If a test fails, the site stays as it was. To publish again without a change, run the workflow by hand from the Actions tab.
+
+The site must be served from the top of its domain: its addresses start with `/`.
+
 ## Japanese meanings
 
 The site shows the first of these that exists, and English otherwise:
@@ -32,13 +38,13 @@ The site shows the first of these that exists, and English otherwise:
 
 ### How the drafts are checked
 
-The 口語訳 and the 文語訳 were each translated from the Hebrew and Greek by scholars. So a right meaning should turn up in the verses that use its word far more often than it does elsewhere. `npm run data` tests every draft this way (`scripts/lib/witness.mjs`) and the site says which ones agree, part by part. A meaning that only ever appears beside another word it fits better does not count: that is what keeps 銀 from passing for "gold".
+A right meaning should turn up in the verses that use its word far more often than it does elsewhere. `npm run data` tests every draft this way against three Japanese Bibles, the 口語訳, the 文語訳 and the フリーダム・バイブル (`scripts/lib/witness.mjs`) and the site says which ones agree, part by part. A meaning that only ever appears beside another word it fits better does not count: that is what keeps 銀 from passing for "gold".
 
-This shows that translators chose that wording for that word. It does **not** show that the meaning is complete or that its nuance is right, and it says little about rare words. [How the Japanese meanings are made and checked](docs/japanese-meanings.md) describes the whole process, how far the test can be trusted, and what is still open.
+This shows that a translation chose that wording for that word. It does **not** show that the meaning is complete or that its nuance is right, and it says little about rare words. [How the Japanese meanings are made and checked](docs/japanese-meanings.md) describes the whole process, how far the test can be trusted, and what is still open.
 
-- `npm run ja:worklist -- 2 2` lists the words used twice that have no Japanese meaning yet, with the lexicon's senses and the terms the two Bibles use in their verses.
+- `npm run ja:worklist -- 2 2` lists the words used twice that have no Japanese meaning yet, with the lexicon's senses and the terms the 口語訳 and 文語訳 use in their verses.
 - `npm run data -- --list-unconfirmed` lists the drafts with no part that agrees, or that cannot be tested.
-- `npm run ja:accuracy` measures the test itself, with meanings that are wrong on purpose.
+- `npm run ja:accuracy` measures the test itself, with meanings that are wrong on purpose. `-- --with kougo,bungo` tests against those versions only.
 
 ## Documentation
 

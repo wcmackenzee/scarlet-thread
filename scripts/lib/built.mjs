@@ -1,8 +1,12 @@
 // Reads the built web back from public/data, for the scripts and tests that check it.
 import { readFileSync } from 'node:fs';
-import { linkedWords, plainText, withReadings, witnesses } from './witness.mjs';
+import { DEV_ONLY } from './texts.mjs';
+import { WITNESSES, linkedWords, witnesses } from './witness.mjs';
 
-export const read = (p) => JSON.parse(readFileSync(new URL(`../../public/data/${p}`, import.meta.url), 'utf8'));
+const load = (p) => JSON.parse(readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8'));
+export const read = (p) => load(`public/data/${p}`);
+/** One book of a version, from where the build put it. */
+export const readBook = (id, book) => load(`${DEV_ONLY.includes(id) ? 'data/dev' : 'public/data'}/text/${id}/${book}.json`);
 export function readBuilt() {
   const words = read('words.json'); const books = read('books.json');
   const bin = readFileSync(new URL('../../public/data/graph.bin', import.meta.url));
@@ -15,8 +19,8 @@ export function readBuilt() {
   }
   const relations = Array.from({ length: bin.readUInt32LE(12) }, (_, i) => [0, 2, 4].map((k) => bin.readUInt16LE(at + 6 * i + k)));
   const linked = linkedWords(relations, versesOf, (w) => words.role[w] === '0' && words.jaSource[w] !== '3');
-  const version = (id) => books.flatMap((b) => read(`text/${id}/${b.id}.json`).text.flat());
+  const version = (id) => books.flatMap((b) => readBook(id, b.id).text.flat());
   return { words, uses, versesOf, wordsOf, relations, linked, version };
 }
-/** The check the build runs on each draft. */
-export const checker = ({ version, versesOf, wordsOf }) => witnesses([version('kougo').map(withReadings), version('bungo').map(plainText)], versesOf, wordsOf);
+/** The check the build runs on each draft. `ids`: fewer versions, to see what each one adds. */
+export const checker = ({ version, versesOf, wordsOf }, ids = Object.keys(WITNESSES)) => witnesses(ids.map((id) => version(id).map(WITNESSES[id])), versesOf, wordsOf);

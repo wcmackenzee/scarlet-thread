@@ -5,7 +5,8 @@
 - 語の情報を付けたヘブライ語・ギリシャ語本文と辞書：[STEPBible.org](https://www.STEPBible.org)（Tyndale House Cambridge）、[CC BY 4.0](https://github.com/STEPBible/STEPBible-Data)。このサイト用に形式を変えています。出典の表示が必要で、サイトに表示しています。
 - 場所：[OpenBible.info Bible Geocoding Data](https://github.com/openbibleinfo/Bible-Geocoding-Data)、[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。場所ごとに一つの地点に絞っています。出典の表示が必要で、サイトに表示しています。
 - 海岸線と湖：[Natural Earth](https://www.naturalearthdata.com)、パブリックドメイン。
+- フリーダム・バイブル：[eBible.org](https://ebible.org/details.php?id=jpnm)、パブリックドメイン、2026年12月19日版。eBible.orgはこの訳を草案とし、改善の提案を募っています。だれが、何をもとに、どのように訳したかは書かれていません。節の分け方は、同じeBible.orgが発行する英語訳World English Bibleと完全に一致し、空になっている五つの節まで同じです。そのため、この英語訳から訳された可能性があります。eBible.orgのファイルは予告なく変わるので、`data/freedom-bible.txt` に写しを置いています。
 - KJVと口語訳：[open-bibles](https://github.com/seven1m/open-bibles)。BSB（CC0）と文語訳：[bible_databases](https://github.com/scrollmapper/bible_databases)。
 - KJVは、イギリス以外ではパブリックドメインです。イギリスでは国王の著作権（Crown copyright）のもとにあります。
-- 口語訳（1954/55年）は、日本ではパブリックドメインです。**アメリカ合衆国での扱いには争いがあり**、著作権がまだ存続している可能性があります。一般に公開する前に、この点を解決する必要があります。
+- 口語訳（1954/55年）は、日本ではパブリックドメインです。**アメリカ合衆国での扱いには争いがあり**、著作権がまだ存続している可能性があります。そのため、公開するサイトには載せていません。使うのは開発のときだけです。`npm run dev` で読むほか、名前の表記の照合と、日本語の訳語の検証に使います。
 - フォント：Gentium Plus、Noto Serif Hebrew、Alegreya Sans、Zen Old Mincho、Zen Kaku Gothic New（SIL Open Font License）。

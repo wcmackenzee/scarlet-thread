@@ -1,29 +1,30 @@
 // Turns data/raw/ into the static files the site loads. See README for the formats.
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, rmSync, rmdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BOOKS, NT_START, byOsis } from './lib/books.mjs';
-import { readTexts } from './lib/texts.mjs';
+import { DEV_ONLY, readTexts } from './lib/texts.mjs';
 import { HEBREW_SPELLINGS, consonants, hebrewName, readLexicon, readTokens, septuagintHebrew } from './lib/tagged.mjs';
 import { matchNames, readDrafts, readOwn } from './lib/glosses.mjs';
-import { linkedWords, partsOf, plainText, withReadings, witnesses } from './lib/witness.mjs';
+import { WITNESSES, linkedWords, partsOf, witnesses } from './lib/witness.mjs';
 import { NAMES_OF_GOD, layout } from './lib/layout.mjs';
 import { readPlaces, whereUsed } from './lib/places.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const raw = join(root, 'data/raw');
 const out = join(root, 'public/data');
+const dev = join(root, 'data/dev'); // for the dev server and the scripts, never the site
 // Files are replaced in place and stale ones removed at the end: a running dev server loses
 // track of a folder that is deleted and made again.
 const written = new Set();
-const write = (path, data) => {
-  const file = join(out, path);
+const write = (path, data, to = out) => {
+  const file = join(to, path);
   mkdirSync(dirname(file), { recursive: true });
   written.add(file);
   writeFileSync(file, data instanceof Uint8Array ? data : JSON.stringify(data));
 };
 
-const { grid, versions, report } = readTexts(raw);
+const { grid, versions, report } = readTexts(raw, join(root, 'data'));
 const lexicon = readLexicon(raw);
 
 // Verse numbering: one running index over the grid.
@@ -79,11 +80,11 @@ versions.kougo.forEach((book) => book.text.forEach((ch) => ch.forEach((t) => kou
 const names = matchNames(
   nodes.filter((n) => n.name).map((n) => ({ ...n, verses: new Set(n.verses) })), kougo,
 );
-// Each part of each draft is tested against the two Japanese Bibles in the verses that use its word.
+// Each part of each draft is tested against the Japanese Bibles in the verses that use its word.
 const wordsOf = Array.from({ length: total }, () => []);
 nodes.forEach((n, i) => { for (const v of n.verses) wordsOf[v].push(i); });
 const agrees = witnesses(
-  [[versions.kougo, withReadings], [versions.bungo, plainText]].map(([books, plain]) => books.flatMap((book) => book.text.flat().map(plain))),
+  Object.entries(WITNESSES).map(([id, plain]) => versions[id].flatMap((book) => book.text.flat().map(plain))),
   nodes.map((n) => n.verses), wordsOf,
 );
 const ja = nodes.map((n, i) => {
@@ -218,9 +219,9 @@ nodes.forEach((n) => {
 });
 for (const [name, data] of Object.entries(shards)) write(`lexicon/${name}.json`, data);
 
-// The four versions, and the source words in order: [form, gloss, ...word ids].
+// The versions, and the source words in order: [form, gloss, ...word ids].
 for (const [id, books] of Object.entries(versions)) {
-  books.forEach((book, b) => write(`text/${id}/${BOOKS[b].osis}.json`, book));
+  books.forEach((book, b) => write(`text/${id}/${BOOKS[b].osis}.json`, book, DEV_ONLY.includes(id) ? dev : out));
 }
 const source = grid.map((chapters) => chapters.map((n) => Array.from({ length: n }, () => [])));
 for (const t of tokens) source[t.b][t.c - 1][t.v - 1].push([t.form, t.gloss, ...t.nodes.map((id) => index.get(id))]);
@@ -230,6 +231,7 @@ for (const f of readdirSync(out, { recursive: true, withFileTypes: true })) {
   const file = join(f.parentPath, f.name);
   if (f.isFile() && !written.has(file)) rmSync(file);
 }
+for (const f of readdirSync(join(out, 'text'))) if (!readdirSync(join(out, 'text', f)).length) rmdirSync(join(out, 'text', f));
 
 const kinds = Object.keys(KIND).map((k, i) => `${k} ${[...relations.values()].filter((r) => r === i).length}`);
 const jaCount = (s) => ja.filter((g) => g[1] === s).length;
