@@ -68,7 +68,7 @@ All 226 links marked as the same word, person or place were read, and 15 were co
 
 - **By a person.** No reader of Hebrew or Greek has reviewed the corrected meanings, names or links, and no native reader has reviewed the Japanese pages.
 - **The dictionary entries themselves.** They were checked for belonging to the right word, not for being right.
-- **The Japanese translation of the dictionary entries.** It covers 10,439 words so far. The computer checks that nothing is missing, not that the translation is right. [How they are translated](japanese-meanings.md#the-dictionary-entries) says more.
+- **The Japanese translation of the dictionary entries.** It covers 13,306 words so far. The computer checks that nothing is missing, not that the translation is right. [How they are translated](japanese-meanings.md#the-dictionary-entries) says more.
 - **English meanings that agree with only one of the two sources.** These 2,946 were not all read.
 - **Greek words that could not be paired.** About one in ten is spelled differently in the two texts. Words found only in the modern critical text were not compared either.
 - **Parts of the 文語訳 Old Testament.** Wikisource has no usable text for Numbers, for parts of 1 Samuel or for Isaiah 1.
