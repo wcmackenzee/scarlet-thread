@@ -19,8 +19,10 @@ Choices worth knowing:
 - Hebrew prefixes and suffixes ("and", "in", "his") are not nodes. Nor are the few Old Testament words rebuilt from the Greek.
 - New Testament words are included if either the critical text or the text behind the KJV has them.
 - Psalm titles count as part of verse 1.
-- Septuagint links come from notes in Abbott-Smith's lexicon, matched by spelling. Ambiguous spellings are left out, so an absent link does not mean there is none.
-- BSB leaves out 16 verses for textual reasons, and the フリーダム・バイブル four (Luke 17:36, Acts 8:37, 15:34 and 24:7). The 文語訳 leaves out 15, and its source file lacks three more (Exodus 7:25, 2 Samuel 19:25, 2 Chronicles 2:13).
+- Septuagint links come from notes in Abbott-Smith's lexicon, matched by spelling and corrected where a look-alike was matched. Ambiguous spellings are left out, so an absent link does not mean there is none.
+- BSB leaves out 16 verses for textual reasons, and the フリーダム・バイブル four (Luke 17:36, Acts 8:37, 15:34 and 24:7). The 文語訳 leaves out 15.
+- Where the 文語訳 runs verses together, the text stands at each of them, marked with all their numbers, such as 4–5.
+- Errors found in the source files are corrected in separate tables, not in the files. [What has been checked](checks.md) lists them.
 - The フリーダム・バイブル closes Romans 14 with the three verses that the KJV has at 16:25–27. They are moved there.
 - The 口語訳 goes to `data/dev`, not `public/data`. Only `npm run dev` serves it, and `npm run build` stops if it finds a copy among the site's files.
 

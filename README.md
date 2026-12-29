@@ -15,8 +15,8 @@ Node 22.18 or later.
 
 ```sh
 npm install
-npm run fetch   # source texts → data/raw (about 170 MB, pinned versions)
-npm run data    # builds public/data in about 10 s
+npm run fetch   # source texts → data/raw (about 150 MB, pinned versions)
+npm run data    # builds public/data in about 20 s
 npm run dev
 ```
 
@@ -34,7 +34,8 @@ The site shows the first of these that exists, and English otherwise:
 
 1. `data/ja-lexicon.json`: your own entries. Import them from a nihongo-strongs-builder database with `npm run import:strongs -- ../nihongo-strongs-builder/strongs.db`, then run `npm run data`. Entries still marked `[未訳]` are skipped.
 2. `data/ja-glosses.tsv`: short meanings for every word used 3 times or more. **Machine-drafted, not read through by a person**; the site says so on each word.
-3. Names, matched automatically to the katakana in the 口語訳 by comparing where each name occurs. Not checked one by one, and their accuracy has not been measured; also marked on the site.
+3. `data/ja-names.tsv`: 25 names set by hand, where the matching below went wrong. Each gives the verse it comes from, and the build looks it up there.
+4. Names, matched automatically to the katakana in the 口語訳 by comparing where each name occurs. The doubtful ones were read beside their verses, but no person has reviewed them; also marked on the site.
 
 ### How the drafts are checked
 
@@ -46,6 +47,16 @@ This shows that a translation chose that wording for that word. It does **not** 
 - `npm run data -- --list-unconfirmed` lists the drafts with no part that agrees, or that cannot be tested.
 - `npm run ja:accuracy` measures the test itself, with meanings that are wrong on purpose. `-- --with kougo,bungo` tests against those versions only.
 
+## Corrections to the sources
+
+The source files have errors, and these correct them. The build stops if a label, name, link or number no longer fits its source.
+
+- `data/en-labels.tsv`: English meanings.
+- `data/word-links.tsv`: links between Greek and Hebrew words.
+- `TAG_FIXES`, `MISPLACED` and `HEADWORDS` in `scripts/lib/tagged.mjs`: wrong Strong's numbers, dictionary entries and headwords.
+
+[What has been checked, and what has not](docs/checks.md) says how the errors were found and what nobody has looked at yet.
+
 ## Documentation
 
 The [docs](docs/index.md) folder is also a part of the site, under `/docs/`:
@@ -53,6 +64,7 @@ The [docs](docs/index.md) folder is also a part of the site, under `/docs/`:
 - [Using Scarlet Thread](docs/index.md)
 - [The map and the data](docs/map-and-data.md): the files in `public/data`, how words and verses are chosen, and where a word stands
 - [How the Japanese meanings are made and checked](docs/japanese-meanings.md)
+- [What has been checked, and what has not](docs/checks.md)
 - [Sources and rights](docs/sources.md): **read this before hosting the site publicly**
 
 Each page has a Japanese version in [docs/ja](docs/ja/index.md). **These are best-effort drafts made by Claude, not yet checked by a Japanese reader**, and each says so at the top. Remove the note from a page once someone has checked it.

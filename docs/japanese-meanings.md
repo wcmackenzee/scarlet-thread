@@ -6,7 +6,7 @@ It is written for anyone who maintains the site, adds meanings, or reviews them.
 
 ## In short
 
-- Every Hebrew, Aramaic and Greek word should have a short Japanese meaning. 8,982 of 14,526 now do. Because those are the common words, they cover 98.4% of all word uses in the Bible.
+- Every Hebrew, Aramaic and Greek word should have a short Japanese meaning. 9,018 of 14,526 now do. Because those are the common words, they cover 98.4% of all word uses in the Bible.
 - Most are drafts written by an AI model (Claude). **No reader of Hebrew or Greek has reviewed them.**
 - Each draft is tested by computer against three Japanese Bibles: the 口語訳, the 文語訳 and the フリーダム・バイブル. The test asks whether any of them uses that wording in the verses where the word occurs.
 - The test is good at catching a meaning that belongs to a different word. It cannot judge nuance, and it often cannot confirm a right meaning either.
@@ -20,8 +20,9 @@ The site shows the first of these that exists. If none does, it shows the Englis
 | --- | --- | ---: | ---: | --- |
 | 1 | `data/ja-lexicon.json`: the project owner's own entries | 2 | under 0.1% | No |
 | 2 | `data/ja-glosses.tsv`: drafts | 6,416 | 91.9% | Yes |
-| 3 | Names matched to the 口語訳 by computer | 2,564 | 6.5% | No |
-| – | No Japanese meaning yet | 5,544 | 1.6% | – |
+| 3 | `data/ja-names.tsv`: names set by hand from the 口語訳 or the フリーダム・バイブル, where the matching went wrong | 25 | under 0.1% | No |
+| 4 | Names matched to the 口語訳 by computer | 2,575 | 6.5% | No |
+| – | No Japanese meaning yet | 5,508 | 1.6% | – |
 
 An owner's entry always replaces a draft. Moving a meaning there is also the only way, at present, to record that a person has approved it.
 
@@ -106,16 +107,16 @@ The same test showed 金 agreeing with the word for *silver*, which looked like 
 
 | Result | Meaning | Drafts | What the site says |
 | --- | --- | ---: | --- |
-| Every part agrees | The wording of these verses supports each part | 3,852 | 訳語は下書きです。口語訳、文語訳、フリーダム・バイブルのいずれかの該当箇所の訳し方と合っています。 |
-| Some parts agree | It supports the parts the site names, and the others are unconfirmed | 1,929 | 訳語は下書きです。「銀」は口語訳、文語訳、フリーダム・バイブルのいずれかの該当箇所の訳し方と合っていますが、ほかは未確認です。 |
+| Every part agrees | The wording of these verses supports each part | 3,853 | 訳語は下書きです。口語訳、文語訳、フリーダム・バイブルのいずれかの該当箇所の訳し方と合っています。 |
+| Some parts agree | It supports the parts the site names, and the others are unconfirmed | 1,928 | 訳語は下書きです。「銀」は口語訳、文語訳、フリーダム・バイブルのいずれかの該当箇所の訳し方と合っていますが、ほかは未確認です。 |
 | No part agrees | It supports none of them | 618 | 訳語は未確認の下書きです。 |
 | Cannot be tested | Nothing is left to look for, as with その（冠詞） | 17 | Same |
 
 A part can fail in two ways. **No** means that the wording is not there often enough. **Shared** means that it is there, but another word may explain it, so it proves nothing.
 
-If a related word supports any of the unconfirmed parts, a second note names them: 「吹く」は、この単語の節にも、つながりのある単語の節にも見られます。弱い手がかりで、確認にはあたりません。 This is so for 401 parts of 353 drafts.
+If a related word supports any of the unconfirmed parts, a second note names them: 「吹く」は、この単語の節にも、つながりのある単語の節にも見られます。弱い手がかりで、確認にはあたりません。 This is so for 418 parts of 367 drafts.
 
-Names carry their own note, 口語訳との自動照合による表記です。, and the owner's entries carry none.
+Names carry their own note, 口語訳との自動照合による表記です。 The 25 set by hand say 日本語訳聖書から選んだ表記です。人による確認はまだです。 The owner's entries carry none.
 
 A part that does not agree is not necessarily wrong. It is a reason to look again. Often it is a word the versions seldom use, as in しし・ライオン for "lion", or a sense found in one or two verses. This is why unconfirmed parts are kept and marked, and not removed.
 
@@ -138,7 +139,7 @@ npm run ja:accuracy -- --drafts first-round.tsv --with kougo,bungo
 | A random other word's | 0.2% | 1.9% | 97.9% |
 | That of the word most often beside it | 8.9% | 60.2% | 30.9% |
 | Grammar words: their own draft | 51.6% | 26.0% | 22.4% |
-| Grammar words: a random other grammar word's | 3.2% | 6.5% | 90.3% |
+| Grammar words: a random other grammar word's | 2.8% | 6.9% | 90.3% |
 
 In this table a meaning agrees if any one of its parts does. The first three rows leave out grammar words such as "from" and "if", which Japanese often expresses in other ways.
 
@@ -154,7 +155,7 @@ Fairer figures come from drafts as they were first written, before any rewording
 | --- | ---: | ---: | ---: | ---: | ---: |
 | First, written before the test existed | 581 | 94.8% | 89.3% | 90.2% | 85.3% |
 | Third, written with the evidence from the two Bibles | 1,159 | 88.8% | 69.6% | 76.4% | 57.4% |
-| Fourth, written with the same kind of evidence | 1,626 | 78.8% | 58.4% | 64.1% | 44.9% |
+| Fourth, written with the same kind of evidence | 1,626 | 78.8% | 58.5% | 64.1% | 44.9% |
 | Fifth, written with the same kind of evidence | 1,560 | 70.1% | 49.2% | 55.2% | 36.9% |
 
 The figures fall from round to round because each round's words are rarer, and rarer words are harder to confirm. They do not show that the later drafts are worse, or that they are as good. No such figure was recorded for the second.
@@ -163,12 +164,12 @@ The フリーダム・バイブル alone confirms less. That is partly because o
 
 ### What the third Bible changed
 
-The フリーダム・バイブル was added on 29 December 2026, without changing any draft or the rule. This is what each version confirms, out of 8,644 parts confirmed in all, grammar words included:
+The フリーダム・バイブル was added on 29 December 2026, without changing any draft or the rule. This is what each version confirms, out of 8,646 parts confirmed in all, grammar words included:
 
 | Version | Parts it confirms by itself | Parts lost if it is left out |
 | --- | ---: | ---: |
-| 口語訳 | 7,246 | 1,506 |
-| 文語訳 | 4,121 | 327 |
+| 口語訳 | 7,247 | 1,507 |
+| 文語訳 | 4,123 | 328 |
 | フリーダム・バイブル | 6,287 | 966 |
 
 - 966 parts became confirmed, and 248 drafts that had no confirmed part now have one. **These rest on the フリーダム・バイブル alone**, or on it together with another version in step 5. The site does not mark them separately.
@@ -182,7 +183,7 @@ Each part of a meaning is judged by itself:
 | Part tested | Agrees | Shared | No |
 | --- | ---: | ---: | ---: |
 | The draft's own parts, without step 5 | 68.5% | 15.6% | 15.9% |
-| The draft's own parts, as the site shows them | 71.5% | 13.9% | 14.6% |
+| The draft's own parts, as the site shows them | 71.5% | 13.9% | 14.5% |
 | A random wrong part added to the draft | 0.2% | 1.3% | 98.5% |
 | A part added from the word most often beside it | 8.3% | 56.1% | 35.5% |
 
@@ -207,7 +208,7 @@ To imitate rare words, common words were tested on only a few of their verses. H
 | 10 | 83.5% | 15.1% | 1.4% | 3.9% |
 | 20 | 92.5% | 6.4% | 1.1% | 6.3% |
 
-With few verses the test stays cautious: it seldom passes a neighbour's meaning, but it cannot confirm most right ones either. In a single verse there is almost no way to tell which word a term translates. This matters for the words still to be done, of which 3,836 are used only once. Truly rare words may do somewhat better than this, since their meanings also tend to be rarer, but that has not been measured.
+With few verses the test stays cautious: it seldom passes a neighbour's meaning, but it cannot confirm most right ones either. In a single verse there is almost no way to tell which word a term translates. This matters for the words still to be done, of which 3,835 are used only once. Truly rare words may do somewhat better than this, since their meanings also tend to be rarer, but that has not been measured.
 
 ### Support from a related word is a hint
 
@@ -215,9 +216,9 @@ To see what the weaker label is worth, parts already confirmed for words in 5 to
 
 | Verses | The word's own confirmed parts | A random other word's | That of the word most often beside it | Another meaning of the linked word |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 36.0% | 0.2% | 1.2% | 6.4% |
-| 2 | 42.9% | 0.2% | 2.4% | 13.4% |
-| 3 | 43.2% | 0.2% | 3.1% | 18.5% |
+| 1 | 37.3% | 0.0% | 2.1% | 7.4% |
+| 2 | 43.4% | 0.0% | 2.1% | 14.3% |
+| 3 | 45.2% | 0.0% | 3.3% | 20.9% |
 
 In a single verse this finds far more right parts than the test itself, and it rarely supports a neighbour's. Its weak point is the last column: words that are related often differ in just the way that matters, and it can support a sense that belongs only to the other word. This is why it has its own label. The figures are probably a little generous, because the parts used were ones the test had already confirmed.
 
@@ -228,7 +229,7 @@ In a single verse this finds far more right parts than the test itself, and it r
 - **Which sense belongs in which verse.** A word has one meaning line for the whole Bible.
 - **Independence from the Bibles used.** If the versions share a habit or an old interpretation, the test rewards following it. One agreeing version is enough, and that may be the フリーダム・バイブル, whose origin is unknown. A better modern word can fail.
 - **Exact wording.** Comparing kanji without endings can confuse words that share a character, such as 金 "gold" and 金 "money".
-- **Names.** These are matched by where they occur and how they sound, and are not checked afterwards. Their accuracy has not been measured. 223 of 2,787 names found no match.
+- **Names.** This test does not cover them. They are matched by where they occur and how they sound. A separate check on 29 December 2026 found that the フリーダム・バイブル spells 1,620 of the 2,575 the same way. The doubtful ones were read beside their verses, and the wrong ones corrected ([What has been checked](checks.md)). No person has reviewed them. 187 of 2,787 names still have no match.
 - **The owner's entries.** They are shown as written. An entry also applies to every word that shares its Strong's number, even unrelated ones (520 numbers cover more than one word), so an entry for H2617 would label both "kindness" and "shame".
 
 ## Doing the next batch
@@ -245,9 +246,9 @@ What is left:
 
 | Uses | 2 | 1 | Total |
 | --- | ---: | ---: | ---: |
-| Words | 1,708 | 3,836 | 5,544 |
+| Words | 1,673 | 3,835 | 5,508 |
 
-About 490 of these are probably names, judging by the capital letter in their English meaning.
+About 455 of these are probably names, judging by the capital letter in their English meaning.
 
 ## Questions for the next revision
 
@@ -257,7 +258,7 @@ None of these is decided.
 2. **Human review.** Who reviews, in what order, and how is it recorded? A separate "reviewed" mark, with the reviewer and date, would keep a reviewed draft distinct from an owner's entry. Theologically weighty words such as חֶסֶד, πνεῦμα and λόγος could come first.
 3. **Rare words.** What could confirm them? Related words now give weak support to some, but the test can confirm almost nothing about a word used once. Printed Japanese lexicons, if their licences allow it, or a reader of Hebrew and Greek may be the only sound way to do the rest.
 4. **An independent measure.** A reviewer could judge a random sample without seeing the test's results. That would give a true accuracy figure, which nothing here does.
-5. **Names.** Check a sample, and find the 223 that are missing. The spellings follow the 口語訳, and some differ from the フリーダム・バイブル on the site: ネブカデネザル there is ネブカドネザル.
+5. **Names.** Have a person check a sample, and find the 187 that are missing. The spellings follow the 口語訳, and some differ from the フリーダム・バイブル on the site: ネブカデネザル there is ネブカドネザル.
 6. **Meaning in context.** Should a word with several senses show the one that fits the verse?
 7. **Shared numbers.** Should an owner's entry name the exact word (H2617a) and not only the number?
 8. **The third Bible.** Should a part that only the フリーダム・バイブル confirms have a label of its own?
@@ -268,9 +269,10 @@ None of these is decided.
 | --- | --- |
 | `data/ja-glosses.tsv` | The drafts |
 | `data/ja-lexicon.json` | The owner's entries, imported with `npm run import:strongs` |
+| `data/ja-names.tsv` | Names set by hand, each with the verse it comes from |
 | `scripts/ja-worklist.mjs` | Lists words without a meaning, with evidence |
 | `scripts/lib/witness.mjs` | The test |
-| `scripts/lib/glosses.mjs` | Name matching, and reading the two data files |
+| `scripts/lib/glosses.mjs` | Name matching, and reading the data files |
 | `scripts/build-data.mjs` | Chooses each word's meaning, runs the test and records the result |
 | `scripts/ja-accuracy.mjs` | Measures how far the test can be trusted |
 | `test/witness.test.mjs` | Checks that right meanings pass and wrong ones do not |

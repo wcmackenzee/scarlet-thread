@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { BOOKS, NT_START, byOsis } from './lib/books.mjs';
 import { DEV_ONLY, readTexts } from './lib/texts.mjs';
 import { HEBREW_SPELLINGS, consonants, hebrewName, readLexicon, readTokens, septuagintHebrew } from './lib/tagged.mjs';
-import { matchNames, readDrafts, readOwn } from './lib/glosses.mjs';
+import { matchNames, readDrafts, readOwn, readTable } from './lib/glosses.mjs';
 import { WITNESSES, linkedWords, partsOf, witnesses } from './lib/witness.mjs';
 import { NAMES_OF_GOD, layout } from './lib/layout.mjs';
 import { readPlaces, whereUsed } from './lib/places.mjs';
@@ -30,6 +30,10 @@ const lexicon = readLexicon(raw);
 // Verse numbering: one running index over the grid.
 let total = 0;
 const chapterStart = grid.map((chapters) => chapters.map((n) => (total += n) - n));
+const verseIndex = (osis) => {
+  const [book, c, v] = osis.split('.'); const b = byOsis.get(book);
+  return +v <= (grid[b]?.[c - 1] ?? 0) ? chapterStart[b][c - 1] + +v - 1 : undefined;
+};
 
 // A few tagged words point at a sub-entry the lexicon lacks; use the number's first entry.
 const byNumber = new Map();
@@ -60,17 +64,27 @@ const ids = [...words.keys()].sort((a, b) => (a[0] === b[0] ? a.localeCompare(b,
 const index = new Map(ids.map((id, i) => [id, i]));
 if (ids.length > 0xffff) throw new Error('too many words for 16-bit ids');
 
-// Pass 2: describe words.
+// Pass 2: describe words. The label is the dictionary's for the word's most used sense, unless
+// data/en-labels.tsv has a better one; a row there names the label it replaces.
+const labels = new Map(readTable(join(root, 'data/en-labels.tsv'), 3).map(([id, theirs, ours]) => [id, { theirs, ours }]));
 const nodes = ids.map((id) => {
   const w = words.get(id);
   const senses = [...w.senses].sort((a, b) => b[1] - a[1]).map(([tag, n]) => ({ ...lexicon.get(tag), n }));
   const main = senses[0];
+  let gloss = main.gloss.split(':')[0].trim() || main.gloss;
+  const better = labels.get(id);
+  if (better) {
+    if (better.theirs !== gloss) throw new Error(`en-labels.tsv: ${id} is "${gloss}", not "${better.theirs}"`);
+    gloss = better.ours; labels.delete(id);
+  }
   return {
     id, greek: id[0] === 'G', aramaic: main.kind.startsWith('A:'), name: w.names > w.count / 2,
-    lemma: main.lemma, translit: main.translit, gloss: main.gloss.split(':')[0].trim() || main.gloss, count: w.count,
+    lemma: main.lemma, translit: main.translit, gloss, count: w.count,
     verses: [...w.verses].sort((a, b) => a - b), senses,
   };
 });
+
+if (labels.size) throw new Error(`en-labels.tsv: no such word: ${[...labels.keys()].join(' ')}`);
 
 // Japanese glosses.
 const own = readOwn(join(root, 'data/ja-lexicon.json'));
@@ -80,6 +94,14 @@ versions.kougo.forEach((book) => book.text.forEach((ch) => ch.forEach((t) => kou
 const names = matchNames(
   nodes.filter((n) => n.name).map((n) => ({ ...n, verses: new Set(n.verses) })), kougo,
 );
+// Names the matching gets wrong or misses. Each must be written so in the verse it is taken from.
+const setNames = new Map(readTable(join(root, 'data/ja-names.tsv'), 4).map(([id, name, place, version]) => {
+  const v = verseIndex(place.replace(/[ :]/g, '.')); const node = nodes[index.get(id)];
+  if (!node?.verses.includes(v)) throw new Error(`ja-names.tsv: ${id} is not in ${place}`);
+  const [book, c, n] = place.split(/[ :]/); const text = versions[version][byOsis.get(book)].text[c - 1][n - 1];
+  if (!text.replace(/\{([^|]+)\|[^}]+\}/g, '$1').includes(name)) throw new Error(`ja-names.tsv: ${place} in ${version} has no ${name}`);
+  return [id, name];
+}));
 // Each part of each draft is tested against the Japanese Bibles in the verses that use its word.
 const wordsOf = Array.from({ length: total }, () => []);
 nodes.forEach((n, i) => { for (const v of n.verses) wordsOf[v].push(i); });
@@ -94,6 +116,7 @@ const ja = nodes.map((n, i) => {
     const parts = agrees.parts(drafts.get(n.id), i).flatMap((r, k) => (r === 'yes' ? [k] : []));
     return [drafts.get(n.id), !parts.length ? 'draft' : parts.length < partsOf(drafts.get(n.id)).length ? 'partly' : 'agreeing', parts];
   }
+  if (setNames.has(n.id)) return [setNames.get(n.id), 'named'];
   if (names.has(n.id)) return [names.get(n.id), 'name'];
   return ['', ''];
 });
@@ -101,7 +124,16 @@ const ja = nodes.map((n, i) => {
 // Links between words: [a, b, kind].
 const KIND = { septuagint: 0, borrowed: 1, aramaic: 2, related: 3 };
 const relations = new Map();
+// data/word-links.tsv: links between Greek and Hebrew that would join the wrong words.
+const amended = new Map(readTable(join(root, 'data/word-links.tsv'), 5).map(([kind, greek, found, meant]) => {
+  const at = (id) => { if (!index.has(id)) throw new Error(`word-links.tsv: no word ${id}`); return index.get(id); };
+  return [`${kind === 'name' ? KIND.borrowed : KIND.septuagint} ${at(greek)} ${at(found)}`, { meant: meant === '-' ? [] : meant.split(',').map(at), used: false }];
+}));
 const relate = (a, b, kind) => {
+  const amend = kind <= KIND.borrowed && a !== undefined && b !== undefined ? amended.get(nodes[a].greek ? `${kind} ${a} ${b}` : `${kind} ${b} ${a}`) : undefined;
+  if (amend) { amend.used = true; for (const m of amend.meant) pair(nodes[a].greek ? a : b, m, kind); } else pair(a, b, kind);
+};
+const pair = (a, b, kind) => {
   if (a === undefined || b === undefined || a === b) return;
   const k = `${Math.min(a, b)},${Math.max(a, b)}`;
   if (!relations.has(k) || relations.get(k) > kind) relations.set(k, kind);
@@ -153,15 +185,12 @@ nodes.forEach((n, i) => {
     relate(i, j, crosses ? KIND.borrowed : /Aramaic/.test(s.relation) ? KIND.aramaic : KIND.related);
   }
 });
+for (const [k, { used }] of amended) if (!used) throw new Error(`word-links.tsv: nothing to correct for ${k.split(' ').slice(1).map((i) => nodes[i].id).join(' ')}`);
 
 // The map. A word's part of speech tells whether it is a grammar word.
 const GRAMMAR = /^[HA]:(Part|Prep|Neg|DemP|PerP|RelP|IndP|Intg|Conj|Cond)|^G:(T|CONJ|PREP|PRT|COND|P|P-\d|D|R|X|I|K|Q|C-|F-\d)($|[-+ ])/;
 const linked = new Set([...relations.keys()].flatMap((k) => { const [a, b] = k.split(',').map(Number); return nodes[a].greek !== nodes[b].greek ? [a, b] : []; }));
 nodes.forEach((n, i) => { n.role = NAMES_OF_GOD.includes(n.id) ? 2 : GRAMMAR.test(n.senses[0].kind) ? 1 : 0; n.linked = linked.has(i); });
-const verseIndex = (osis) => {
-  const [book, c, v] = osis.split('.'); const b = byOsis.get(book);
-  return +v <= (grid[b]?.[c - 1] ?? 0) ? chapterStart[b][c - 1] + +v - 1 : undefined;
-};
 const placed = layout(grid, nodes, whereUsed(grid, nodes, readPlaces(raw, verseIndex)), raw);
 write('map.json', placed.map);
 
@@ -183,13 +212,13 @@ const parts = [
 write('graph.bin', Buffer.concat(parts.map((p) => Buffer.from(p.buffer, p.byteOffset, p.byteLength))));
 
 // Parts that do not agree by themselves may still be supported by a word this one is linked to.
-const linkedTo = linkedWords([...relations.keys()].map((k) => k.split(',').map(Number)), nodes.map((n) => n.verses), (i) => nodes[i].role === 0 && ja[i][1] !== 'name');
+const linkedTo = linkedWords([...relations.keys()].map((k) => k.split(',').map(Number)), nodes.map((n) => n.verses), (i) => nodes[i].role === 0 && !ja[i][1].startsWith('name'));
 const supported = new Map(ja.flatMap(([gloss, grade], i) => {
   const found = grade === 'draft' || grade === 'partly' ? agrees.linked(gloss, i, linkedTo[i]) : [];
   return found.length ? [[i, found]] : [];
 }));
 
-const JA_SOURCE = { '': 0, own: 1, draft: 2, name: 3, agreeing: 4, partly: 5 };
+const JA_SOURCE = { '': 0, own: 1, draft: 2, name: 3, agreeing: 4, partly: 5, named: 6 };
 write('words.json', {
   id: ids,
   lemma: nodes.map((n) => n.lemma),
@@ -240,7 +269,7 @@ console.log(`words     ${nodes.filter((n) => !n.greek).length} Hebrew/Aramaic, $
 console.log(`verses    ${total} (New Testament from ${chapterStart[NT_START][0]})`);
 console.log(`threads   ${links.length} word–verse; between words: ${kinds.join(', ')}`);
 console.log(`map       ${placed.report}`);
-console.log(`japanese  ${jaCount('own')} own, ${jaCount('agreeing') + jaCount('partly') + jaCount('draft')} drafts (${jaCount('agreeing')} agree with the Japanese Bibles, ${jaCount('partly')} in part; a linked word supports parts of ${supported.size}), ${jaCount('name')} of ${nodes.filter((n) => n.name).length} names; covers ${(jaTokens * 100).toFixed(1)}% of all occurrences`);
+console.log(`japanese  ${jaCount('own')} own, ${jaCount('agreeing') + jaCount('partly') + jaCount('draft')} drafts (${jaCount('agreeing')} agree with the Japanese Bibles, ${jaCount('partly')} in part; a linked word supports parts of ${supported.size}), ${jaCount('name')} names matched and ${jaCount('named')} set by hand, of ${nodes.filter((n) => n.name).length}; covers ${(jaTokens * 100).toFixed(1)}% of all occurrences`);
 console.log(`skipped   ${unknown.size} unknown tags ${[...unknown].slice(0, 10).join(' ')}`);
 for (const [id, missing] of Object.entries(report)) console.log(`${id.padEnd(9)} ${missing.length} blank verses${missing.length ? `: ${missing.join(' ')}` : ''}`);
 if (process.argv.includes('--list-unconfirmed')) {

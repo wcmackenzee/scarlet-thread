@@ -1,7 +1,8 @@
-// Japanese glosses. Three sources, best first:
+// Japanese glosses. Four sources, best first:
 //   1. data/ja-lexicon.json   written by the project owner (npm run import:strongs)
 //   2. data/ja-glosses.tsv    short drafts for the most frequent words
-//   3. names, found by matching each name's verses against the katakana in the Kougo-yaku
+//   3. data/ja-names.tsv      names set by hand, each with a verse of a Japanese Bible that has it
+//   4. names, found by matching each name's verses against the katakana in the Kougo-yaku
 import { existsSync, readFileSync } from 'node:fs';
 
 const KANA = {
@@ -41,7 +42,8 @@ export function likeness(a, b) {
 export function matchNames(names, verseText) {
   const where = new Map();
   verseText.forEach((text, v) => {
-    for (const kana of new Set(text.match(/[ァ-ヴー]{2,}/g) ?? [])) {
+    // A name of several words (オベデ・エドム) counts both whole and in its pieces.
+    for (const kana of new Set([...text.match(/[ァ-ヴー]{2,}/g) ?? [], ...text.match(/[ァ-ヴー]+(?:・[ァ-ヴー]+)+/g) ?? []])) {
       if (!where.has(kana)) where.set(kana, new Set());
       where.get(kana).add(v);
     }
@@ -55,15 +57,16 @@ export function matchNames(names, verseText) {
   for (const name of names) {
     const shared = new Map();
     for (const v of name.verses) for (const k of inVerse.get(v) ?? []) shared.set(k, (shared.get(k) ?? 0) + 1);
-    let best = null; let second = 0;
-    for (const [kana, n] of shared) {
+    const scored = [...shared].map(([kana, n]) => {
       const cover = n / name.verses.size;
       const dice = (2 * n) / (name.verses.size + where.get(kana).size);
       const like = Math.max(likeness(kana, name.gloss), likeness(kana, name.translit));
-      const score = like * (0.5 * cover + 0.5 * dice);
-      if (!best || score > best.score) { second = best?.score ?? 0; best = { kana, score, like, cover }; }
-      else if (score > second) second = score;
-    }
+      return { kana, score: like * (0.5 * cover + 0.5 * dice), like, cover };
+    }).sort((x, y) => y.score - x.score);
+    const best = scored[0];
+    // Another spelling of the same name (ベテレホブ, ベテ・レホブ), or a piece of it, is no rival.
+    const bare = (kana) => kana.replaceAll('・', '');
+    const second = scored.find((x) => !bare(x.kana).includes(bare(best.kana)) && !bare(best.kana).includes(bare(x.kana)))?.score ?? 0;
     if (best && best.like >= 0.66 && best.cover >= 0.5 && best.score > second * 1.08) found.set(name.id, best.kana);
   }
   return found;
@@ -79,4 +82,10 @@ export function readDrafts(path) {
   }
   return out;
 }
+/** A table with tabs and # comments: its rows, each of `width` cells. */
+export const readTable = (path, width) => readFileSync(path, 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((line) => {
+  const cells = line.split('\t');
+  if (cells.length !== width || cells.some((c) => !c)) throw new Error(`${path}: expected ${width} cells in "${line}"`);
+  return cells;
+});
 export const readOwn = (path) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {});

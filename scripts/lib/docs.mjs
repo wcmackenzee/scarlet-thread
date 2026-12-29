@@ -12,6 +12,7 @@ export const PAGES = [
   ['index', { en: 'Using Scarlet Thread', ja: '緋の糸の使い方' }],
   ['map-and-data', { en: 'The map and the data', ja: '地図とデータ' }],
   ['japanese-meanings', { en: 'Japanese meanings', ja: '日本語の訳語' }],
+  ['checks', { en: 'What has been checked', ja: '確認したこと' }],
   ['sources', { en: 'Sources and rights', ja: '出典と権利' }],
 ];
 export const LANGS = ['en', 'ja'];

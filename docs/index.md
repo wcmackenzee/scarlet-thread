@@ -32,7 +32,7 @@ Lines between two words join Hebrew and Greek:
 
 ## How far to trust it
 
-- **Hebrew and Greek words, and English meanings** come from published scholarly data. See [Sources and rights](sources.md).
+- **Hebrew and Greek words, and English meanings** come from published scholarly data ([Sources and rights](sources.md)). They were compared with independent sources by computer, and the errors found are corrected. [What has been checked, and what has not](checks.md) gives the results.
 - **Japanese meanings are mostly machine-written drafts.** They are tested by computer, but no reader of Hebrew or Greek has reviewed them. The site marks each one. [How the Japanese meanings are made and checked](japanese-meanings.md) explains what the test can and cannot show.
 - **Links between Hebrew and Greek are incomplete.** If two words are not joined, that does not mean they are unrelated.
 - **Places are approximate.** Many biblical sites are uncertain, and the map is not to scale.

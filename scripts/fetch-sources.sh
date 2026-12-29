@@ -30,12 +30,9 @@ for part in Mat-Jhn Act-Rev; do
 done
 fetch tbesh.txt "$STEP/Lexicons/TBESH%20-%20Translators%20Brief%20lexicon%20of%20Extended%20Strongs%20for%20Hebrew%20-%20STEPBible.org%20CC%20BY.txt"
 fetch tbesg.txt "$STEP/Lexicons/TBESG%20-%20Translators%20Brief%20lexicon%20of%20Extended%20Strongs%20for%20Greek%20-%20STEPBible.org%20CC%20BY.txt"
-for version in BSB JapBungo; do
-  fetch "$version.json" "$TEXTS/$version.json"
-done
-# These two keep what the study needs: furigana in the Kougo-yaku, "LORD" in the KJV.
-fetch kougo.osis.xml "$OPEN_BIBLES/jpn-kougo.osis.xml"
-fetch kjv.osis.xml "$OPEN_BIBLES/eng-kjv.osis.xml"
+fetch JapBungo.json "$TEXTS/JapBungo.json"
+fetch kougo.osis.xml "$OPEN_BIBLES/jpn-kougo.osis.xml" # with furigana
+# The KJV, the BSB and the Freedom Bible are kept in data/: their publishers' files change in place.
 # Where the Bible's places are, and the coasts and lakes of the map.
 fetch places.jsonl "https://raw.githubusercontent.com/openbibleinfo/Bible-Geocoding-Data/$PLACES_COMMIT/data/ancient.jsonl"
 for shape in land lakes; do

@@ -1,0 +1,115 @@
+# English labels that replace the dictionary's own. TAB between: word, the dictionary's label, ours.
+# A label is the heading of the word's most used sense in the STEPBible lexicon. Every label was
+# compared with how the word is glossed in its verses; these gave a wrong or misleading idea of it.
+# The dictionary entry itself is shown unchanged. If the lexicon changes a label, the build stops.
+#
+# Greek
+G1212	Urim	evident
+G2985	window	lamp, torch
+G1581	to prevent	to cut off
+G9992	figuratively	as an example
+G0086	hell	Hades
+G1067	hell	Gehenna (hell)
+G5020	hell	to cast into Tartarus
+G0757	be first	to begin, rule
+G1124	a writing	Scripture
+G3195	to ensue	to be about to
+G0302	if	would (particle)
+G0863	to release	to leave, forgive
+#
+# Hebrew and Aramaic
+H6310	lip	mouth
+H5922	since	on, over
+H4970	how	when?
+H0639	face	anger, nose
+H2859a	relative	father-in-law
+H3738b	to pierce	to dig
+H6424	to envy	to level, weigh
+H6808	to march	to stoop
+H5949	wantonness	deed
+H7257	to stretch	to lie down
+H2102	to boil	to act proudly, boil
+H1361	to exult	to be high, haughty
+H1878	to prosper	to be fat
+H0853	[Obj.]	(object marker)
+H3205	to beget	to bear, father
+H7704b	land	field
+H7130	entrails	midst
+H7451c	distress	evil, disaster
+H7451b	bad	evil
+H1540	to reveal	to uncover, exile
+H0518b	if	except
+H1984b	to boast	to praise
+H6471	beat	time (occasion)
+H6999a	to offer	to burn incense, make smoke
+H1115	lest	not
+H7535	except	only
+H7585	hell	Sheol
+H7845	Pit	pit
+H7999a	to complete	to repay
+H5162	to be sorry	to comfort, relent
+H2470a	be weak	be sick, weak
+H3293a	wood	forest
+H6924a	front	east, ancient times
+H2342a	to twist	to writhe, tremble
+H3162a	unitedness	together
+H6883	leprosy	skin disease, leprosy
+H5488	Red (Sea)	reed
+H8577b	serpent	sea monster, serpent
+H3899	food	bread, food
+H3513	to honor	be heavy, honor
+H7070	branch	reed, branch
+H7126	to present	to draw near, offer
+H0802	woman	woman, wife
+H1166	rule	to marry, rule
+H1214	to cut off	to gain unjustly, cut off
+H7854	Satan	adversary, Satan
+H1100	Belial	worthlessness
+H0591	fleet	ship
+H6510	heifer	cow
+H3474	to smooth	to be right, straight
+H2658	to search	to dig
+H1942	desire	destruction
+H5676	side	far side
+H2560a	to aggitate	to foam, be in turmoil
+H7232	to multiply ten thousand	to shoot
+H4843	to provoke	to be bitter
+H6807b	bracelette	ankle chain
+H8240a	ash heep	saddlebags, sheepfolds
+#
+# Names given by a sense, by another name of the same person or place, or by the wrong name
+H0384	`God`	Ithiel
+H0401	`worn out`	Ucal
+H0917	Barak	Bedan
+H1373	`men`	Gabbai
+H1689	Riblah	Diblah
+H1775	Dibon	Dimon
+H1950	Hemam	Homam
+H2051	casks	Vedan
+H2059	`second`	second, Vashni
+H2120	Serpent's	Zoheleth
+H2361	Hiram	Huram
+H2566	Hemdan	Hamran
+H3107	Jozacar	Jozabad
+H3377	`great`	Jareb
+H3715b	Hakkephirim	Kephirim
+H4036	`Terror on Every Side`	Magor-missabib
+H4453	`steward`	steward
+H5512a	Pelusium	Sin
+H5515	Syene	Sinim
+H5543a	`valor`	Sallai
+H5722	`wielded`	Adino
+H5858a	Obal	Ebal
+H5917	Achan	Achar
+H7316	Dumah	Rumah
+H7886	`tribute`	Shiloh
+H8007	Salmon	Salma
+H8483	Kadesh	Tahtim-hodshi
+H8347	Babylon	Sheshach
+G2500	Joseph	Joses
+#
+# Slips of spelling
+H3227b	[Ben]jaminite	Benjaminite
+H1686	quano	dove's dung
+H6615	naivite	naivete
+G0335	shamelessnes	shamelessness

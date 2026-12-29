@@ -8,7 +8,30 @@ const lines = (path) => readFileSync(path, 'utf8').replace(/^\ufeff/, '').split(
 export const plainHebrew = (s) => s.replace(/[\u0591-\u05af\u05bd]/g, '').normalize('NFC');
 const cleanGloss = (s) => s.replace(/\s*[/\\]\s*/g, ' ').replace(/\s+/g, ' ').trim();
 
-const row = /^(\w{3})\.(\d+)\.(\d+)([^#\t]*)#\d+=([^\t]+)$/;
+/**
+ * Tags in STEPBible's files that name another word than the one in the text: [tag there, ours].
+ * If a line changes, the build stops, so that the correction is looked at again.
+ */
+const TAG_FIXES = {
+  'Jos.15.32#04': ['H7417I', 'H7417G'], // the town Rimmon in the south: the dictionary has no H7417I
+  'Jos.19.7#02': ['H7417I', 'H7417G'],
+  '1Ch.4.32#04': ['H7417I', 'H7417G'],
+  '2Sa.12.17#11': ['H1254B', 'H1262'], // David did not eat (בָּרָה), not "fatten"
+  'Isa.60.14#14': ['H5892I', 'H5892B'], // "the city of the LORD", not עִיר "excitement"
+  'Mat.5.32#21': ['G0620', 'G0630H'], // a divorced woman: from ἀπολύω, as earlier in the verse, not ἀπολείπω
+  'Luk.16.18#14': ['G0620', 'G0630H'],
+};
+const pending = new Set(Object.keys(TAG_FIXES));
+const fixed = (place, tags) => {
+  const [from, to] = TAG_FIXES[place] ?? [];
+  if (!from) return tags;
+  if (!tags.includes(from)) throw new Error(`${place}: no ${from} to correct`);
+  pending.delete(place);
+  return tags.map((t) => (t === from ? to : t));
+};
+
+const row = /^(\w{3})\.(\d+)\.(\d+)([^#\t]*)#(\d+)=([^\t]+)$/;
+const placeOf = (m) => `${m[1]}.${m[2]}.${m[3]}#${m[5]}`;
 
 /**
  * Yields { b, c, v, form, gloss, tags, name } in reading order, on the KJV verse grid.
@@ -21,12 +44,12 @@ export function* readTokens(raw) {
       const f = line.split('\t');
       const m = row.exec(f[0]);
       // X: words rebuilt from the Greek OT, which no Hebrew manuscript has.
-      if (!m || m[5].startsWith('X')) continue;
+      if (!m || m[6].startsWith('X')) continue;
       yield {
         b: byStep.get(m[1]), c: +m[2], v: Math.max(1, +m[3]), // psalm titles (v0) open verse 1
         form: plainHebrew(f[1].replace(/\\.*$/, '').replaceAll('/', '')).trim(),
         gloss: cleanGloss(f[3]),
-        tags: [...f[4].matchAll(/\{(H[0-8]\d{3}[A-Za-z]?)/g)].map((t) => t[1]),
+        tags: fixed(placeOf(m), [...f[4].matchAll(/\{(H[0-8]\d{3}[A-Za-z]?)/g)].map((t) => t[1])),
         name: /Np/.test(f[5]),
       };
     }
@@ -36,23 +59,32 @@ export function* readTokens(raw) {
       const f = line.split('\t');
       const m = row.exec(f[0]);
       // Keep words of the critical text (N) or the text behind the KJV (K).
-      if (!m || !/[nk]/i.test(m[5].split('(')[0])) continue;
+      if (!m || !/[nk]/i.test(m[6].split('(')[0])) continue;
       const kjv = /\[(\d+)\.(\d+)\]/.exec(m[4]);
       let [c, v] = kjv ? [+kjv[1], +kjv[2]] : [+m[2], +m[3]];
       const form = f[1].replace(/\s*\([^)]*\)\s*$/, '').replace(/[.,;·¶]/g, '').trim();
       yield {
         b: byStep.get(m[1]), c, v, form,
         gloss: cleanGloss(f[2].replace(/^\s*[\[{]\d+(\.\d+)?[\]}]\s*/, '')),
-        tags: [...f[3].matchAll(/(G\d{4}[A-Za-z]?)=/g)].map((t) => t[1]),
+        tags: fixed(placeOf(m), [...f[3].matchAll(/(G\d{4}[A-Za-z]?)=/g)].map((t) => t[1])),
         name: /=N-\w+-P/.test(f[3]),
       };
     }
   }
+  if (pending.size) throw new Error(`tags to correct were not found: ${[...pending].join(' ')}`);
 }
 
 const plainText = (html) => html
   .replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '')
   .replace(/^\s*_+/gm, '').replace(/[ \t]+/g, ' ').replace(/ *\n\s*/g, '\n').trim();
+
+/**
+ * Entries of the Greek lexicon file that hold another word's text, such as "adulteress" under
+ * μόδιος "bushel" (found by comparing each text's headword with its word). They are left out.
+ */
+const MISPLACED = new Set(['G0062', 'G2424K', 'G2600', 'G3426', 'G4076', 'G4776', 'G4821']);
+/** Headwords the file gives in another form than the word its verses have: [word, transliteration]. */
+const HEADWORDS = { G2748: ['Κεδρών', 'Kedrōn'], G5441: ['φύλαξ', 'phulax'] };
 
 /** The brief lexicons: Map(disambiguated tag → entry). `node` is the word it belongs to. */
 export function readLexicon(raw) {
@@ -63,12 +95,14 @@ export function readLexicon(raw) {
       const f = line.split('\t');
       const [tag, relation = ''] = f[1].split('=').map((s) => s.trim());
       if (entries.has(tag)) continue;
+      const html = MISPLACED.has(tag) ? '' : f[7] ?? '';
+      const [word, sound] = HEADWORDS[tag] ?? [f[3].split(/[,=]/)[0].trim(), f[4].trim()];
       entries.set(tag, {
         tag, node: f[0].trim(), relation,
         target: f[2].match(/[HG]\d{4}[A-Za-z]?/)?.[0] ?? '',
-        lemma: file === 'tbesh' ? plainHebrew(f[3]).trim() : f[3].split(',')[0].trim(),
-        translit: f[4].trim().replaceAll('.', ''),
-        kind: f[5].trim(), gloss: f[6].trim(), html: f[7] ?? '', definition: plainText(f[7] ?? ''),
+        lemma: file === 'tbesh' ? plainHebrew(f[3]).trim() : word,
+        translit: sound.replaceAll('.', ''),
+        kind: f[5].trim(), gloss: f[6].trim(), html, definition: plainText(html),
       });
     }
   }

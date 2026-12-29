@@ -18,7 +18,7 @@ export function readBuilt() {
     const w = bin.readUInt16LE(at); versesOf[w].push(v); wordsOf[v].push(w);
   }
   const relations = Array.from({ length: bin.readUInt32LE(12) }, (_, i) => [0, 2, 4].map((k) => bin.readUInt16LE(at + 6 * i + k)));
-  const linked = linkedWords(relations, versesOf, (w) => words.role[w] === '0' && words.jaSource[w] !== '3');
+  const linked = linkedWords(relations, versesOf, (w) => words.role[w] === '0' && !'36'.includes(words.jaSource[w]));
   const version = (id) => books.flatMap((b) => readBook(id, b.id).text.flat());
   return { words, uses, versesOf, wordsOf, relations, linked, version };
 }

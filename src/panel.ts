@@ -39,7 +39,7 @@ export class Panel {
     const source = g.words.jaSource[w];
     const quote = (parts: number[]) => parts.map((i) => `「${g.words.ja[w].split('・')[i]}」`).join('');
     const supported = lang === 'ja' && g.words.jaLinked[w];
-    const note = lang === 'ja' ? [s.untranslated, '', s.draft, s.nameMatch, s.draftAgrees, source === '5' && s.draftPart(quote(g.words.jaParts[w]))][+source] : '';
+    const note = lang === 'ja' ? [s.untranslated, '', s.draft, s.nameMatch, s.draftAgrees, source === '5' && s.draftPart(quote(g.words.jaParts[w])), s.nameSet][+source] : '';
     const head = el('header.word', {},
       el(`h2.lemma.${greek ? 'greek' : 'hebrew'}`, this.script(w), g.words.lemma[w]),
       el('p.gloss', {}, g.gloss(w, lang)),
@@ -66,7 +66,8 @@ export class Panel {
         if (entry.ja && lang === 'ja') meaning.append(el('p', { lang: 'ja' }, entry.ja));
         else if (s.meaningNote) meaning.append(el('p.note', {}, s.meaningNote));
         if (!(entry.ja && lang === 'ja')) for (const sense of entry.senses) {
-          meaning.append(el('p', { lang: 'en' }, entry.senses.length > 1 && el('strong', {}, `${sense.gloss.split(':').pop()!.trim()} (${sense.n}) `), sense.text));
+          const name = entry.senses.length > 1 && el('strong', {}, `${sense.gloss.split(':').pop()!.trim()} (${sense.n}) `);
+          meaning.append(sense.text ? el('p', { lang: 'en' }, name, sense.text) : el('p.note', {}, name, s.noEntry));
         }
         if (entry.more && !(entry.ja && lang === 'ja')) meaning.append(el('p.note', {}, s.moreSenses(entry.more)));
       } catch { meaning.replaceChildren(el('p.note', {}, s.failedPart)); }
@@ -129,11 +130,7 @@ export class Panel {
     try {
       const book = await g.text(version, g.verseBook[v]); const text = book.text[c - 1][n - 1];
       if (text) into.replaceChildren(scripture(text, furigana));
-      else {
-        // The Bungo-yaku file has three holes; every other blank is a verse the translators left out.
-        const hole = version === 'bungo' && g.verseBook[v] < 39;
-        into.replaceChildren(el('span.note', { lang }, hole ? this.s.missing : this.s.omitted));
-      }
+      else into.replaceChildren(el('span.note', { lang }, this.s.omitted)); // every blank is a verse the translators left out
       const merged = book.merged?.[`${c}:${n}`]; if (merged) ref.textContent = g.verseLabel(v, lang, false, merged);
     } catch { into.replaceChildren(el('span.note', { lang }, this.s.failedPart)); }
   }

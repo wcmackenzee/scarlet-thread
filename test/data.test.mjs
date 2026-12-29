@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { read, readBook } from '../scripts/lib/built.mjs';
 import { DEV_ONLY } from '../scripts/lib/texts.mjs';
+import { readDrafts, readTable } from '../scripts/lib/glosses.mjs';
 import { wordRadius } from '../src/size.ts';
 
 const words = read('words.json'); const books = read('books.json');
@@ -60,7 +61,7 @@ for (const id of ['kjv', 'bsb', 'freedom', 'bungo', 'kougo']) test(`${id} fits t
     assert.deepEqual(text.map((c) => c.length), b.chapters, b.id);
     text.forEach((c, i) => c.forEach((t, j) => { if (!t) blanks.push(`${b.id}.${i + 1}.${j + 1}`); assert.doesNotMatch(t, /osisID|\\|undefined/); }));
   }
-  assert.equal(blanks.length, { kjv: 0, bsb: 16, freedom: 4, bungo: 18, kougo: 0 }[id], blanks.join(' '));
+  assert.equal(blanks.length, { kjv: 0, bsb: 16, freedom: 4, bungo: 15, kougo: 0 }[id], blanks.join(' '));
 });
 test('versions for development only are kept apart from the site', () => {
   for (const id of DEV_ONLY) assert.ok(!existsSync(new URL(`../public/data/text/${id}`, import.meta.url)), id);
@@ -73,6 +74,65 @@ test('versions line up on well-known verses', () => {
   assert.match(t('freedom', 'Ps', 23, 1), /主は私の羊飼い/); assert.match(t('freedom', 'Rom', 16, 27), /唯一の知恵ある神/); assert.match(t('freedom', '2Cor', 13, 14), /聖霊の交わり/);
   assert.match(t('freedom', 'Rev', 13, 1), /海辺の砂の上に立った/); assert.match(t('freedom', 'Mal', 4, 5), /エリヤ/); assert.match(t('freedom', 'Joel', 2, 28), /霊を/);
   assert.match(t('bungo', '2Cor', 13, 14), /聖靈の交感/); assert.match(t('kougo', '3John', 1, 14), /平安/); assert.match(t('kougo', 'Rev', 13, 1), /海の砂の上に立った/);
+});
+const text = (id, b, c, v) => readBook(id, b).text[c - 1][v - 1].replace(/\{([^|]+)\|[^}]+\}/g, '$1');
+test('the English texts are the publishers\', free of the slips found in other copies', () => {
+  assert.match(text('kjv', 'Gen', 1, 1), /^In the beginning God created the heaven and the earth\.$/);
+  assert.match(text('kjv', 'John', 21, 11), /an hundred and fifty and three/); assert.equal(text('kjv', 'Ezek', 17, 24).match(/have dried up the green tree/g).length, 1);
+  assert.match(text('kjv', 'Col', 3, 17), /^And whatsoever/); assert.match(text('kjv', '1Cor', 4, 17), /every where in every church/); assert.match(text('kjv', 'Ps', 3, 1), /^<A Psalm of David/);
+  assert.match(text('bsb', 'Num', 1, 32), /Ephraim/); assert.match(text('bsb', 'Num', 1, 33), /40,500/); assert.match(text('bsb', '1Chr', 5, 6), /Beerah/); assert.match(text('bsb', '1Chr', 4, 21), /linen workers/); assert.match(text('bsb', 'Neh', 11, 14), /Zabdiel/);
+  for (const id of ['kjv', 'bsb']) for (const b of books) for (const t of readBook(id, b.id).text.flat()) assert.doesNotMatch(t, /[[\]¶{}]|^.+</, `${id} ${b.id}`);
+});
+test('the Bungo-yaku stands on its verses where its file is out of step', () => {
+  assert.match(text('bungo', '1Sam', 13, 15), /凡そ六百人/); assert.match(text('bungo', '1Sam', 13, 16), /ミクマシ/); assert.match(text('bungo', '1Sam', 13, 18), /ベテホロン/); assert.match(text('bungo', '1Sam', 13, 19), /鐵工/);
+  assert.match(text('bungo', 'Exod', 7, 25), /七日たちぬ/); assert.match(text('bungo', '2Sam', 19, 25), /往ざりしや$/); assert.match(text('bungo', '2Chr', 2, 13), /ヒラム/); assert.match(text('bungo', 'Neh', 7, 7), /ゼルバベル.*人數/);
+  const merged = (b, ref) => readBook('bungo', b).merged[ref];
+  assert.equal(merged('1Sam', '13:20'), '20–21'); assert.equal(merged('Luke', '2:5'), '4–5'); assert.equal(merged('Ps', '132:4'), '3–5');
+});
+test('no version but the Bungo-yaku and Kougo-yaku gives two verses one text', () => {
+  for (const id of ['kjv', 'bsb', 'freedom', 'bungo', 'kougo']) for (const b of books) {
+    const { text: t, merged } = readBook(id, b.id);
+    t.forEach((c, i) => c.forEach((x, j) => { if (j && x.length > 25 && x === c[j - 1]) assert.ok(merged?.[`${i + 1}:${j + 1}`], `${id} ${b.id} ${i + 1}:${j + 1}`); }));
+  }
+});
+test('words tagged wrongly in the source stand under the right word', () => {
+  for (const [id, not, ...ref] of [['G0630', 'G0620', 'Matt', 5, 32], ['G0630', 'G0620', 'Luke', 16, 18], ['H1262', 'H1254b', '2Sam', 12, 17], ['H5892b', 'H5892a', 'Isa', 60, 14], ['H7417c', 'H7417a', 'Josh', 15, 32]]) {
+    const there = wordsOf(verse(...ref)); assert.ok(there.includes(w(id)), `${id} ${ref}`); assert.ok(!there.includes(w(not)), `${not} ${ref}`);
+  }
+});
+test('the dictionary does not show another word\'s entry, and headwords are those of the verses', () => {
+  const entry = (id) => read(`lexicon/${id[0]}${Math.floor(+id.slice(1, 5) / 250)}.json`)[id].senses[0].text;
+  for (const id of ['G0062', 'G2600', 'G3426', 'G4076', 'G4776', 'G4821']) assert.equal(entry(id), '', id); assert.match(entry('G3428'), /adulteress/);
+  assert.equal(words.lemma[w('G5441')], 'φύλαξ'); assert.equal(words.lemma[w('G2748')], 'Κεδρών'); assert.ok(!words.lemma.some((l) => /=/.test(l)));
+});
+test('links between Greek and Hebrew join the word meant, not one spelled alike', () => {
+  for (const [greek, right, wrong] of [['G2574', 'H1581', 'H1580'], ['G4166', 'H7462b', 'H7451c'], ['G0058', 'H7784', 'H7785'], ['G3491', 'H0591', 'H0592'], ['G2172', 'H5087', 'H5074'], ['G0716', 'H7393', 'H7392'], ['G0955', 'H1100', 'H7854'], ['G0005', 'H0002', 'H3068']]) {
+    assert.ok(joined(greek, right), `${greek} ${right}`); assert.ok(!joined(greek, wrong), `${greek} ${wrong}`);
+  }
+  for (const [, greek, found, meant] of table('word-links.tsv', 5)) if (meant !== '-') for (const m of meant.split(',')) assert.ok(joined(greek, m), `${greek} ${found} → ${m}`);
+});
+const table = (name, width) => readTable(new URL(`../data/${name}`, import.meta.url), width);
+test('labels set by hand are shown, and say what the word is in its verses', () => {
+  const said = new Map(); for (const b of books) for (const t of read(`source/${b.id}.json`).flat(2)) for (const i of t.slice(2)) said.set(i, `${said.get(i) ?? ''} ${t[1].toLowerCase()}`);
+  // Particles, and words the source glosses by another term: read one by one.
+  const readByEye = ['G9992', 'G1067', 'G5020', 'H0853', 'H6883', 'H5512a', 'H4453', 'H4036', 'H0401', 'G0335', 'H3227b', 'H7232', 'H1686'];
+  const rows = table('en-labels.tsv', 3); assert.equal(new Set(rows.map((r) => r[0])).size, rows.length); const off = [];
+  for (const [id, , ours] of rows) {
+    assert.equal(words.gloss[w(id)], ours, id);
+    const terms = ours.toLowerCase().replace(/\(.*?\)|\bto\b|\bbe\b/g, ' ').match(/[a-z]{2,}/g) ?? [];
+    if (!readByEye.includes(id) && !terms.some((t) => said.get(w(id)).includes(t.slice(0, 5).replace(/[ey]$/, '')))) off.push(`${id} ${ours}: ${said.get(w(id)).slice(0, 80)}`);
+  }
+  assert.deepEqual(off, []);
+});
+test('no label is an empty or marked-up one', () => { for (const [i, g] of words.gloss.entries()) assert.match(g, /^[^`[\]<>]*[A-Za-z][^`[\]<>]*$/, words.id[i]); });
+test('Japanese names: those set by hand are shown, and two people or places in one verse do not share a wrong name', () => {
+  for (const [id, name] of table('ja-names.tsv', 4)) { assert.equal(words.ja[w(id)], name, id); assert.equal(words.jaSource[w(id)], '6', id); }
+  for (const [id, name] of [['H5654', 'オベデ・エドム'], ['H0883', 'ベエル・ラハイ・ロイ'], ['H1177', 'バアル・ハナン'], ['H0085', 'アブラハム'], ['H1732', 'ダビデ'], ['G2424', 'イエス'], ['G3972', 'パウロ']]) assert.equal(words.ja[w(id)], name, id);
+});
+test('each draft is given once, to a word of the web', () => {
+  const file = readFileSync(new URL('../data/ja-glosses.tsv', import.meta.url), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => l.split('\t')[0]);
+  assert.equal(new Set(file).size, file.length); assert.equal(readDrafts(new URL('../data/ja-glosses.tsv', import.meta.url)).size, file.length);
+  assert.deepEqual(file.filter((id) => w(id) < 0), []);
 });
 test('counterparts are found however the lexicon words its note or spells the Hebrew', () => {
   for (const [greek, hebrew, why] of [

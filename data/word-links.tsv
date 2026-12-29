@@ -1,0 +1,360 @@
+# Corrections to the links between Greek and Hebrew words. TAB between: kind, the Greek word, the
+# Hebrew word the build finds, the word or words meant (- for none), and what they are, to read.
+#
+# septuagint: the dictionary's notes give Hebrew words by spelling, and unrelated words are spelled
+#   alike. Every link was tested on the Open Scriptures lemma list of the Septuagint: the Greek word
+#   should stand in a verse whose Hebrew has the other word. Pairs that never meet, or that meet far
+#   less often than a word spelled alike, were read one by one; these were wrong. A few are misprints.
+# name: the dictionary joins a word to the person it is said of, not to the word it carries over.
+septuagint	G0058	H7785	H7784	ἀγορά marketplace: not שׁוֹק leg, but שׁוּק street
+septuagint	G0075	H7760a	H7761	ἀγωνίζομαι to struggle: not שׂוּם to set, but שׂוּם to set
+septuagint	G0086	H1746	H1745	ᾍδης Hades: not דּוּמָה Dumah, but דּוּמָה silence
+septuagint	G0114	H0899b	H0898	ἀθετέω to reject: not בֶּגֶד garment, but בָּגַד to act treacherously
+septuagint	G0115	H0899b	H0899a	ἀθέτησις nullification: not בֶּגֶד garment, but בֶּגֶד treachery
+septuagint	G0115	H4605	H4604	ἀθέτησις nullification: not מַעַל above, but מַעַל unfaithfulness
+septuagint	G0172	H6612b	H6612a	ἄκακος innocent: not פְּתִי simplicity, but פֶּתִי simple
+septuagint	G0174	H5518a	H5518b	ἀκάνθινος thorny: not סִיר pot, but סִיר thorn
+septuagint	G0194	H2562	H2560a	ἄκρατος undiluted: not חֲמַר wine, but חָמַר to foam, be in turmoil
+septuagint	G0197	H3320	H3321	ἀκριβέστερον stricter: not יָצַב to stand, but יְצַב to know
+septuagint	G0199	H3320	H3321	ἀκριβῶς exactly: not יָצַב to stand, but יְצַב to know
+septuagint	G0206	H7100	H7097a	ἄκρον end: not קֶצַח dill, but קָצֶה end
+septuagint	G0217	H4416	H4417	ἅλας salt: not מְלַח salt, but מֶלַח salt
+septuagint	G0231	H1709	H1728	ἁλιεύς fisherman: not דָּג fish, but דַּוָּג fisher
+septuagint	G0252	H4416	H4417	ἁλυκός salty: not מְלַח salt, but מֶלַח salt
+septuagint	G0272	H1167	H1166	ἀμελέω to neglect: not בַּעַל master, but בָּעַל to marry, rule
+septuagint	G0289	H3754	H3755	ἀμπελουργός a vine-worker: not כֶּרֶם vineyard, but כָּרַם to tend vineyards
+septuagint	G0293	H2764a	H2764b	ἀμφίβληστρον net: not חֵרֶם devoted thing, but חֵרֶם net
+septuagint	G0318	H6862c	H6862b	ἀνάγκη necessity: not צַר enemy, but צַר distress
+septuagint	G0336	H7414	-	ἀναίρεσις murder: not רָמָה Ramah
+septuagint	G0378	H7999b	H7999a	ἀναπληρόω to fulfil: not שָׁלַם to ally, but שָׁלֵם to repay
+septuagint	G0387	H1758	H1759	ἀναστατόω to cause trouble: not דּוּשׁ to tread, but דּוּשׁ to tread
+septuagint	G0402	H5123	H5127	ἀναχωρέω to leave: not נוּם to slumber, but נוּס to flee
+septuagint	G0459	H7562	H7563	ἄνομος lawless: not רֶשַׁע wickedness, but רָשָׁע wicked
+septuagint	G0467	H7999b	H7999a	ἀνταποδίδωμι to repay: not שָׁלַם to ally, but שָׁלֵם to repay
+septuagint	G0480	H0340	H0341	ἀντίκειμαι be an opponent: not אָיַב be hostile, but אֹיֵב enemy
+septuagint	G0480	H6696a	H6696b	ἀντίκειμαι be an opponent: not צוּר to confine, but צוּר to provoke
+septuagint	G0485	H7378	H7379	ἀντιλογία dispute: not רִיב to contend, but רִיב strife
+septuagint	G0511	H5945b	H5945a	ἀνώτερος higher: not עֶלְיוֹן Most High, but עֶלְיוֹן high
+septuagint	G0514	H4390	H4392	ἄξιος worthy: not מָלֵא to fill, but מָלֵא full
+septuagint	G0529	H7121	H7122	ἀπάντησις meeting: not קָרָא to call, but קָרָא to encounter
+septuagint	G0545	H4759a	H4784	ἀπειθής disobedient: not מַרְאָה vision, but מָרָה to rebel
+septuagint	G0545	H4806	-	ἀπειθής disobedient: not מְרִיא fatling
+septuagint	G0582	H3789	H3791	ἀπογραφή census: not כָּתַב to write, but כְּתָב writing
+septuagint	G0634	H4448a	H5243a	ἀποπίπτω to fall from: not מָלַל to speak, but מָלַל to languish
+septuagint	G0646	H4605	H4604	ἀποστασία apostasy: not מַעַל above, but מַעַל unfaithfulness
+septuagint	G0716	H7392	H7393	ἅρμα chariot: not רָכַב to ride, but רֶכֶב chariot
+septuagint	G0722	H5739	H5737b	ἀροτριάω to plow: not עֵדֶר flock, but עָדַר to hoe
+septuagint	G0753	H2796	H2791b	ἀρχιτέκτων master-builder: not חָרָשׁ artificer, but חֶרֶשׁ craftily
+septuagint	G0765	H7561	H7563	ἀσεβής ungodly: not רָשַׁע be wicked, but רָשָׁע wicked
+septuagint	G0801	H5037	H5036	ἀσύνετος senseless: not נָבָל Nabal, but נָבָל foolish
+septuagint	G0822	H6049b	H6051	ἀτμίς vapor: not עָנַן to divine, but עָנָן cloud
+septuagint	G0847	H0959	-	αὐτοῦ there: not בָּזָה to despise
+septuagint	G0878	H5037	H5036	ἄφρων foolish: not נָבָל Nabal, but נָבָל foolish
+septuagint	G0900	H5975	H6009	βαθύνω to dig deep: not עָמַד to stand, but עָמֹק be deep
+septuagint	G0901	H6010	H6013	βαθύς deep: not עֵמֶק valley, but עָמֹק deep
+septuagint	G0915	H1197a	H1197b	βάρβαρος barbarian: not בָּעַר to burn, but בָּעַר be brutish
+septuagint	G0916	H3513	H3515	βαρέω to burden: not כָּבֵד be heavy, honor, but כָּבֵד heavy
+septuagint	G1019	H0310a	H0309	βραδύνω to delay: not אַחַר after, but אָחַר to delay
+septuagint	G1029	H2506a	H2506b	βρόχος restraint: not חֵלֶק portion, but חֵלֶק smoothness
+septuagint	G1039	H8337	H8336b	βύσσινος fine linen: not שֵׁשׁ six, but שֵׁשׁ linen
+septuagint	G1040	H8337	H8336b	βύσσος fine linen: not שֵׁשׁ six, but שֵׁשׁ linen
+septuagint	G1047	H1489	H1490	γάζα treasury: not גִּזְבָּר treasurer, but גִּזְבָּר treasurer
+septuagint	G1073	H4390	H4392	γέμω be full: not מָלֵא to fill, but מָלֵא full
+septuagint	G1095	H2205	H2204	γηράσκω to grow old: not זָקֵן old, but זָקֵן be old
+septuagint	G1106	H1881	H1882	γνώμη resolution: not דָּת law, but דָּת law
+septuagint	G1111	H3885a	H3885b	γογγύζω to murmur: not לוּן to lodge, but לוּן to grumble
+septuagint	G1122	H5608a	H5608b	γραμματεύς scribe: not סָפַר to recount, but סֹפֵר secretary
+septuagint	G1142	H1407	H1408	δαίμων demon: not גַּד coriander, but גַּד Fortune
+septuagint	G1143	H8313	H8314a	δάκνω to bite: not שָׂרַף to burn, but שָׂרָף serpent
+septuagint	G1151	H6509	H6510	δάμαλις heifer: not פָּרָה be fruitful, but פָּרָה cow
+septuagint	G1172	H3898a	H3898b	δειπνέω to dine: not לָחַם to fight, but לָחַם to feed on
+septuagint	G1201	H1004a	H1004b	δεσμωτήριον prison: not בֵּית place, but בַּיִת house
+septuagint	G1204	H3922	H1980	δεῦρο come: not לֵכָה Lecah, but הָלַךְ to go
+septuagint	G1212	H0215	H0224	δῆλος evident: not אוֹר to light, but אוּרִים Urim
+septuagint	G1234	H3885a	H3885b	διαγογγύζω to murmur: not לוּן to lodge, but לוּן to grumble
+septuagint	G1262	H2256a	H2254b	διαλύω to disperse: not חֶבֶל cord, but חָבַל to destroy
+septuagint	G1263	H5750	H5749b	διαμαρτύρομαι to testify solemnly: not עוֹד still, but עוּד to testify
+septuagint	G1282	H5493	H7787	διαπρίω be furious: not סוּר to turn aside, but שׂוּר to saw
+septuagint	G1285	H2331	H2324	διασαφέω to explain: not חָוָה to explain, but חֲוָה to show
+septuagint	G1290	H5288	-	διασπορά dispersion: not נַעַר youth
+septuagint	G1291	H2095	H2094b	διαστέλλω to give orders: not זְהַר to take heed, but זָהַר to warn
+septuagint	G1297	H5407	H5406	διάταγμα edict: not נִשְׁתְּוָן document, but נִשְׁתְּוָן letter
+septuagint	G1312	H7843	H7843,H7845	διαφθορά decay: not שָׁחַת to ruin, but שָׁחַת to ruin / שַׁחַת pit
+septuagint	G1319	H0441b	H0441a	διδασκαλία teaching: not אַלּוּף chief, but אַלּוּף tame
+septuagint	G1330	H0083	H5674a	διέρχομαι to pass through: not אֵבֶר wing, but עָבַר to pass
+septuagint	G1378	H1881	H1882	δόγμα decree: not דָּת law, but דָּת law
+septuagint	G1387	H2505a	H2505b	δολιόω to deceive: not חָלַק to divide, but חָלַק to smooth
+septuagint	G1389	H2505a	H2505b	δολόω to distort: not חָלַק to divide, but חָלַק to smooth
+septuagint	G1403	H3899	H3900	δοχή banquet: not לֶחֶם bread, food, but לְחֵם feast
+septuagint	G1411	H6635b	H6635b,H6635a	δύναμις power: not צָבָא Hosts, but צָבָא Hosts / צָבָא army
+septuagint	G1445	H5676	H5677	Ἑβραῖος Hebrew: not עֵבֶר far side, but עֵבֶר Eber
+septuagint	G1493	H1004a	H1004b	εἰδωλεῖον idol's temple: not בֵּית place, but בַּיִת house
+septuagint	G1514	H7999a	H7999b	εἰρηνεύω be at peace: not שָׁלֵם to repay, but שָׁלַם to ally
+septuagint	G1551	H6153	H6148	ἐκδέχομαι to wait for: not עֶרֶב evening, but עָרַב to pledge
+septuagint	G1584	H0216	H0215	ἐκλάμπω to shine out: not אוֹר light, but אוֹר to light
+septuagint	G1601	H1892	-	ἐκπίπτω to fall out: not הֶבֶל vanity
+septuagint	G1601	H4448a	H5243a	ἐκπίπτω to fall out: not מָלַל to speak, but מָלַל to languish
+septuagint	G1613	H6256	H1204	ἐκταράσσω to disturb greatly: not עֵת time, but בָּעַת to terrify
+septuagint	G1613	H6684	H6789	ἐκταράσσω to disturb greatly: not צוּם to fast, but צָמַת to destroy
+septuagint	G1626	H5307	H5309	ἔκτρωμα untimely birth: not נָפַל to fall, but נֵפֶל miscarriage
+septuagint	G1629	H2730	H2729	ἐκφοβέω to terrify: not חָרֵד trembling, but חָרַד to tremble
+septuagint	G1645	H7044	H7043	ἐλαφρός light: not קָלָל burnished, but קָלַל to lighten
+septuagint	G1649	H7878	H7879	ἔλεγξις rebuke: not שִׂיחַ to muse, but שִׂיחַ complaint
+septuagint	G1701	H7034	H7033	ἐμπαιγμός jeering: not קָלָה to dishonor, but קָלָה to roast
+septuagint	G1715	H6040	-	ἔμπροσθεν before: not עֳנִי affliction
+septuagint	G1716	H3419	H3417	ἐμπτύω to spit on/at: not יָרָק herb, but יָרַק to spit
+septuagint	G1729	H2637	H2638	ἐνδεής impoverished: not חָסֵר to lack, but חָסֵר lacking
+septuagint	G1750	H3876	H3874	ἐνειλέω to enwrap: not לוֹט Lot, but לוּט to wrap
+septuagint	G1754	H6635b	H6635a	ἐνεργέω be active: not צָבָא Hosts, but צָבָא army
+septuagint	G1764	H5979	H5975	ἐνίστημι be present: not עֶמְדָּה support, but עָמַד to stand
+septuagint	G1784	H2354	H2715	ἔντιμος valued/honored: not חוּר Hur, but חֹר noble
+septuagint	G1790	H7494	H7493	ἔντρομος trembling: not רַעַשׁ quaking, but רָעַשׁ to shake
+septuagint	G1793	H7130	H7127	ἐντυγχάνω to call on: not קֶרֶב midst, but קְרֵב to approach
+septuagint	G1823	H7043	H7044	ἐξαστράπτω to flash forth: not קָלַל to lighten, but קָלָל burnished
+septuagint	G1844	H0423	H0422	ἐξορκίζω to adjure: not אָלָה oath, but אָלָה to swear
+septuagint	G1860	H5612a	-	ἐπαγγελία promise: not סֵפֶר scroll
+septuagint	G1872	H0309	H0310a	ἐπακολουθέω to follow after: not אָחַר to delay, but אַחַר after
+septuagint	G1886	H2691a	H2691b	ἔπαυλις residence: not חָצֵר court, but חָצֵר village
+septuagint	G1939	H2531	H2530a	ἐπιθυμία desire: not חֶמֶד delight, but חָמַד to desire
+septuagint	G1942	H4374	H4372	ἐπικάλυμμα covering: not מְכַסֶּה covering, but מִכְסֶה covering
+septuagint	G1954	H7604	H7606	ἐπίλοιπος remaining: not שָׁאַר to remain, but שְׁאָר remainder
+septuagint	G1971	H0707	H6165	ἐπιποθέω to long for: not אָרַג to weave, but עָרַג to long for
+septuagint	G1975	H0309	H0310a	ἐπιπορεύομαι to come/go to: not אָחַר to delay, but אַחַר after
+septuagint	G2003	H6599	H6600	ἐπιταγή command: not פִּתְגָּם edict, but פִּתְגָם edict
+septuagint	G2007	H7737a	H7737b	ἐπιτίθημι to put/lay on: not שָׁוָה be like, but שָׁוָה to set
+septuagint	G2013	H6743a	H6743b	ἐπιτυγχάνω to obtain: not צָלַח to rush, but צָלֵחַ to prosper
+septuagint	G2017	H0168	H0166	ἐπιφαύσκω to shine on: not אֹהֶל tent, but אָהַל to shine
+septuagint	G2017	H1984b	H1984a	ἐπιφαύσκω to shine on: not הָלַל to praise, but הָלַל to shine
+septuagint	G2020	H1984b	H1984a	ἐπιφώσκω to dawn: not הָלַל to praise, but הָלַל to shine
+septuagint	G2047	H2717c	H2719	ἐρημία desert: not חָרַב to slay, but חֶרֶב sword
+septuagint	G2049	H2717c	H2717b	ἐρημόω to lay waste: not חָרַב to slay, but חָרֵב to destroy
+septuagint	G2063	H0122b	H0122a	ἐρυθρός Red (Sea): not אֱדֹם red stuff, but אָדֹם red
+septuagint	G2073	H6148	H6153	ἑσπέρα evening: not עָרַב to pledge, but עֶרֶב evening
+septuagint	G2086	H3360	H3610	ἑτεροζυγέω to yoke a mismatch: not יְקַמְעָם Jekameam, but כִּלְאַיִם mixture
+septuagint	G2091	H3651c	H3653	ἑτοιμασία readiness: not כֵּן so, but כֵּן stand
+septuagint	G2117	H3474	H3477	εὐθύς Straight: not יָשַׁר to be right, straight, but יָשָׁר upright
+septuagint	G2137	H6743a	H6743b	εὐοδόω to get along well: not צָלַח to rush, but צָלֵחַ to prosper
+septuagint	G2171	H5087	H5088	εὐχή a vow/prayer: not נָדַר to vow, but נֶדֶר vow
+septuagint	G2172	H5074	H5087	εὔχομαι to pray/wish for: not נָדַד to wander, but נָדַר to vow
+septuagint	G2190	H6144	H6146,H6145	ἐχθρός enemy: not עָר Ar, but עָר foe / עָר enemy
+septuagint	G2192	H0682a	H0681	ἔχω to have/be: not אָצֵל Azel, but אֵצֶל beside
+septuagint	G2234	H6148	H6149	ἡδέως gladly: not עָרַב to pledge, but עָרַב to please
+septuagint	G2236	H6148	H6149	ἥδιστα most gladly: not עָרַב to pledge, but עָרַב to please
+septuagint	G2255	H2678	H2677	ἥμισυς half: not חֵצִי arrow, but חֲצִי half
+septuagint	G2307	H2654a	H2656	θέλημα will/desire: not חָפֵץ to delight in, but חֵפֶץ pleasure
+septuagint	G2308	H2656	H2654a	θέλησις will: not חֵפֶץ pleasure, but חָפֵץ to delight in
+septuagint	G2318	H3372	H3373	θεοσεβής godly: not יָרֵא to fear, but יָרֵא afraid
+septuagint	G2339	H2963	H2964	θήρα trap: not טָרַף to tear, but טֶרֶף prey
+septuagint	G2354	H7014b	H6969	θρηνέω to lament: not קַיִן Cain, but קִינֵן to chant
+septuagint	G2378	H2076	H2077	θυσία sacrifice: not זָבַח to sacrifice, but זֶבַח sacrifice
+septuagint	G2398	H3859	-	ἴδιος one's own/private: not לָהַם to swallow
+septuagint	G2405	H3547	H3548	ἱερατεία priesthood: not כָּהַן to minister, but כֹּהֵן priest
+septuagint	G2409	H3549	H3548	ἱερεύς priest: not כָּהֵן priest, but כֹּהֵן priest
+septuagint	G2420	H3547	H3548	ἱερωσύνη priesthood: not כָּהַן to minister, but כֹּהֵן priest
+septuagint	G2433	H3722b	H3722a	ἱλάσκομαι to propitiate: not כָּפַר to cover, but כִּפֶּר to atone
+septuagint	G2436	H2485	H2486	ἵλεως propitious/gracious: not חָלִיל flute, but חָלִילָה forbid
+septuagint	G2475	H3158	H3481	Ἰσραηλίτης Israelite: not יִזְרְעֵאלִי Jezreelite, but יִשְׂרְאֵלִי Israelite
+septuagint	G2479	H5794	H5797	ἰσχύς strength: not עַז strong, but עֹז strength
+septuagint	G2480	H6105b	H6105a	ἰσχύω be strong: not עָצַם to shut eyes, but עָצֹם be vast
+septuagint	G2518	H3462	H3463	καθεύδω to sleep: not יָשֵׁן to sleep, but יָשֵׁן sleeping
+septuagint	G2553	H5999	H5998	κακοπαθέω to endure: not עָמָל trouble, but עָמַל to toil
+septuagint	G2558	H6030b	H6031b	κακουχέω to torment: not עָנָה to answer, but עָנָה to afflict
+septuagint	G2559	H6030b	H6031b	κακόω to harm: not עָנָה to answer, but עָנָה to afflict
+septuagint	G2571	H4374	H4372	κάλυμμα veil: not מְכַסֶּה covering, but מִכְסֶה covering
+septuagint	G2574	H1580	H1581	κάμηλος camel: not גָּמַל to wean, but גָּמָל camel
+septuagint	G2576	H8173b	H8173a	καμμύω to close: not שָׁעַע to delight, but שָׁעַע to smear
+septuagint	G2594	H6284	H6463	καρτερέω to endure: not פָּאָה to cleave, but פָּעָה to groan
+septuagint	G2595	H2963	H2965	κάρφος speck: not טָרַף to tear, but טָרָף fresh-plucked
+septuagint	G2620	H1984b	H1984c	κατακαυχάομαι to boast: not הָלַל to praise, but הָלַל to be foolish
+septuagint	G2628	H7200	-	κατακολουθέω to follow: not רָאָה to see
+septuagint	G2645	H3498	H3499a	κατάλοιπος remaining: not יָתַר to remain, but יֶתֶר remainder
+septuagint	G2648	H7794	H7789	καταμανθάνω to consider: not שׁוֹר cattle, but שׁוּר to see
+septuagint	G2662	H7602a	H7602b	καταπατέω to trample: not שָׁאַף to long for, but שָׁאַף to crush
+septuagint	G2686	H2450	H2449	κατασοφίζομαι be cunning: not חָכָם wise, but חָכַם be wise
+septuagint	G2725	H7378	H7379	κατήγορος accuser: not רִיב to contend, but רִיב strife
+septuagint	G2756	H7324	H7386,H7385	κενός empty: not רִיק to empty, but רֵיק worthless / רִיק vain
+septuagint	G2758	H5999	H0535	κενόω to empty: not עָמָל trouble, but אָמַל to weaken
+septuagint	G2761	H7324	H7385	κενῶς vainly: not רִיק to empty, but רִיק vain
+septuagint	G2768	H7160	H7161a	κέρας horn: not קָרַן to shine, but קֶרֶן horn
+septuagint	G2806	H6535	H6536	κλάω to break: not פַּרְנָךְ Parnach, but פָּרַס to divide
+septuagint	G2839	H2268	H2267	κοινός common: not חֶבֶר Heber, but חֶבֶר spell
+septuagint	G2847	H8439	H8438a	κόκκινος scarlet: not תּוֹלָע Tola, but תּוֹלָע worm
+septuagint	G2848	H8439	H8438a	κόκκος seed: not תּוֹלָע Tola, but תּוֹלָע worm
+septuagint	G2884	H2563a	H2563c	κόρος cor: not חֹמֶר clay, but חֹמֶר homer
+septuagint	G2894	H1732	H1731	κόφινος basket: not דָּוִד David, but דּוּד pot
+septuagint	G2900	H2388	H2389	κραταιός mighty: not חָזַק to strengthen, but חָזָק strong
+septuagint	G2918	H7800	H7799	κρίνον lily: not שׁוּשַׁן Susa, but שׁוּשַׁן lily
+septuagint	G2920	H7378	H7379	κρίσις judgment: not רִיב to contend, but רִיב strife
+septuagint	G2922	H1777	H1780	κριτήριον court/lawsuit: not דִּין to judge, but דִּין judgment
+septuagint	G2931	H5641	H5643a	κρυφῇ in secret: not סָתַר to hide, but סֵתֶר secrecy
+septuagint	G2968	H2691a	H2691b	κώμη village: not חָצֵר court, but חָצֵר village
+septuagint	G3008	H6635b	H6635a	λειτουργέω to minister: not צָבָא Hosts, but צָבָא army
+septuagint	G3021	H3835b	H3835a	λευκαίνω to bleach: not לָבַן to make bricks, but לָבֵן to whiten
+septuagint	G3022	H3837a	H3836	λευκός white: not לָבָן Laban, but לָבָן white
+septuagint	G3024	H4605	H4604	λήθη forgetfulness: not מַעַל above, but מַעַל unfaithfulness
+septuagint	G3025	H1661	H1660	ληνός winepress: not גַּת Gath, but גַּת wine press
+septuagint	G3059	H7378	H7379	λοιδορία reviling: not רִיב to contend, but רִיב strife
+septuagint	G3060	H4080	H4079	λοίδορος reviler: not מִדְיָן Midian, but מִדְיָן contention
+septuagint	G3062	H3498	H3499a	λοιπός remaining: not יָתַר to remain, but יֶתֶר remainder
+septuagint	G3063	H3498	H3499a	λοιπόν henceforth: not יָתַר to remain, but יֶתֶר remainder
+septuagint	G3105	H1984b	H1984c	μαίνομαι to rave: not הָלַל to praise, but הָלַל to be foolish
+septuagint	G3107	H0837	H0835	μακάριος blessed: not אֹשֶׁר happy, but אֶשֶׁר blessed
+septuagint	G3131	H4484	-	μάννα manna: not מְנֵא mina
+septuagint	G3153	H7324	H7385	ματαιότης futility: not רִיק to empty, but רִיק vain
+septuagint	G3155	H1891	H1892	μάτην in vain: not הָבַל to become vain, but הֶבֶל vanity
+septuagint	G3163	H7378	H7379	μάχη quarrel: not רִיב to contend, but רִיב strife
+septuagint	G3308	H3052	H3053	μέριμνα concern: not יְהַב to give, but יְהָב burden
+septuagint	G3316	H0997	H0996	μεσίτης mediator: not בֵּין between, but בַּיִן between
+septuagint	G3317	H2678	H2677	μεσονύκτιος midnight: not חֵצִי arrow, but חֲצִי half
+septuagint	G3322	H2678	H2677	μεσόω be in the middle: not חֵצִי arrow, but חֲצִי half
+septuagint	G3324	H4390	H4392	μεστός full: not מָלֵא to fill, but מָלֵא full
+septuagint	G3330	H7665	H7666	μεταδίδωμι to share: not שָׁבַר to break, but שָׁבַר to buy grain
+septuagint	G3337	H4191	H4194	μεταλλάσσω to exchange: not מוּת to die, but מָוֶת death
+septuagint	G3355	H1323	H1324	μετρητής measure: not בַּת daughter, but בַּת bath
+septuagint	G3398	H4591	H4592	μικρός small: not מָעַט to diminish, but מְעַט little
+septuagint	G3409	H7939	H7936b	μισθόω to hire: not שָׂכָר wages, but שָׂכַר to hire
+septuagint	G3410	H5079	H5078	μίσθωμα rented home: not נִדָּה impurity, but נֶדֶה gift
+septuagint	G3435	H1350a	H1351	μολύνω to defile: not גָּאַל to redeem, but גָּאַל to defile
+septuagint	G3444	H6754	H6755	μορφή form: not צֶלֶם image, but צְלֵם image
+septuagint	G3451	H7891	H7892a	μουσικός musician: not שִׁיר to sing, but שִׁיר song
+septuagint	G3471	H1197a	H1197b	μωραίνω be foolish: not בָּעַר to burn, but בָּעַר be brutish
+septuagint	G3474	H5037	H5036	μωρός foolish: not נָבָל Nabal, but נָבָל foolish
+septuagint	G3491	H0592	H0591	ναῦς ship: not אֲנִיָּה lamentation, but אֳנִיָּה ship
+septuagint	G3509	H6049b	H6051	νέφος cloud: not עָנַן to divine, but עָנָן cloud
+septuagint	G3516	H6612b	H6612a	νήπιος child: not פְּתִי simplicity, but פֶּתִי simple
+septuagint	G3554	H2481	H2483	νόσος illness: not חֲלִי ornament, but חֳלִי sickness
+septuagint	G3560	H3543a	H3543b	νουθετέω to admonish: not כָּהָה to grow dim, but כָּהָה to rebuke
+septuagint	G3628	H7356a	H7356b	οἰκτιρμός compassion: not רַחַם womb, but רַחֲמִים compassion
+septuagint	G3635	H0680	H6101	ὀκνέω to delay: not אָצַל to reserve, but עָצֵל be sluggish
+septuagint	G3641	H4591	H4592	ὀλίγος little/few: not מָעַט to diminish, but מְעַט little
+septuagint	G3648	H7999a	H8003	ὁλόκληρος whole: not שָׁלֵם to repay, but שָׁלֵם complete
+septuagint	G3655	H8163b	H8164	ὄμβρος rainstorm: not שָׂעִיר he-goat, but שְׂעִירִים rain
+septuagint	G3689	H0551	H0552	ὄντως really: not אׇמְנָם truly, but אֻמְנָם truly
+septuagint	G3691	H2298	H2299	ὀξύς sharp/swift: not חַד one, but חַד sharp
+septuagint	G3692	H2354	H2356	ὀπή hole: not חוּר Hur, but חֹר hole
+septuagint	G3709	H7107	H7110a	ὀργή wrath: not קָצַף be angry, but קֶצֶף wrath
+septuagint	G3727	H7655	H7656	ὅρκος oath: not שִׁבְעָה seven, but שִׁבְעָה Shibah
+septuagint	G3727	H7773	-	ὅρκος oath: not שֶׁוַע to cry
+septuagint	G3728	H5927	H0423	ὁρκωμοσία oath: not עָלָה to ascend, but אָלָה oath
+septuagint	G3751	H2502a	H2504	ὀσφῦς loins: not חָלַץ to rescue, but חָלָץ loin
+septuagint	G3796	H0997	H0996	ὀψέ late: not בֵּין between, but בַּיִן between
+septuagint	G3820	H3462	H3465	παλαιός old: not יָשֵׁן to sleep, but יָשָׁן old
+septuagint	G3822	H0994	H1086	παλαιόω to make old: not בִּי please, but בָּלָה to become old
+septuagint	G3837	H3637	-	πανταχοῦ everywhere: not כָּלַם be humiliated
+septuagint	G3846	H7997b	H7997a	παραβάλλω to arrive: not שָׁלַל to loot, but שָׁלַל to take
+septuagint	G3849	H2103	H2102	παραβιάζομαι to urge: not זוּד be proud, but זִיד to act proudly, boil
+septuagint	G3850	H4910	H4912	παραβολή parable: not מָשַׁל to rule, but מָשָׁל proverb
+septuagint	G3878	H2790a	H2790b	παρακούω to ignore: not חָרַשׁ to plow/plot, but חָרֵשׁ be quiet
+septuagint	G3884	H7414	H7411b	παραλογίζομαι to deceive: not רָמָה Ramah, but רָמָה to deceive
+septuagint	G3891	H1984b	H1984c	παρανομέω to break the law: not הָלַל to praise, but הָלַל to be foolish
+septuagint	G3900	H4605	H4604	παράπτωμα trespass: not מַעַל above, but מַעַל unfaithfulness
+septuagint	G3901	H2986	H2988	παραρρέω to drift away: not יָבַל to conduct, but יָבָל stream
+septuagint	G3911	H1984b	H1984c	παραφέρω to take away: not הָלַל to praise, but הָלַל to be foolish
+septuagint	G3942	H4910	H4912	παροιμία proverb: not מָשַׁל to rule, but מָשָׁל proverb
+septuagint	G3949	H3708a	H3707	παροργίζω to anger: not כַּעַס vexation, but כָּעַס to provoke
+septuagint	G3975	H8082	H8080	παχύνω to thicken: not שָׁמֵן rich, but שָׁמֵן to grow fat
+septuagint	G3995	H2526	H2524	πενθερός father-in-law: not חָם Ham, but חָם father-in-law
+septuagint	G3995	H2859b	H2859a	πενθερός father-in-law: not חָתַן be related, but חֹתֵן father-in-law
+septuagint	G4017	H7794	H7789	περιβλέπω to look around: not שׁוֹר cattle, but שׁוּר to see
+septuagint	G4049	H6030b	H6031a	περισπάω to distract: not עָנָה to answer, but עָנָה be occupied
+septuagint	G4073	H6696a	H6697	πέτρα rock: not צוּר to confine, but צוּר rock
+septuagint	G4080	H3642	-	πηλίκος how great: not כָּמַהּ to pine
+septuagint	G4087	H4775	H4843	πικραίνω to embitter: not מָרַד to rebel, but מָרַר to provoke
+septuagint	G4104	H0543	H0539	πιστόω be convinced: not אָמֵן amen, but אָמַן be faithful
+septuagint	G4134	H4390	H4392	πλήρης full: not מָלֵא to fill, but מָלֵא full
+septuagint	G4158	H0905	H0906	ποδήρης floorlength: not בַּד alone, but בַּד linen
+septuagint	G4165	H7451c	H7462b	ποιμαίνω to shepherd: not רָעָה evil, disaster, but רָעָה to pasture
+septuagint	G4166	H7451c	H7462b	ποιμήν shepherd: not רָעָה evil, disaster, but רָעָה to pasture
+septuagint	G4230	H2827	H2837	πραγματεία affairs: not חֲשַׁל to shatter, but חֵשֶׁק desire
+septuagint	G4233	H5066	H5065	πράκτωρ bailiff: not נָגַשׁ to approach, but נָגַשׂ to oppress
+septuagint	G4274	H1060	H1061	πρόδρομος forerunner: not בְּכוֹר firstborn, but בִּכּוּרִים firstfruit
+septuagint	G4285	H1265	-	προηγέομαι to prefer: not בְּרוֹשׁ cypress
+septuagint	G4308	H7737a	H7737b	προοράω to foresee: not שָׁוָה be like, but שָׁוָה to set
+septuagint	G4364	H1984b	H1984c	προσποιέω to pretend: not הָלַל to praise, but הָלַל to be foolish
+septuagint	G4429	H3419	H3417	πτύω to spit: not יָרָק herb, but יָרַק to spit
+septuagint	G4450	H0122b	H0122a	πυρρός fiery red: not אֱדֹם red stuff, but אָדֹם red
+septuagint	G4487	H6599	H6600	ῥῆμα declaration: not פִּתְגָּם edict, but פִּתְגָם edict
+septuagint	G4491	H8327	H8328	ῥίζα root: not שָׁרַשׁ to uproot, but שֹׁרֶשׁ root
+septuagint	G4509	H2930a	H2931	ῥύπος filth: not טָמֵא to defile, but טָמֵא unclean
+septuagint	G4522	H2764a	H2764b	σαγήνη dragnet: not חֵרֶם devoted thing, but חֵרֶם net
+septuagint	G4547	H5274a	H5275	σανδάλιον sandal: not נָעַל to lock, but נַעַל sandal
+septuagint	G4601	H2790a	H2790b	σιγάω be silent: not חָרַשׁ to plow/plot, but חָרֵשׁ be quiet
+septuagint	G4623	H2790a	H2790b	σιωπάω be quiet: not חָרַשׁ to plow/plot, but חָרֵשׁ be quiet
+septuagint	G4626	H5739	H5737b	σκάπτω to dig: not עֵדֶר flock, but עָדַר to hoe
+septuagint	G4642	H7185	H7186	σκληρός hard: not קָשָׁה to harden, but קָשֶׁה severe
+septuagint	G4646	H6121a	H6121b	σκολιός crooked: not עָקֹב insidious, but עָקֹב steep
+septuagint	G4647	H5518a	H5518b	σκόλοψ thorn: not סִיר pot, but סִיר thorn
+septuagint	G4649	H6823	H6822	σκοπός goal: not צָפָה to overlay, but צָפָה to watch
+septuagint	G4656	H7836	H7835	σκοτόω to darken: not שָׁחַר to seek, but שָׁחַר be black
+septuagint	G4663	H8439	H8438a	σκώληξ worm: not תּוֹלָע Tola, but תּוֹלָע worm
+septuagint	G4679	H2450	H2449	σοφίζω to make wise: not חָכָם wise, but חָכַם be wise
+septuagint	G4698	H7356a	H7356b	σπλάγχνον affection/entrails: not רַחַם womb, but רַחֲמִים compassion
+septuagint	G4719	H7640	H7641b	στάχυς head of grain: not שֹׁבֶל skirt, but שִׁבֹּלֶת ear
+septuagint	G4721	H4374	H4372	στέγη roof: not מְכַסֶּה covering, but מִכְסֶה covering
+septuagint	G4728	H6862c	H6862a	στενός narrow: not צַר enemy, but צַר narrow
+septuagint	G4729	H6887d	H6887b	στενοχωρέω to press upon: not צָרַר to vex, but צָרַר to constrain
+septuagint	G4729	H7114b	H7114a	στενοχωρέω to press upon: not קָצַר to reap, but קָצֵר be short
+septuagint	G4730	H6695a	H6693	στενοχωρία hardship: not צוֹק distress, but צוּק to press
+septuagint	G4752	H6635b	H6635a	στρατεία warfare: not צָבָא Hosts, but צָבָא army
+septuagint	G4756	H6635b	H6635a	στρατιά army: not צָבָא Hosts, but צָבָא army
+septuagint	G4836	H3867b	H3867a	συμπαραγίνομαι to assemble: not לָוָה to borrow, but לָוָה to join
+septuagint	G4892	H1777	H1779	συνέδριον council: not דִּין to judge, but דִּין judgment
+septuagint	G4907	H4906	H4905	σύνεσις understanding: not מַשְׂכִּית figure, but מַשְׂכִּיל Maskil
+septuagint	G4924	H1167	H1166	συνοικέω to live with: not בַּעַל master, but בָּעַל to marry, rule
+septuagint	G4963	H6887d	H6887b	συστροφή commotion/plot: not צָרַר to vex, but צָרַר to constrain
+septuagint	G4967	H2873	H2874	σφαγή slaughter: not טָבַח to slaughter, but טֶבַח slaughter
+septuagint	G4973	H2369	H2368	σφραγίς seal: not חוֹתָם Hotham, but חֹתָם signet
+septuagint	G4974	H3857	-	σφυρόν ankle: not לָהַט to kindle
+septuagint	G5013	H6030b	H6031b	ταπεινόω to humble: not עָנָה to answer, but עָנָה to afflict
+septuagint	G5046	H7999a	H8003	τέλειος perfect: not שָׁלֵם to repay, but שָׁלֵם complete
+septuagint	G5091	H6186a	H6186b	τιμάω to honor: not עָרַךְ to arrange, but עָרַךְ to value
+septuagint	G5134	H2490c	H2491a	τραῦμα wound: not חָלַל to profane/begin, but חָלָל slain
+septuagint	G5134	H6481	H6482	τραῦμα wound: not פָּצַע to wound, but פֶּצַע wound
+septuagint	G5135	H2490c	H2491a	τραυματίζω to wound: not חָלַל to profane/begin, but חָלָל slain
+septuagint	G5137	H6676	H6677a	τράχηλος neck: not צַוַּאר neck, but צַוָּאר neck
+septuagint	G5167	H8450	H8449	τρυγών dove: not תּוֹר bullock, but תֹּר turtledove
+septuagint	G5172	H5727	H5731b,H5730a	τρυφή self-indulgence: not עָדַן to luxuriate, but עֵדֶן Eden / עֵדֶן delicacy
+septuagint	G5201	H0905	H3537	ὑδρία jar: not בַּד alone, but כַּד jar
+septuagint	G5227	H0340	H0341	ὑπεναντίος opposed: not אָיַב be hostile, but אֹיֵב enemy
+septuagint	G5237	H4605	H4604	ὑπερείδω to overlook: not מַעַל above, but מַעַל unfaithfulness
+septuagint	G5265	H5274a	H5274b	ὑποδέω to put on: not נָעַל to lock, but נָעַל to shoe
+septuagint	G5266	H5274a	H5275	ὑπόδημα sandal: not נָעַל to lock, but נַעַל sandal
+septuagint	G5288	H1481a	H1481c	ὑποστέλλω to withdraw: not גּוּר to sojourn, but גּוּר to dread
+septuagint	G5291	H3318	H3331	ὑποστρώννυμι to spread: not יָצָא to come out, but יָצַע to lay
+septuagint	G5303	H2818a	H2818b	ὑστέρημα deficiency: not חֲשַׁח to need, but חֲשַׁח necessity
+septuagint	G5346	H5001	H5002	φημί to assert: not נָאַם to prophesy, but נְאֻם utterance
+septuagint	G5351	H2254a	H2255	φθείρω to destroy: not חָבַל to pledge, but חֲבַל to destroy
+septuagint	G5356	H2256a	H2256d	φθορά corruption: not חֶבֶל cord, but חֶבֶל destruction
+septuagint	G5404	H8559	H8558	φοῖνιξ palm: not תָּמָר Tamar, but תָּמָר palm
+septuagint	G5419	H2331	H2324	φράζω to explain: not חָוָה to explain, but חֲוָה to show
+septuagint	G5426	H2450	H2449	φρονέω to reason: not חָכָם wise, but חָכַם be wise
+septuagint	G5455	H7121	H7123	φωνέω to call: not קָרָא to call, but קְרָא to read
+septuagint	G5461	H0216	H0215	φωτίζω to illuminate: not אוֹר light, but אוֹר to light
+septuagint	G5518	H1323	H1324	χοῖνιξ quart: not בַּת daughter, but בַּת bath
+septuagint	G5521	H7218a	H7219	χολή gall: not רֹאשׁ head, but רֹאשׁ poison
+septuagint	G5555	H8659	H8658	χρυσόλιθος chrysolite: not תַּרְשִׁישׁ Tarshish, but תַּרְשִׁישׁ jasper
+septuagint	G5583	H3576	H3577	ψεύστης liar: not כָּזַב to lie, but כָּזָב lie
+septuagint	G5586	H6865	H6864	ψῆφος stone: not צֹר Tyre, but צֹר flint
+septuagint	G5592	H7136a	H7135	ψῦχος cold: not קָרָה to meet, but קָרָה cold
+septuagint	G5603	H7891	H7892a	ᾠδή song: not שִׁיר to sing, but שִׁיר song
+septuagint	G5604	H2256a	-	ὠδίν labor: not חֶבֶל cord
+septuagint	G5605	H2254a	H2254c	ὠδίνω be in labor: not חָבַל to pledge, but חָבַל be in labour
+septuagint	G5606	H7927	H7926	ὦμος shoulder: not שְׁכֶם Shechem, but שְׁכֶם shoulder
+septuagint	G5610	H8159	H8160	ὥρα hour: not שָׁעָה to gaze, but שָׁעָה moment
+septuagint	G5611	H3302	H3303	ὡραῖος Beautiful: not יָפָה be beautiful, but יָפֶה beautiful
+septuagint	G6092	H5929	H5927	ἐκβαίνω to go out: not עָלֶה leaf, but עָלָה to ascend
+name	G0005	H3068	H0002	ἀββά Abba: not יְהֹוָה LORD, but אַב father
+name	G1682	H3068	H0426	ἐλωΐ Eloi: not יְהֹוָה LORD, but אֱלָהּ god
+name	G2241	H3068	H0410	ἠλί Eli: not יְהֹוָה LORD, but אֵל God
+name	G4519	H3068	H6635b	σαβαώθ hosts: not יְהֹוָה LORD, but צָבָא Hosts
+name	G5310	H3068	-	ὕψιστος Highest: not יְהֹוָה LORD
+name	G0954	H7854	H1176	Βεελζεβούλ Beelzebul: not שָׂטָן adversary, Satan, but בַּעַל זְבוּב Baal-zebub
+name	G0955	H7854	H1100	Βελίαλ Belial: not שָׂטָן adversary, Satan, but בְּלִיַּעַל worthlessness
+name	G3558	H7614	-	νότος south: not שְׁבָא Sheba
+name	G1212	H0224	-	δῆλος evident: not אוּרִים Urim
+name	G0914	H3077	H1296	Βαραχίας Barachiah: not יְהוֹיָדָע Jehoiada, but בֶּרֶכְיָה Berechiah
+name	G3370	H4091	H4075	Μῆδος Mede: not מְדָן Medan, but מָדָאָה Mede
+name	G4554	H5614	-	Σάρδεις Sardis: not סְפָרַד Sepharad
+name	G1444	H0762	H5680	Ἑβραϊκός Hebrew: not אֲרָמִית Aramaic, but עִבְרִי Hebrew
+name	G1446	H0762	H5680	Ἑβραΐς Hebrew: not אֲרָמִית Aramaic, but עִבְרִי Hebrew
+name	G1447	H0762	H5680	Ἑβραϊστί Hebrew: not אֲרָמִית Aramaic, but עִבְרִי Hebrew

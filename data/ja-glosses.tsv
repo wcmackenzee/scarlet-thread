@@ -1,6 +1,6 @@
 # Short Japanese meanings: number, TAB, meaning. Most used words first.
 # Machine-drafted (Claude) from the lexicon and the wording of the 口語訳 and 文語訳, and not yet read through by
-# anyone who knows Hebrew or Greek. The build tests each against those two Bibles (scripts/lib/witness.mjs); the
+# anyone who knows Hebrew or Greek. The build tests each against those two and the フリーダム・バイブル (scripts/lib/witness.mjs); the
 # site marks all of them as drafts. Entries in data/ja-lexicon.json always win over these.
 G3588	その（冠詞）
 H0853	〜を（目的格）

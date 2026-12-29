@@ -31,7 +31,6 @@ function readOsis(path) {
     }
     if (/^verse\b/.test(tag)) {
       const id = tag.match(/\sosisID="([^"]+)"/);
-      // This KJV also carries the Apocrypha, which the tagged sources do not cover.
       if (!id || /\seID=/.test(tag) || !byOsis.has(id[1].split('.')[0])) { current = null; continue; }
       current = id[1].split(' ').map((ref) => {
         const [book, c, v] = ref.replace(/!.*/, '').split('.'); // Exod.22.3!a, !b: one verse in parts
@@ -74,7 +73,10 @@ function readLines(path) {
     const m = /^(\w{3}) (\d+):(\d+) ?(.*)$/.exec(line);
     if (!m) { if (line.trim()) throw new Error(`${path}: cannot read "${line.slice(0, 40)}"`); continue; }
     if (codes.at(-1) !== m[1]) codes.push(m[1]);
-    const k = key(codes.length - 1, +m[2], +m[3]); verses.set(k, { text: m[4], title: '', refs: [k] });
+    const k = key(codes.length - 1, +m[2], +m[3]);
+    // <…> opens a verse with a psalm's title; [ ] marks words the KJV's translators added.
+    const [, title = '', text] = /^(?:<([^>]*)>)?(.*)$/.exec(m[4].replace(/[[\]]/g, ''));
+    verses.set(k, { text, title, refs: [k] });
   }
   if (codes.length !== BOOKS.length) throw new Error(`${path}: ${codes.length} books, not ${BOOKS.length}`);
   return verses;
@@ -123,15 +125,54 @@ const cleanBungo = (s) => s
   .replace(/\]\(ゆき\)\}/, '').replace(/\\/g, '').replace(/／/g, '　').replace(/｀/g, '、')
   .replace(/([ァ-ヴ])−/g, '$1ー').replace(/^\s*[\[［]なし[\]］]\s*$/, '');
 
+/**
+ * Places where the Bungo-yaku file puts text under the wrong verse, or prints one text twice
+ * because the translation runs two verses together. The file's words are kept; only where they
+ * stand changes, except in 2 Chronicles 2:13, which is empty there and comes from Wikisource.
+ */
+function repairBungo(verses) {
+  const at = (osis, c, v) => key(byOsis.get(osis), c, v);
+  const get = (k) => verses.get(k)?.text ?? '';
+  const set = (k, text) => verses.set(k, { text, title: '', refs: [k] });
+  const expect = (ok, where) => { if (!ok) throw new Error(`bungo: ${where} is not as it was; look at the repair again`); };
+  /** Divides a text before `mark` between two verses. */
+  const divide = (from, mark, first, second) => {
+    const text = get(from); const cut = text.indexOf(mark);
+    expect(cut > 0, from); set(first, text.slice(0, cut).trim()); set(second, text.slice(cut).trim());
+  };
+  expect(!get(at('Exod', 7, 25)) && !get(at('2Sam', 19, 25)) && !get(at('2Chr', 2, 13)), 'a verse known to be empty');
+  divide(at('Exod', 7, 24), 'ヱホバ河を撃たまひてより', at('Exod', 7, 24), at('Exod', 7, 25));
+  divide(at('2Sam', 19, 26), '彼こたへけるは', at('2Sam', 19, 25), at('2Sam', 19, 26));
+  set(at('2Chr', 2, 13), '今我わが達人ヒラムといふ才智ある工人一人を汝におくる');
+  const number = get(at('Neh', 7, 7));
+  divide(at('Neh', 7, 6), '是皆ゼルバベル', at('Neh', 7, 6), at('Neh', 7, 7));
+  set(at('Neh', 7, 7), `${get(at('Neh', 7, 7))} ${number}`);
+  // 1 Samuel 13: verse 15 is printed as two, so that 16 to 20 stand one late; 20 and 21 are one.
+  const saul = [15, 16, 17, 18, 19, 20, 21].map((v) => get(at('1Sam', 13, v)));
+  expect(/^サウルおのれとともにある民をかぞふる/.test(saul[1]) && /^イスラエル人皆其耜鋤/.test(saul[6]), '1 Samuel 13');
+  set(at('1Sam', 13, 15), `${saul[0]} ${saul[1]}`);
+  for (let v = 16; v < 20; v++) set(at('1Sam', 13, v), saul[v - 14]);
+  for (const v of [20, 21]) set(at('1Sam', 13, v), saul[6]);
+  // Verses that hold the same text are one, and are labelled so.
+  let run = [];
+  for (const k of [...verses.keys()]) {
+    const text = get(k); const chapter = (x) => x.split('.', 2).join('.');
+    if (text && run.length && get(run[0]) === text && chapter(run[0]) === chapter(k)) {
+      run.push(k); for (const r of run) verses.get(r).refs = run;
+    } else run = [k];
+  }
+}
+
 export function readTexts(raw, own) {
-  const kjv = readOsis(`${raw}/kjv.osis.xml`);
+  const kjv = readLines(`${own}/kjv.txt`);
   const kougo = readOsis(`${raw}/kougo.osis.xml`);
   kougoToKjv(kougo);
   const bungo = readJson(`${raw}/JapBungo.json`);
   for (const verse of bungo.values()) verse.text = cleanBungo(verse.text);
+  repairBungo(bungo);
   const freedom = readLines(`${own}/freedom-bible.txt`);
   freedomToKjv(freedom);
-  const sources = { kjv, bsb: readJson(`${raw}/BSB.json`), freedom, bungo, kougo };
+  const sources = { kjv, bsb: readLines(`${own}/bsb.txt`), freedom, bungo, kougo };
 
   // The grid: verses per chapter, per book.
   const grid = BOOKS.map(() => []);
