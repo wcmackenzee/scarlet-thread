@@ -70,7 +70,7 @@ function program(gl: WebGL2RenderingContext, vs: string, fs: string) {
 }
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.trim().slice(i, i + 2), 16) / 255) as [number, number, number];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const MIN_SCALE = 0.12; const MAX_SCALE = 60;
+const MIN_SCALE = 0.08; const MAX_SCALE = 60;
 
 export class Web {
   onHover: (node: Node | null, x: number, y: number) => void = () => {};
@@ -94,6 +94,8 @@ export class Web {
   private colors: Record<string, [number, number, number]> = {}; private css: Record<string, string> = {};
   private widths = new Map<string, number>();
   private taken = new Uint8Array(0); private cols = 0;
+  private marks: [i: number, x: number, y: number, w: number, h: number][] = []; // the labels on show
+  private reach: number[] = [];
 
   constructor(private g: Graph, private canvas: HTMLCanvasElement, private overlay: HTMLCanvasElement) {
     const total = g.wordCount + g.verseCount;
@@ -168,6 +170,16 @@ export class Web {
   private id(n: Node) { return n.type === 'word' ? n.index : this.g.wordCount + n.index; }
   private node(i: number): Node { return i < this.g.wordCount ? { type: 'word', index: i } : { type: 'verse', index: i - this.g.wordCount }; }
 
+  /** Under a finger: a label, or a dot. Where the dots are too close to tell apart, how much closer to look. */
+  private touch(x: number, y: number): Node | number | null {
+    let mark = -1; let bestD = 9;
+    for (const [i, l, t, w, h] of this.marks) { const d = Math.hypot(Math.max(l - x, 0, x - l - w), Math.max(t - y, 0, y - t - h)); if (d < bestD) { bestD = d; mark = i; } }
+    if (mark >= 0) return this.node(mark);
+    const { x: cx, y: cy, s } = this.cam; const wx = (x - cx) / s; const wy = (y - cy) / s; const xy = this.g.xy; const near = 12 / s;
+    let n = 0; for (let i = 0; i < this.size.length; i++) if (Math.abs(xy[i * 2] - wx) < near && Math.abs(xy[i * 2 + 1] - wy) < near) n++;
+    const hit = this.find(x, y, true); const lit = hit && this.lit.includes(this.id(hit));
+    return lit || n < 5 || s >= MAX_SCALE / 2 ? hit : Math.min(5, Math.max(2, Math.sqrt(n / 2)));
+  }
   private find(x: number, y: number, touch: boolean): Node | null {
     const { x: cx, y: cy, s } = this.cam; const wx = (x - cx) / s; const wy = (y - cy) / s;
     const grow = this.grow(); const xy = this.g.xy;
@@ -185,7 +197,7 @@ export class Web {
   select(node: Node | null, move = true) {
     const { g } = this; const W = g.wordCount;
     this.state.fill(0); this.lit = []; this.selected = -1;
-    const lines: number[] = []; const reach: number[] = [];
+    const lines: number[] = []; const reach: number[] = this.reach = [];
     if (node) {
       const me = this.id(node); this.selected = me; reach.push(me);
       const tie = (i: number, tone: number) => { lines.push(...this.at(me), ...this.at(i), tone); this.state[i] = 1; this.lit.push(i); };
@@ -212,6 +224,8 @@ export class Web {
   }
 
   // ---- camera ----
+  /** Shows the chosen node and its threads again, after the space for them has changed. */
+  refit() { if (this.selected >= 0) this.fit(this.reach); }
   private fit(ids: Iterable<number>, max = 4) {
     let x0 = Infinity; let y0 = Infinity; let x1 = -Infinity; let y1 = -Infinity;
     for (const i of ids) { const [x, y] = this.at(i); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
@@ -227,6 +241,11 @@ export class Web {
     let r = 0; for (let i = this.g.wordCount * 2; i < this.g.xy.length; i += 2) r = Math.max(r, Math.hypot(this.g.xy[i], this.g.xy[i + 1]));
     // Psalm 119 reaches far out on one side only; frame the ring, not the spike.
     r = Math.min(r, 1400); this.frame(-r, -r, r, r, 14, 4, jump);
+  }
+  /** Brings a place on the screen to the middle, and nearer. */
+  private near(k: number, x: number, y: number) {
+    const f = this.free(); const s = Math.min(MAX_SCALE, this.cam.s * k); const q = s / this.cam.s;
+    this.fly({ s, x: (f.left + f.right) / 2 - (x - this.cam.x) * q, y: (f.top + f.bottom) / 2 - (y - this.cam.y) * q });
   }
   zoom(k: number, x?: number, y?: number) {
     const f = this.free(); const px = x ?? (f.left + f.right) / 2; const py = y ?? (f.top + f.bottom) / 2;
@@ -254,8 +273,8 @@ export class Web {
   // ---- input ----
   private listen() {
     const el = this.canvas; const down = new Map<number, { x: number; y: number }>();
-    let moved = 0; let pinch = 0;
-    el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); down.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (down.size === 1) moved = 0; pinch = 0; this.flight++; });
+    let moved = 0; let pinch = 0; let slack = 4; // a finger is never quite still
+    el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); down.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = down.size === 1 ? 0 : Infinity; slack = e.pointerType === 'mouse' ? 4 : 10; pinch = 0; this.flight++; });
     el.addEventListener('pointermove', (e) => {
       const p = down.get(e.pointerId);
       if (!p) {
@@ -263,7 +282,7 @@ export class Web {
         return;
       }
       const dx = e.clientX - p.x; const dy = e.clientY - p.y; moved += Math.hypot(dx, dy); p.x = e.clientX; p.y = e.clientY;
-      if (down.size === 1) { if (moved > 4) { this.cam.x += dx; this.cam.y += dy; el.style.cursor = 'grabbing'; this.onHover(null, 0, 0); this.draw(); } return; }
+      if (down.size === 1) { if (moved > slack) { this.cam.x += dx; this.cam.y += dy; el.style.cursor = 'grabbing'; this.onHover(null, 0, 0); this.draw(); } return; }
       const [a, b] = [...down.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
       this.cam.x += dx / 2; this.cam.y += dy / 2;
       if (pinch) this.zoom(d / pinch, (a.x + b.x) / 2, (a.y + b.y) / 2);
@@ -271,7 +290,10 @@ export class Web {
     });
     const up = (e: PointerEvent) => {
       const single = down.size === 1; down.delete(e.pointerId); pinch = 0;
-      if (e.type === 'pointerup' && single && moved <= 4) { this.onHover(null, 0, 0); this.onPick(this.find(e.clientX, e.clientY, e.pointerType !== 'mouse')); }
+      if (e.type === 'pointerup' && single && moved <= slack) {
+        this.onHover(null, 0, 0); if (e.pointerType === 'mouse') { this.onPick(this.find(e.clientX, e.clientY, false)); return; }
+        const hit = this.touch(e.clientX, e.clientY); if (typeof hit === 'number') this.near(hit, e.clientX, e.clientY); else this.onPick(hit);
+      }
     };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     el.addEventListener('pointerleave', () => this.onHover(null, 0, 0));
@@ -334,6 +356,7 @@ export class Web {
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); ctx.clearRect(0, 0, this.w, this.h);
     this.cols = Math.ceil(this.w / 6) + 1; const rows = Math.ceil(this.h / 6) + 1;
     if (this.taken.length !== this.cols * rows) this.taken = new Uint8Array(this.cols * rows); else this.taken.fill(0);
+    this.marks = [];
     this.paintMap();
     ctx.lineJoin = 'round'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
     const ui = lang === 'ja' ? '"Zen Kaku Gothic New", sans-serif' : '"Alegreya Sans", sans-serif';
@@ -341,7 +364,7 @@ export class Web {
       ctx.font = font; ctx.strokeStyle = this.css.ground; ctx.lineWidth = 3.5; ctx.fillStyle = color; ctx.strokeText(text, x, y); ctx.fillText(text, x, y);
     };
     const word = (i: number, must: boolean) => {
-      const x = g.xy[i * 2] * cam.s + cam.x; const y = g.xy[i * 2 + 1] * cam.s + cam.y;
+      let x = g.xy[i * 2] * cam.s + cam.x; const y = g.xy[i * 2 + 1] * cam.s + cam.y;
       if (x < -60 || y < -30 || x > this.w + 60 || y > this.h + 30) return;
       const r = this.size[i] * grow; const main = this.selected === i; const god = g.role(i) === 2;
       const px = main ? 24 : god ? Math.round(Math.min(30, Math.max(Math.min(17, 9 + cam.s * 22), r * 1.5))) : Math.round(Math.min(22, Math.max(must ? 14 : 11, r * 1.5)));
@@ -349,9 +372,13 @@ export class Web {
       const text = g.words.lemma[i]; const w = this.measure(font, text);
       const small = must || r > (god ? 7 : 13); const gloss = small ? g.gloss(i, lang) : ''; const gf = `${main ? 14 : 12}px ${ui}`;
       const gw = small ? this.measure(gf, gloss) : 0;
-      const top = y + Math.max(r, must ? 5 : 0) + 2; const h = px * 1.25 + (small ? 14 : 0); const bw = Math.max(w, gw);
+      let top = y + Math.max(r, must ? 5 : 0) + 2; const h = px * 1.25 + (small ? 14 : 0); const bw = Math.max(w, gw);
+      if (god && !focused && cam.s < 0.25) { // on a small screen the six names stand a little further apart than their dots
+        const [wx, wy] = this.at(i); x = cam.x + Math.sign(wx) * Math.max(Math.abs(wx) * cam.s, 27); top = cam.y + Math.sign(wy) * Math.max(Math.abs(wy) * cam.s, Math.abs(wy) > 100 ? 26 : 9) - px * 0.62;
+      }
       // All six names of God are always written.
       if (!this.claim(x - bw / 2 - 2, top, bw + 4, h) && !main && !god) return;
+      this.marks.push([i, x - bw / 2, top, bw, h]);
       write(text, font, x, top + px * 0.62, this.css.ink);
       if (small) write(gloss, gf, x, top + px * 1.25 + 6, this.css.muted);
     };
@@ -363,6 +390,7 @@ export class Web {
       const top = y + Math.max(this.size[i] * grow, must ? 3 : 0) + (main ? 7 : 2);
       const at = main ? Math.max(w / 2 + 8, Math.min(this.w - w / 2 - 8, x)) : x; // the chosen verse is always legible
       if (!this.claim(at - w / 2 - 2, top, w + 4, h) && !main) return;
+      this.marks.push([i, at - w / 2, top, w, h]);
       write(text, font, at, top + h / 2, must ? this.css.ink : this.css.muted);
     };
 

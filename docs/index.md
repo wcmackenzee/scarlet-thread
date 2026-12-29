@@ -12,6 +12,12 @@ Scarlet Thread shows every Hebrew, Aramaic and Greek word of the Bible, and ever
 
 There are four Bible versions: the King James Version, the Berean Standard Bible, the フリーダム・バイブル (a modern Japanese translation that its publisher calls a draft) and the 文語訳.
 
+## On a phone or tablet
+
+- **Move the web** with one finger, and spread or pinch two fingers to look closer or further away.
+- **Tap a dot or its name** to open it. Where the dots are too close together to tell apart, a tap moves closer instead.
+- **Pull the panel** by the bar along its top: up to read, or down to a strip that leaves the web free. This is how it works on a phone or a tablet held upright. Held sideways, the panel stands beside the web.
+
 ## Reading the web
 
 The Bible runs clockwise round the ring, from Genesis at the top. Each spoke is a chapter.

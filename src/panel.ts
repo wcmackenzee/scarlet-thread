@@ -1,5 +1,5 @@
 // The reading panel: a word with its verses, or a verse with its words.
-import { el, scripture } from './dom';
+import { ICONS, el, icon, scripture } from './dom';
 import type { Graph, Kin, Token } from './graph';
 import { STRINGS, VERSIONS, type Lang, type VersionId } from './i18n';
 import type { Node } from './web';
@@ -10,7 +10,7 @@ const PAGE = 30;
 export class Panel {
   private turn = 0; // guards against late loads after the reader has moved on
   private observer?: IntersectionObserver;
-  constructor(private g: Graph, private root: HTMLElement, private settings: Settings, private go: (n: Node | null) => void) {}
+  constructor(private g: Graph, private root: HTMLElement, private settings: Settings, private go: (n: Node | null) => void, private resize: (e: Event) => void) {}
 
   show(node: Node | null) {
     this.turn++; this.observer?.disconnect();
@@ -22,8 +22,9 @@ export class Panel {
   }
 
   private get s() { return STRINGS[this.settings.lang]; }
-  private tools(...extra: HTMLElement[]) {
-    return el('div.tools', {}, ...extra, el('span.grow'), el('button.icon', { type: 'button', title: this.s.close, 'aria-label': this.s.close, onclick: () => this.go(null) }, '×'));
+  /** `brief` stands in for the heading while only a strip of the sheet is showing. */
+  private tools(brief: HTMLElement, ...extra: HTMLElement[]) {
+    return el('div.tools', {}, el('button.handle', { type: 'button', title: this.s.resize, 'aria-label': this.s.resize, 'aria-expanded': String(document.body.dataset.sheet === 'full'), onclick: this.resize }), ...extra, brief, el('button.icon', { type: 'button', title: this.s.close, 'aria-label': this.s.close, onclick: () => this.go(null) }, icon(ICONS.close)));
   }
   private script(w: number) { return this.g.isGreek(w) ? { lang: 'grc', dir: 'ltr' } : { lang: 'he', dir: 'rtl' }; }
   private chip(w: number) {
@@ -88,7 +89,8 @@ export class Panel {
       this.list(list, only === '' ? [...verses] : [...verses].filter((v) => g.verseBook[v] === +only), w);
     };
     pick.onchange = fill; fill();
-    return [this.tools(), head, ...groups, details,
+    const brief = el('p.brief', { 'aria-hidden': 'true' }, el('span.lemma', this.script(w), g.words.lemma[w]), el('span', {}, g.gloss(w, lang)));
+    return [this.tools(brief), head, ...groups, details,
       el('section', {}, el('div.row', {}, el('h3', {}, s.verses), pick), strip, list)];
   }
 
@@ -141,12 +143,12 @@ export class Panel {
     const { g, s } = this; const { lang } = this.settings; const greek = g.verseBook[v] >= 39;
     const title = el('h2.ref', {}, g.verseLabel(v, lang)); const text = el('p.scripture', this.textLang()); void this.load(v, text, title);
     const words = el(`div.source.${greek ? 'greek' : 'hebrew'}`, { dir: greek ? 'ltr' : 'rtl' });
-    const step = (d: number, label: string, mark: string) => el('button.icon', { type: 'button', title: label, 'aria-label': label, disabled: v + d < 0 || v + d >= g.verseCount, onclick: () => this.go({ type: 'verse', index: v + d }) }, mark);
+    const step = (d: number, label: string, mark: string) => el('button.icon', { type: 'button', title: label, 'aria-label': label, disabled: v + d < 0 || v + d >= g.verseCount, onclick: () => this.go({ type: 'verse', index: v + d }) }, icon(mark));
     const turn = this.turn;
     g.source(g.verseBook[v]).then((book) => {
       if (turn === this.turn) words.append(...book[g.verseChapter[v] - 1][g.verseNumber[v] - 1].map((t) => this.token(t, greek)));
     }).catch(() => words.append(el('p.note', { dir: 'auto' }, s.failedPart)));
-    return [this.tools(step(-1, s.previous, '‹'), step(1, s.next, '›')), el('header', {}, title, text),
+    return [this.tools(el('p.brief', { 'aria-hidden': 'true' }, el('span.ref', {}, g.verseLabel(v, lang))), step(-1, s.previous, ICONS.previous), step(1, s.next, ICONS.next)), el('header.passage', {}, title, text),
       el('section', {}, el('h3', {}, s.source), el('p.note', {}, greek ? s.sourceNote.greek : s.sourceNote.hebrew), words)];
   }
 

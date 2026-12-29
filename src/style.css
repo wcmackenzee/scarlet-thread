@@ -1,6 +1,7 @@
 @import './theme.css';
 
 * { box-sizing: border-box; margin: 0; }
+:root { --bar: 64px; --side: 430px; --sheet: 50vh; }
 [hidden] { display: none !important; }
 html, body { height: 100%; overflow: hidden; }
 body { background: var(--ground); color: var(--ink); font: 17px/1.45 var(--ui); }
@@ -49,6 +50,8 @@ html:lang(ja) #legend { font-size: 13px; line-height: 1.6; }
 #legend details { padding: 10px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
 #legend summary { cursor: pointer; list-style: none; }
 #legend summary::-webkit-details-marker { display: none; }
+#legend .key { display: none; }
+#legend details[open] { max-height: calc(100vh - 160px); overflow: auto; }
 #legend ul { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0; list-style: none; }
 #legend li { display: flex; align-items: center; gap: 7px; }
 #legend i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--hebrew); }
@@ -59,20 +62,25 @@ html:lang(ja) #legend { font-size: 13px; line-height: 1.6; }
 #legend p { margin-top: 8px; color: var(--muted); }
 #legend .credits { font-size: 0.88em; }
 #legend a { color: inherit; }
-.reading #legend { max-width: min(700px, calc(100vw - 540px)); }
+.reading #legend { max-width: min(700px, calc(100vw - var(--side) - 110px)); }
 .reading #legend p { display: none; }
 #zoom { position: fixed; right: 18px; bottom: 16px; z-index: 2; display: grid; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.icon { width: 38px; height: 38px; font: 22px/1 var(--ui); border-radius: 8px; }
+.icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 8px; }
+.icon i { display: flex; }
 .icon:disabled { opacity: 0.35; cursor: default; }
-.reading #zoom { right: 448px; }
+.reading #zoom { right: calc(var(--side) + 18px); }
 
 #tip { position: fixed; z-index: 5; display: grid; gap: 1px; max-width: 320px; padding: 8px 12px; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px #0003; }
 #tip .lemma { font-size: 23px; font-weight: 400; line-height: 1.35; }
 #tip small { color: var(--muted); font-size: 14px; }
 
-#panel { position: fixed; top: 64px; right: 0; bottom: 0; z-index: 2; width: 430px; overflow: auto; overscroll-behavior: contain; padding: 0 22px 40px; background: var(--surface); border: 1px solid var(--line); border-width: 1px 0 0 1px; border-top-left-radius: 14px; }
+#panel { position: fixed; top: var(--bar); right: 0; bottom: 0; z-index: 2; width: var(--side); overflow: auto; overscroll-behavior: contain; padding: 0 22px 40px; background: var(--surface); border: 1px solid var(--line); border-width: 1px 0 0 1px; border-top-left-radius: 14px; }
 .tools { position: sticky; top: 0; z-index: 1; display: flex; margin: 0 -12px; padding: 8px 0 4px; background: var(--surface); }
-.grow { flex: 1; }
+.handle { display: none; }
+.brief { display: none; flex: 1; align-items: baseline; gap: 10px; min-width: 0; padding-left: 12px; white-space: nowrap; overflow: hidden; font-size: 1.15em; }
+.brief .lemma { font-size: 25px; line-height: 40px; }
+.brief .ref { font: 22px/40px var(--read); }
+.tools .icon:last-child { margin-left: auto; }
 #panel header.word { text-align: center; padding-bottom: 6px; }
 #panel h2.lemma { font-size: 54px; font-weight: 400; line-height: 1.35; }
 .gloss { font: 23px/1.35 var(--read); }
@@ -119,19 +127,73 @@ html:lang(ja) .token .sense:lang(ja) { font-size: 12.5px; }
 .source.hebrew .token:is(button) .lemma { color: var(--hebrew); }
 .source.greek .token:is(button) .lemma { color: var(--greek); }
 
-@media (max-width: 1080px) { .theme { padding: 0 9px; } .theme span { display: none; } }
-@media (max-width: 760px) {
-  #bar { flex-wrap: wrap; gap: 8px 12px; padding: 10px 12px; }
-  #bar h1 { font-size: 21px; }
-  .controls { gap: 5px; }
-  .check { gap: 4px; font-size: 13px; }
-  .search { order: 3; flex: 1 1 60%; }
-  .theme, .docs { order: 4; }
-  .switch button { padding: 0 8px; }
-  #bar select { padding: 0 2px 0 8px; }
-  #legend { left: 12px; right: 66px; bottom: 12px; max-width: none; }
-  #zoom { right: 12px; bottom: 12px; }
-  .reading #zoom, .reading #legend { display: none; }
-  #panel { top: 46%; width: 100%; border-width: 1px 0 0; border-radius: 14px 14px 0 0; padding: 0 18px 32px; }
-  #panel h2.lemma { font-size: 42px; }
+@media (max-width: 1080px) { #bar { gap: 12px; } .theme { padding: 0 9px; } .theme span { display: none; } }
+
+/* On a phone or tablet the web passes under the controls, so they need ground to stand on. */
+@media (pointer: coarse), (max-width: 640px) { #bar { background: var(--ground); pointer-events: auto; } }
+
+/* A short window, such as a phone on its side: the legend waits behind its name. */
+@media (max-height: 600px) {
+  :root { --side: min(430px, 46vw); }
+  #legend details:not([open]) .key { display: inline; }
+  #legend details:not([open]) ul { display: none; }
+  .reading #legend { display: none; }
 }
+@media (max-height: 500px) {
+  .reading #zoom { display: none; }
+  :root { --bar: 56px; }
+  #bar { padding: 6px 14px; gap: 8px; }
+}
+
+/* A phone, or a tablet held upright: the panel is a sheet over the lower part of the web. The same as SHEET in sheet.ts. */
+@media (max-width: 560px), (max-width: 1100px) and (orientation: portrait) {
+  #legend { left: 12px; right: 70px; bottom: 12px; max-width: none; width: fit-content; }
+  #zoom { right: 12px; bottom: 12px; }
+  .reading #legend { display: none; }
+  .reading #zoom { display: none; right: 12px; bottom: calc(var(--sheet) + 12px); }
+  .reading[data-sheet='peek'] #zoom { display: grid; }
+  #panel { top: auto; left: 0; width: 100%; height: var(--sheet); padding: 0 max(18px, 50vw - 340px) 32px; border-width: 1px 0 0; border-radius: 14px 14px 0 0; transition: height 0.24s ease-out; }
+  .dragging #panel { transition: none; overflow: hidden; }
+  .tools { flex-wrap: wrap; touch-action: none; cursor: grab; user-select: none; padding-top: 0; }
+  .handle { display: block; flex: 0 0 100%; height: 22px; cursor: inherit; }
+  .handle::before { content: ''; display: block; width: 40px; height: 4px; margin: auto; border-radius: 2px; background: var(--muted); opacity: 0.55; }
+  #panel h2.lemma { font-size: 42px; }
+  #panel header.word { margin-top: -36px; }
+  #panel:not(.scrolled) .tools { background: none; }
+  #panel.past .brief { display: flex; }
+  [data-sheet='peek'] #panel { overflow: hidden; }
+  [data-sheet='peek'] .brief { display: flex; }
+  [data-sheet='peek'] #panel header.word { margin-top: 0; }
+  [data-sheet='peek'] :is(header.word :is(h2, .gloss, .note), .passage h2) { display: none; }
+  [data-sheet='peek'] .scripture { margin-top: 0; }
+}
+@media (max-width: 800px) { #bar { gap: 8px; } #bar h1 { font-size: 21px; } }
+@media (max-width: 640px) {
+  #bar { flex-wrap: wrap; gap: 6px; padding: 8px 12px; }
+  #bar h1 { margin-right: auto; }
+  .controls { display: contents; }
+  .search { order: 2; flex: 1 1 50%; }
+  #bar select, .check { order: 3; }
+  .check { gap: 4px; font-size: 13px; }
+  .switch button { padding: 0 9px; }
+  #hits { width: calc(100vw - 24px); }
+}
+@media (max-width: 370px) { #bar { padding-inline: 8px; gap: 5px; } #bar h1 { font-size: 16px; } .docs { padding: 0 7px; } .switch button { padding: 0 5px; } }
+/* Large enough for a fingertip; and text of 16px, or an iPhone zooms in on the field. */
+@media (pointer: coarse) {
+  :root { --bar: 68px; }
+  .search input, #bar select, .row select, .switch, .docs, .theme { height: 44px; }
+  .search input, #bar select, .row select { font-size: 16px; }
+  .theme { min-width: 44px; justify-content: center; }
+  .icon { width: 44px; height: 44px; }
+  .chip { min-height: 44px; align-items: center; }
+  .token { padding: 6px 9px 8px; }
+  #hits { top: 50px; }
+  #hits li { min-height: 44px; align-items: center; }
+  #panel summary { padding: 9px 0; }
+  #panel details { margin-top: 15px; }
+  #legend summary { padding: 4px 0; }
+  #legend .credits { line-height: 2.2; }
+}
+@media (pointer: coarse) and (max-height: 500px) { :root { --bar: 56px; } }
+@media (prefers-reduced-motion: reduce) { #panel { transition: none !important; } }

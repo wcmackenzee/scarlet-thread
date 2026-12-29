@@ -88,4 +88,9 @@ html:lang(ja) h1 { font-size: 34px; }
   html:lang(ja) table { min-width: 600px; }
 }
 @media (max-width: 480px) { .where, .back { display: none; } html:lang(ja) h1 { font-size: 28px; } } /* the title leads back too */
+@media (pointer: coarse) {
+  #language, #theme, .back { min-width: 44px; height: 44px; line-height: 42px; text-align: center; }
+  .menu a { padding: 11px 12px; }
+  .menu summary { padding: 11px 12px; }
+}
 @media print { body > header, .menu, .sections, .near, .anchor { display: none; } .columns { display: block; } }
