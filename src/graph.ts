@@ -17,7 +17,7 @@ export interface WorldMap {
 export type Kin = { word: number; kind: 0 | 1 | 2 | 3 }; // septuagint, borrowed, aramaic, related
 export interface BookText { text: string[][]; merged?: Record<string, string> }
 export type Token = [form: string, gloss: string, ...words: number[]];
-export interface Entry { senses: { gloss: string; n: number; text: string }[]; more: number; ja?: string }
+export interface Entry { senses: { gloss: string; n: number; text: string; ja?: string; head?: string }[]; more: number; ja?: string }
 
 const cache = new Map<string, Promise<unknown>>();
 function json<T>(path: string): Promise<T> {

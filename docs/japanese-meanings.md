@@ -10,6 +10,7 @@ It is written for anyone who maintains the site, adds meanings, or reviews them.
 - Most are drafts written by an AI model (Claude). **No reader of Hebrew or Greek has reviewed them.**
 - Each draft is tested by computer against three Japanese Bibles: the 口語訳, the 文語訳 and the フリーダム・バイブル. The test asks whether any of them uses that wording in the verses where the word occurs.
 - The test is good at catching a meaning that belongs to a different word. It cannot judge nuance, and it often cannot confirm a right meaning either.
+- The longer dictionary entries are being translated too. So far 492 of 14,526 are done, those of the most used words. [They are drafts that no test covers](#the-dictionary-entries).
 - The site marks every draft as a draft, whether or not it passes. Where a meaning has several parts and only some pass, it names those. Parts with weaker evidence, from a related word, get a separate note that does not call them confirmed.
 
 ## Where a meaning comes from
@@ -250,6 +251,36 @@ What is left:
 
 About 455 of these are probably names, judging by the capital letter in their English meaning.
 
+## The dictionary entries
+
+Under **Dictionary entry**, the site shows what the lexicon says about a word. In Japanese it says 辞書の説明. The lexicon is in English, and its entries are being translated in order of use:
+
+| Entries | Words | Share of all word uses |
+| --- | ---: | ---: |
+| In Japanese: all 324 words used 200 times or more, and 168 others | 492 | 66.0% |
+| Still in English, with a note that says so | 14,034 | 34.0% |
+
+**These translations are drafts written by an AI model (Claude), and nobody has reviewed them.** The site says so above each one, and gives the English original below it. The test described on this page does not cover them.
+
+An entry is translated line by line, by `scripts/lib/entries.mjs`:
+
+1. The computer takes out the Bible references, the Hebrew and Greek words, and the names that have a Strong's number, and puts them back afterwards. They are never retyped. References get Japanese book names, and names the spelling used on the site.
+2. Lines with a fixed form, such as "son of: …", are translated by rules.
+3. Every other phrase is translated once, in `data/ja-entries.tsv`, and used wherever it occurs. There are 3,362 so far. A phrase that needs another translation for one word has a line of its own, with the number in front: `H0168:home`. There are 37 of these.
+
+An entry appears in Japanese only when every line of it is translated, so no entry mixes the two languages. The titles of reference works keep their usual abbreviations, such as "Cremer" and "MM, VGT".
+
+The computer checks that each phrase keeps all its references, names and source words, that no English is left in the Hebrew entries, and that every translation is still in use. After that, short phrases shared by unrelated words were read again, because one translation may not suit them all. Most of the 37 separate translations come from that. **None of this shows that a translation is right.**
+
+To translate more:
+
+1. `npm run ja:entries -- 100` lists the phrases still needed by the words used 100 times or more, with a number for each. `npm run ja:entries -- G0026,H7965` does the same for the words named.
+2. Write a file with a line for each: the number, a TAB, the Japanese. Keep `{1}`, `{2}` and so on, which stand for what the computer puts back.
+3. `npm run ja:entries -- --add FILE` checks the lines and adds them. `npm run ja:entries` shows how much is done.
+4. Run `npm run data` and `npm test`, and update the figures here.
+
+About 30,800 phrases are left.
+
 ## Questions for the next revision
 
 None of these is decided.
@@ -262,6 +293,7 @@ None of these is decided.
 6. **Meaning in context.** Should a word with several senses show the one that fits the verse?
 7. **Shared numbers.** Should an owner's entry name the exact word (H2617a) and not only the number?
 8. **The third Bible.** Should a part that only the フリーダム・バイブル confirms have a label of its own?
+9. **The dictionary entries.** What could check them, apart from a person who reads both languages?
 
 ## Where things are
 
@@ -270,11 +302,15 @@ None of these is decided.
 | `data/ja-glosses.tsv` | The drafts |
 | `data/ja-lexicon.json` | The owner's entries, imported with `npm run import:strongs` |
 | `data/ja-names.tsv` | Names set by hand, each with the verse it comes from |
+| `data/ja-entries.tsv` | The dictionary entries' phrases, with their Japanese |
 | `scripts/ja-worklist.mjs` | Lists words without a meaning, with evidence |
 | `scripts/lib/witness.mjs` | The test |
 | `scripts/lib/glosses.mjs` | Name matching, and reading the data files |
 | `scripts/build-data.mjs` | Chooses each word's meaning, runs the test and records the result |
+| `scripts/lib/entries.mjs` | Puts the dictionary entries into Japanese |
+| `scripts/ja-entries.mjs` | Lists the phrases still to translate, and adds translations |
 | `scripts/ja-accuracy.mjs` | Measures how far the test can be trusted |
 | `test/witness.test.mjs` | Checks that right meanings pass and wrong ones do not |
+| `test/entries.test.mjs` | Checks that the Japanese entries are complete |
 
 The source texts and their licences are listed in [Sources and rights](sources.md).

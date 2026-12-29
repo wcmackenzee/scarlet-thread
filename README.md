@@ -48,6 +48,14 @@ This shows that a translation chose that wording for that word. It does **not** 
 - `npm run data -- --list-unconfirmed` lists the drafts with no part that agrees, or that cannot be tested.
 - `npm run ja:accuracy` measures the test itself, with meanings that are wrong on purpose. `-- --with kougo,bungo` tests against those versions only.
 
+### The dictionary entries
+
+The longer entries come from an English lexicon. `data/ja-entries.tsv` has their phrases in Japanese, each translated once: **machine-drafted, not read through by a person**. An entry is shown in Japanese when all of it is translated, and otherwise in English with a note. So far that is 492 of 14,526, covering 66% of all word uses.
+
+- `npm run ja:entries` says how much is done. `-- 100` lists the phrases that words used 100 times or more still need, and `-- --add FILE` adds translations.
+
+[The method](docs/japanese-meanings.md#the-dictionary-entries) is described with the rest.
+
 ## Corrections to the sources
 
 The source files have errors, and these correct them. The build stops if a label, name, link or number no longer fits its source.

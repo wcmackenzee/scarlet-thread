@@ -8,6 +8,7 @@
     "fetch": "./scripts/fetch-sources.sh",
     "data": "node scripts/build-data.mjs",
     "ja:worklist": "node scripts/ja-worklist.mjs",
+    "ja:entries": "node scripts/ja-entries.mjs",
     "ja:accuracy": "node scripts/ja-accuracy.mjs",
     "import:strongs": "node scripts/import-strongs-db.mjs",
     "dev": "vite",

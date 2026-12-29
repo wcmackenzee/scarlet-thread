@@ -7,6 +7,13 @@ import type { Node } from './web';
 
 export interface Settings { lang: Lang; version: VersionId; furigana: boolean }
 const PAGE = 30;
+/** Senses that share one text of the dictionary, which is then shown once under all their headings.
+ *  Lines such as ": give/deliver" are the dictionary's codes for the sense, which the heading gives. */
+const sameText = <T extends { text: string }>(senses: T[]) => {
+  const groups = new Map<string, T[]>();
+  for (const sense of senses) { const text = sense.text.replace(/^(§\s*)?:.*\n?/gm, '').trim() || sense.text; groups.set(text, [...(groups.get(text) ?? []), sense]); }
+  return [...groups].map(([text, group]) => ({ group, text: group.length > 1 ? text : group[0].text }));
+};
 
 export class Panel {
   private turn = 0; // guards against late loads after the reader has moved on
@@ -80,13 +87,26 @@ export class Panel {
       if (!details.open || meaning.childElementCount) return;
       try {
         const entry = await g.entry(w);
-        if (entry.ja && lang === 'ja') meaning.append(el('p', { lang: 'ja' }, entry.ja));
-        else if (s.meaningNote) meaning.append(el('p.note', {}, s.meaningNote));
-        if (!(entry.ja && lang === 'ja')) for (const sense of entry.senses) {
-          const name = entry.senses.length > 1 && el('strong', {}, `${sense.gloss.split(':').pop()!.trim()} (${sense.n}) `);
-          meaning.append(sense.text ? el('p', { lang: 'en' }, name, sense.text) : el('p.note', {}, name, s.noEntry));
+        const more = entry.more > 0 && el('p.note', {}, s.moreSenses(entry.more));
+        const many = entry.senses.length > 1;
+        const english = () => sameText(entry.senses).map(({ group, text }) => {
+          const name = many && el('strong', {}, `${group.map((sense) => `${sense.gloss.split(':').pop()!.trim()} (${sense.n})`).join(', ')}${group.length > 1 ? '\n' : ' '}`);
+          return text ? el('p', { lang: 'en' }, name, text) : el('p.note', {}, name, s.noEntry);
+        });
+        if (lang === 'ja' && entry.ja) meaning.append(el('p', { lang: 'ja' }, entry.ja));
+        else if (!entry.senses.some((sense) => sense.text)) meaning.append(el('p.note', {}, s.noEntry));
+        else if (lang === 'ja' && entry.senses.every((sense) => sense.ja !== undefined)) {
+          meaning.append(el('p.note', {}, s.entryDraft), ...sameText(entry.senses).map(({ group, text }) => {
+            const name = many && el('strong', {}, `${group.map((sense) => `${sense.head}（${sense.n}）`).join('、')}${group.length > 1 ? '\n' : ' '}`);
+            return text ? el('p', { lang: 'ja' }, name, group[0].ja) : el('p.note', {}, name, s.noEntry);
+          }));
+          if (more) meaning.append(more);
+          meaning.append(el('details', {}, el('summary', {}, s.original), ...english()));
+        } else {
+          if (s.meaningNote) meaning.append(el('p.note', {}, s.meaningNote));
+          meaning.append(...english());
+          if (more) meaning.append(more);
         }
-        if (entry.more && !(entry.ja && lang === 'ja')) meaning.append(el('p.note', {}, s.moreSenses(entry.more)));
       } catch { meaning.replaceChildren(el('p.note', {}, s.failedPart)); }
     });
 

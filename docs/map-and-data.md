@@ -11,7 +11,7 @@ How the files behind the site are built, and how each word gets its place on the
 | `words.json`, `books.json` | labels, meanings, book names, verses per chapter, and where Hebrew Bibles number verses differently |
 | `source/<book>.json` | each verse's words in order, with their form and contextual meaning |
 | `text/<version>/<book>.json` | the four versions, on the KJV's verse numbering |
-| `lexicon/*.json` | dictionary entries |
+| `lexicon/*.json` | dictionary entries, in English and, where translated, in Japanese |
 
 Choices worth knowing:
 

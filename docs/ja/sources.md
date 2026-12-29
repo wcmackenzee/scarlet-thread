@@ -2,7 +2,7 @@
 
 > **翻訳について**：この日本語版は、AI（Claude）が英語版をもとに作成した下書きです。できるかぎり正確に訳していますが、日本語を母語とする人による確認はまだ受けていません。内容に食い違いがある場合は、[英語版](../sources.md)を優先してください。
 
-- 語の情報を付けたヘブライ語・ギリシャ語本文と辞書：[STEPBible.org](https://www.STEPBible.org)（Tyndale House Cambridge）、[CC BY 4.0](https://github.com/STEPBible/STEPBible-Data)。このサイト用に形式を変えています。出典の表示が必要で、サイトに表示しています。
+- 語の情報を付けたヘブライ語・ギリシャ語本文と辞書：[STEPBible.org](https://www.STEPBible.org)（Tyndale House Cambridge）、[CC BY 4.0](https://github.com/STEPBible/STEPBible-Data)。このサイト用に形式を変え、辞書の説明の一部をAI（Claude）が日本語に訳しています。この訳は、STEPBible.orgの確認を受けたものではありません。出典の表示が必要で、サイトに表示しています。
 - 場所：[OpenBible.info Bible Geocoding Data](https://github.com/openbibleinfo/Bible-Geocoding-Data)、[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。場所ごとに一つの地点に絞っています。出典の表示が必要で、サイトに表示しています。
 - 海岸線と湖：[Natural Earth](https://www.naturalearthdata.com)、パブリックドメイン。
 - フリーダム・バイブル：[eBible.org](https://ebible.org/details.php?id=jpnm)、パブリックドメイン、2026年12月19日版。eBible.orgはこの訳を草案とし、改善の提案を募っています。だれが、何をもとに、どのように訳したかは書かれていません。節の分け方は、同じeBible.orgが発行する英語訳World English Bibleと完全に一致し、空になっている五つの節まで同じです。そのため、この英語訳から訳された可能性があります。eBible.orgのファイルは予告なく変わるので、`data/freedom-bible.txt` に写しを置いています。

@@ -6,6 +6,7 @@ import { BOOKS, NT_START, byOsis } from './lib/books.mjs';
 import { DEV_ONLY, readTexts } from './lib/texts.mjs';
 import { HEBREW_SPELLINGS, consonants, hebrewName, readHebrewNumbers, readLexicon, readTokens, septuagintHebrew } from './lib/tagged.mjs';
 import { matchNames, readDrafts, readOwn, readTable } from './lib/glosses.mjs';
+import { ENTRY_FILE, japaneseEntries, readPhrases } from './lib/entries.mjs';
 import { WITNESSES, linkedWords, partsOf, witnesses } from './lib/witness.mjs';
 import { NAMES_OF_GOD, layout } from './lib/layout.mjs';
 import { readPlaces, whereUsed } from './lib/places.mjs';
@@ -238,14 +239,21 @@ write('books.json', BOOKS.map(({ osis, en, enShort, ja: j, jaShort }, b) => ({
   ...(hebrewNumbers.get(b)?.length && { hebrew: hebrewNumbers.get(b) }),
 })));
 
-// Definitions, in shards of 250 numbers.
+// Definitions, in shards of 250 numbers, with the Japanese of those that are wholly translated.
+const LISTED = 12; // senses shown
+const phrases = readPhrases(join(root, ENTRY_FILE));
+const entries = japaneseEntries(
+  nodes.map((n, i) => ({ id: n.id, gloss: n.gloss, ja: ja[i][0], count: n.count, senses: n.senses.slice(0, LISTED).map((s) => ({ gloss: s.gloss, text: s.definition })) })),
+  (tag) => (ja[index.get(lookup(tag)?.node)]?.[0] ?? '').split('・')[0], phrases,
+);
+if (entries.stale.length) throw new Error(`${ENTRY_FILE}: no entry has ${entries.stale.length} of its phrases: ${entries.stale.slice(0, 5).map((k) => `"${k}"`).join(', ')}`);
 const shards = {};
-nodes.forEach((n) => {
+nodes.forEach((n, i) => {
   const shard = `${n.id[0]}${Math.floor(+n.id.slice(1, 5) / 250)}`;
-  const note = own[n.id.replace(/[a-z]$/, '')];
+  const note = own[n.id.replace(/[a-z]$/, '')]; const said = entries.said[i];
   (shards[shard] ??= {})[n.id] = {
-    senses: n.senses.slice(0, 12).map((s) => ({ gloss: s.gloss, n: s.n, text: s.definition })),
-    more: Math.max(0, n.senses.length - 12),
+    senses: n.senses.slice(0, LISTED).map((s, k) => ({ gloss: s.gloss, n: s.n, text: s.definition, ...(said && { ja: said[k][1], head: said[k][0] }) })),
+    more: Math.max(0, n.senses.length - LISTED),
     ...(note && { ja: note.definition }),
   };
 });
@@ -273,6 +281,7 @@ console.log(`verses    ${total} (New Testament from ${chapterStart[NT_START][0]}
 console.log(`threads   ${links.length} word–verse; between words: ${kinds.join(', ')}`);
 console.log(`map       ${placed.report}`);
 console.log(`japanese  ${jaCount('own')} own, ${jaCount('agreeing') + jaCount('partly') + jaCount('draft')} drafts (${jaCount('agreeing')} agree with the Japanese Bibles, ${jaCount('partly')} in part; a linked word supports parts of ${supported.size}), ${jaCount('name')} names matched and ${jaCount('named')} set by hand, of ${nodes.filter((n) => n.name).length}; covers ${(jaTokens * 100).toFixed(1)}% of all occurrences`);
+console.log(`entries   ${entries.said.filter(Boolean).length} in Japanese; ${entries.missing.length} phrases to go`);
 console.log(`skipped   ${unknown.size} unknown tags ${[...unknown].slice(0, 10).join(' ')}`);
 for (const [id, missing] of Object.entries(report)) console.log(`${id.padEnd(9)} ${missing.length} blank verses${missing.length ? `: ${missing.join(' ')}` : ''}`);
 if (process.argv.includes('--list-unconfirmed')) {
