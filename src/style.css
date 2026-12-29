@@ -40,9 +40,9 @@ button { background: none; border: 0; cursor: pointer; }
 .switch button[lang='en'] { font-family: 'Alegreya Sans', sans-serif; font-size: 17px; }
 .switch button[lang='ja'] { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 14px; }
 .switch [aria-pressed='true'] { background: var(--ink); color: var(--surface); }
-.plain { height: 38px; padding: 0 10px; border-radius: 8px; white-space: nowrap; }
-.docs { flex: none; display: flex; align-items: center; height: 38px; padding: 0 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; text-decoration: none; color: inherit; white-space: nowrap; }
-.docs:hover, .plain:hover, .icon:hover:not(:disabled) { background: var(--sunk); }
+.docs, .theme { flex: none; display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; text-decoration: none; color: inherit; white-space: nowrap; }
+.theme i { display: flex; }
+.docs:hover, .theme:hover, .icon:hover:not(:disabled) { background: var(--sunk); }
 
 #legend { position: fixed; left: 18px; bottom: 16px; z-index: 2; max-width: 330px; font-size: 15px; line-height: 1.4; }
 html:lang(ja) #legend { font-size: 13px; line-height: 1.6; }
@@ -119,16 +119,16 @@ html:lang(ja) .token .sense:lang(ja) { font-size: 12.5px; }
 .source.hebrew .token:is(button) .lemma { color: var(--hebrew); }
 .source.greek .token:is(button) .lemma { color: var(--greek); }
 
-@media (max-width: 1080px) { .controls .plain { display: none; } #bar select { max-width: 130px; } }
+@media (max-width: 1080px) { .theme { padding: 0 9px; } .theme span { display: none; } }
 @media (max-width: 760px) {
   #bar { flex-wrap: wrap; gap: 8px 12px; padding: 10px 12px; }
   #bar h1 { font-size: 21px; }
-  .controls { gap: 6px; }
-  .check { font-size: 13px; }
+  .controls { gap: 5px; }
+  .check { gap: 4px; font-size: 13px; }
   .search { order: 3; flex: 1 1 60%; }
-  .docs { order: 4; }
-  .switch button { padding: 0 9px; }
-  #bar select { max-width: 86px; }
+  .theme, .docs { order: 4; }
+  .switch button { padding: 0 8px; }
+  #bar select { padding: 0 2px 0 8px; }
   #legend { left: 12px; right: 66px; bottom: 12px; max-width: none; }
   #zoom { right: 12px; bottom: 12px; }
   .reading #zoom, .reading #legend { display: none; }

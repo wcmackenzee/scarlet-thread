@@ -1,4 +1,5 @@
 // Draws the web with WebGL (nodes and threads) and a 2D canvas on top (labels).
+import { resting } from './ambient';
 import type { Graph } from './graph';
 import type { Lang } from './i18n';
 import { wordRadius } from './size';
@@ -36,7 +37,7 @@ void main() {
 }`;
 // A thread is a ribbon along a curve that bends towards the centre of the web.
 const THREAD_VS = `#version 300 es
-layout(location=0) in vec4 ends; layout(location=1) in float tone;
+layout(location=0) in vec4 ends; layout(location=1) in float tone; layout(location=2) in float weight;
 uniform vec2 view; uniform vec3 cam; uniform float steps, width, bend, drawn;
 uniform vec3 hebrew, greek, thread, kin; uniform float alpha;
 out vec4 color; out float side;
@@ -50,7 +51,7 @@ void main() {
   side = float(gl_VertexID % 2) * 2.0 - 1.0;
   p += n * side * (width * 0.5 + 0.5);
   gl_Position = vec4(p / view * vec2(2, -2) + vec2(-1, 1), 0, 1);
-  color = vec4(tone < 0.5 ? hebrew : tone < 1.5 ? greek : tone < 2.5 ? thread : kin, alpha);
+  color = vec4(tone < 0.5 ? hebrew : tone < 1.5 ? greek : tone < 2.5 ? thread : kin, alpha * weight);
 }`;
 const THREAD_FS = `#version 300 es
 precision highp float; in vec4 color; in float side; uniform float width; out vec4 o;
@@ -128,21 +129,18 @@ export class Web {
     buffer(2, 1, Float32Array.from(this.size, (_, i) => (i >= g.wordCount ? 2 : (g.isGreek(i) ? 1 : 0) + (g.role(i) === 1 ? 3 : 0))));
     this.stateBuf = buffer(3, 1, this.state);
 
-    // At rest, show the threads of words used a handful of times: they carry the local shape.
-    const ends: number[] = []; const tone: number[] = [];
-    for (let w = 0; w < g.wordCount; w++) {
-      const verses = g.versesOf(w);
-      if (verses.length < 2 || verses.length > 30) continue;
-      for (const v of verses) { ends.push(...this.at(w), ...this.at(g.wordCount + v)); tone.push(g.isGreek(w) ? 1 : 0); }
-    }
+    const { threads } = resting(g);
+    const ends = threads.flatMap((t) => [...this.at(t.word), ...this.at(g.wordCount + t.verse)]);
     const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
-    buffer(0, 4, new Float32Array(ends), 1); buffer(1, 1, new Float32Array(tone), 1);
-    this.ambient = { vao, n: tone.length };
+    buffer(0, 4, new Float32Array(ends), 1); buffer(1, 1, Float32Array.from(threads, (t) => (g.isGreek(t.word) ? 1 : 0)), 1);
+    buffer(2, 1, Float32Array.from(threads, (t) => t.weight), 1);
+    this.ambient = { vao, n: threads.length };
 
     const activeVao = gl.createVertexArray(); gl.bindVertexArray(activeVao);
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 20, 0); gl.vertexAttribDivisor(0, 1);
     gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 20, 16); gl.vertexAttribDivisor(1, 1);
+    gl.vertexAttrib1f(2, 1); // the threads of a chosen word or verse all weigh the same
     this.active = { vao: activeVao, buf, n: 0 };
     gl.bindVertexArray(null);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);

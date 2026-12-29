@@ -34,4 +34,5 @@ Things to keep in mind when reading the map:
 - Naming a place counts as being there, even if the event happens elsewhere.
 - Distances shrink away from Jerusalem, so Israel is drawn much larger than life.
 - Where there is no room, words move outwards to the nearest free land. About half of all words belong at the centre, so they spread well beyond Israel.
+- The faint lines seen while nothing is chosen are not a count. They show words found in 2 to 30 verses, and where a book is closely tied to a place, they are brightened or thinned so that each such tie can be seen. Without this, Daniel at Babylon would outshine all the rest. Choose a word to see all its threads, drawn alike.
 - Many places are uncertain. Each stands at the spot OpenBible.info rates highest. "Babylon" in 1 Peter and Revelation, which it reads as Rome, is kept at Babylon.

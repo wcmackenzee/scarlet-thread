@@ -8,6 +8,7 @@ import { Web, type Node } from './web';
 
 const $ = (id: string) => document.getElementById(id)!;
 const narrow = matchMedia('(max-width: 760px)');
+const snug = matchMedia('(max-width: 1080px)'); // no room for the full names of the versions
 const query = new URLSearchParams(location.search);
 
 // ---- settings ----
@@ -57,20 +58,24 @@ function setLanguage(next: Lang) {
 }
 const dark = () => (document.documentElement.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
 
+const SUN = '<circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>';
+const MOON = '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>';
+const icon = (shape: string) => { const i = el('i', { 'aria-hidden': 'true' }); i.innerHTML = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${shape}</svg>`; return i; };
+
 function drawBar() {
   const version = el('select', { 'aria-label': s.version, title: s.version, onchange: () => {
     settings.version = version.value as VersionId;
     localStorage.setItem(`version.${VERSIONS.find((v) => v.id === settings.version)!.lang}`, settings.version); drawBar(); refresh();
-  } }, ...[...VERSIONS].sort((a, b) => +(b.lang === settings.lang) - +(a.lang === settings.lang)).map((v) => el('option', { value: v.id, selected: v.id === settings.version, lang: v.lang }, v.name)));
+  } }, ...[...VERSIONS].sort((a, b) => +(b.lang === settings.lang) - +(a.lang === settings.lang)).map((v) => el('option', { value: v.id, selected: v.id === settings.version, lang: v.lang, title: v.name }, snug.matches ? v.short : v.name)));
   const langs = el('div.switch', { role: 'group', 'aria-label': s.language }, ...(['en', 'ja'] as const).map((l) =>
     el('button', { type: 'button', lang: l, 'aria-pressed': String(l === settings.lang), onclick: () => setLanguage(l) }, l === 'en' ? 'English' : '日本語')));
-  const theme = el('button.plain', { type: 'button', onclick: () => {
+  const theme = el('button.theme', { type: 'button', title: dark() ? s.toLight : s.toDark, 'aria-label': dark() ? s.toLight : s.toDark, onclick: () => {
     const next = dark() ? 'light' : 'dark'; document.documentElement.dataset.theme = next; localStorage.setItem('theme', next); web?.readColors(); drawBar();
-  } }, dark() ? s.light : s.dark);
+  } }, icon(dark() ? SUN : MOON), el('span', {}, dark() ? s.light : s.dark));
   const kana = settings.version === 'kougo' && el('label.check', {}, el('input', { type: 'checkbox', checked: settings.furigana, onchange: (e: Event) => {
     settings.furigana = (e.target as HTMLInputElement).checked; localStorage.setItem('furigana', settings.furigana ? 'on' : 'off'); refresh();
   } }), s.furigana);
-  $('bar').replaceChildren(el('h1', {}, el('a', { href: location.pathname, onclick: (e: Event) => { e.preventDefault(); if (graph) { go(null); web.whole(); } } }, s.title)), searchBox(), el('div.controls', {}, version, kana, langs, theme), el('a.docs', { href: settings.lang === 'ja' ? 'docs/ja/' : 'docs/', title: s.docsNote }, s.docs));
+  $('bar').replaceChildren(el('h1', {}, el('a', { href: location.pathname, onclick: (e: Event) => { e.preventDefault(); if (graph) { go(null); web.whole(); } } }, s.title)), searchBox(), el('div.controls', {}, version, kana, langs), theme, el('a.docs', { href: settings.lang === 'ja' ? 'docs/ja/' : 'docs/', title: s.docsNote }, s.docs));
 }
 
 function searchBox() {
@@ -131,7 +136,7 @@ function hover(node: Node | null, x: number, y: number) {
 }
 
 // ---- start ----
-applyLanguage(); $('status').textContent = s.loading;
+applyLanguage(); $('status').textContent = s.loading; snug.addEventListener('change', drawBar);
 try {
   const fonts = ['16px "Gentium Plus"', '16px "Noto Serif Hebrew"', '500 14px "Alegreya Sans"'].map((f, i) => document.fonts.load(f, ['λόγος', 'דָּבָר', 'John'][i]));
   [graph] = await Promise.all([Graph.load(), Promise.allSettled(fonts)]);
