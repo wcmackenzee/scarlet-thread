@@ -34,6 +34,12 @@ button { background: none; border: 0; cursor: pointer; }
 #hits .num { color: var(--muted); font-size: 14px; white-space: nowrap; }
 .controls { display: flex; align-items: center; gap: 10px; margin-left: auto; }
 #bar select { width: auto; max-width: 270px; padding-right: 6px; }
+.pick { position: relative; flex: none; display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 8px 0 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; white-space: nowrap; }
+.pick i { display: flex; color: var(--muted); }
+.pick svg { width: 15px; height: 15px; }
+#bar .pick select { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; opacity: 0; cursor: pointer; }
+.pick:hover { background: var(--sunk); }
+.pick:focus-within { outline: 2px solid var(--hebrew); outline-offset: 2px; }
 .check { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .check input { accent-color: var(--hebrew); }
 .switch { display: flex; height: 38px; padding: 3px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
@@ -173,7 +179,7 @@ html:lang(ja) .token .sense:lang(ja) { font-size: 12.5px; }
   #bar h1 { margin-right: auto; }
   .controls { display: contents; }
   .search { order: 2; flex: 1 1 50%; }
-  #bar select, .check { order: 3; }
+  .pick, .check { order: 3; }
   .check { gap: 4px; font-size: 13px; }
   .switch button { padding: 0 9px; }
   #hits { width: calc(100vw - 24px); }
@@ -182,7 +188,7 @@ html:lang(ja) .token .sense:lang(ja) { font-size: 12.5px; }
 /* Large enough for a fingertip; and text of 16px, or an iPhone zooms in on the field. */
 @media (pointer: coarse) {
   :root { --bar: 68px; }
-  .search input, #bar select, .row select, .switch, .docs, .theme { height: 44px; }
+  .search input, #bar select, .row select, .switch, .docs, .theme, .pick { height: 44px; }
   .search input, #bar select, .row select { font-size: 16px; }
   .theme { min-width: 44px; justify-content: center; }
   .icon { width: 44px; height: 44px; }

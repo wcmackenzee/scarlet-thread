@@ -68,7 +68,10 @@ function drawBar() {
   const version = el('select', { 'aria-label': s.version, title: s.version, onchange: () => {
     settings.version = version.value as VersionId;
     localStorage.setItem(`version.${VERSIONS.find((v) => v.id === settings.version)!.lang}`, settings.version); drawBar(); refresh();
-  } }, ...[...VERSIONS].sort((a, b) => +(b.lang === settings.lang) - +(a.lang === settings.lang)).map((v) => el('option', { value: v.id, selected: v.id === settings.version, lang: v.lang, title: v.name }, snug.matches ? v.short : v.name)));
+  } }, ...[...VERSIONS].sort((a, b) => +(b.lang === settings.lang) - +(a.lang === settings.lang)).map((v) => el('option', { value: v.id, selected: v.id === settings.version, lang: v.lang }, v.name)));
+  // Where room is short the menu still lists full names, but the closed control shows the short one: the real menu lies unseen over it.
+  const chosen = VERSIONS.find((v) => v.id === settings.version)!;
+  const pick = snug.matches ? el('span.pick', {}, el('span', { lang: chosen.lang, 'aria-hidden': 'true' }, chosen.short), icon(ICONS.down), version) : version;
   const langs = el('div.switch', { role: 'group', 'aria-label': s.language }, ...(['en', 'ja'] as const).map((l) =>
     el('button', { type: 'button', lang: l, 'aria-pressed': String(l === settings.lang), 'aria-label': l === 'en' ? 'English' : '日本語', onclick: () => setLanguage(l) }, l === 'en' ? (slim.matches ? 'EN' : 'English') : '日本語')));
   const theme = el('button.theme', { type: 'button', title: dark() ? s.toLight : s.toDark, 'aria-label': dark() ? s.toLight : s.toDark, onclick: () => {
@@ -77,7 +80,7 @@ function drawBar() {
   const kana = settings.version === 'kougo' && el('label.check', {}, el('input', { type: 'checkbox', checked: settings.furigana, onchange: (e: Event) => {
     settings.furigana = (e.target as HTMLInputElement).checked; localStorage.setItem('furigana', settings.furigana ? 'on' : 'off'); refresh();
   } }), s.furigana);
-  $('bar').replaceChildren(el('h1', {}, el('a', { href: location.pathname, onclick: (e: Event) => { e.preventDefault(); if (graph) { go(null); web.whole(); } } }, s.title)), searchBox(), el('div.controls', {}, version, kana, langs), theme, el('a.docs', { href: settings.lang === 'ja' ? 'docs/ja/' : 'docs/', title: s.docsNote }, s.docs));
+  $('bar').replaceChildren(el('h1', {}, el('a', { href: location.pathname, onclick: (e: Event) => { e.preventDefault(); if (graph) { go(null); web.whole(); } } }, s.title)), searchBox(), el('div.controls', {}, pick, kana, langs), theme, el('a.docs', { href: settings.lang === 'ja' ? 'docs/ja/' : 'docs/', title: s.docsNote }, s.docs));
 }
 
 let fitHits = () => {}; visualViewport?.addEventListener('resize', () => fitHits());
