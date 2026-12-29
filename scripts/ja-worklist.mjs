@@ -1,6 +1,7 @@
 // Lists words with no Japanese meaning, most used first, with what the two Japanese Bibles say in
 // their verses. For whoever writes the meanings: npm run ja:worklist -- <least uses> <most uses>
 // Each line: number, word, English senses, uses | Kougo-yaku terms with the verses they appear in | Bungo-yaku terms.
+// Words that share a Strong's number end with "not:" and the others under it, whose senses do not belong here.
 import { read, readBuilt } from './lib/built.mjs';
 import { plainText } from './lib/witness.mjs';
 
@@ -24,5 +25,7 @@ const senses = (id) => {
   const file = `lexicon/${id[0]}${Math.floor(+id.slice(1, 5) / 250)}.json`; if (!shards.has(file)) shards.set(file, read(file));
   return [...new Set(shards.get(file)[id].senses.map((s) => s.gloss.replace(/^.*?: ?/, '').trim() || s.gloss))].slice(0, 5).join('; ');
 };
+const sharing = new Map(); words.id.forEach((id, i) => { const k = id.slice(0, 5); sharing.set(k, [...(sharing.get(k) ?? []), i]); });
+const others = (id) => { const list = sharing.get(id.slice(0, 5)).filter((i) => words.id[i] !== id); return list.length ? ` | not: ${list.map((i) => `${words.id[i]} ${words.gloss[i]}`).join(', ')}` : ''; };
 words.id.map((id, i) => ({ id, i, n: uses[i] })).filter(({ i, n }) => !words.ja[i] && n >= least && n <= most).sort((a, b) => b.n - a.n)
-  .forEach(({ id, i, n }) => console.log([id, words.lemma[i], [words.gloss[i], senses(id)].filter((x, k, l) => l.indexOf(x) === k).join(' = '), n, `| ${top(i, 0, 4)} | ${top(i, 1, 2)}`].join(' ')));
+  .forEach(({ id, i, n }) => console.log([id, words.lemma[i], [words.gloss[i], senses(id)].filter((x, k, l) => l.indexOf(x) === k).join(' = '), n, `| ${top(i, 0, 4)} | ${top(i, 1, 2)}${others(id)}`].join(' ')));

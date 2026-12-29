@@ -43,10 +43,16 @@ const holds = (text, parts) => parts.every((x) => text.includes(x));
  */
 export function witnesses(texts, versesOf, wordsOf) {
   const memo = new Map();
+  // Which verses have each character, so that only those with a stem's rarest one need reading.
+  const having = texts.map((list) => {
+    const at = new Map(); list.forEach((text, v) => { for (const c of new Set(text.split(''))) { const l = at.get(c); if (l) l.push(v); else at.set(c, [v]); } });
+    return at;
+  });
+  const reading = (t, parts) => parts.join('').split('').map((c) => having[t].get(c) ?? []).reduce((a, b) => (b.length < a.length ? b : a));
   /** The verses of one version that hold any of the stems. */
   const holding = (t, list) => {
     const k = `${t} ${list.map((x) => x.join(' ')).join('|')}`;
-    if (!memo.has(k)) memo.set(k, new Set(texts[t].flatMap((x, v) => (list.some((parts) => holds(x, parts)) ? [v] : []))));
+    if (!memo.has(k)) memo.set(k, new Set(list.flatMap((parts) => reading(t, parts).filter((v) => holds(texts[t][v], parts)))));
     return memo.get(k);
   };
   const often = (hits, of, chance) => of > 0 && hits / of >= 0.15 && surprise(hits, of, chance) >= 1.3;
