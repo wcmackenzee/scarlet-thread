@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BOOKS, NT_START } from './lib/books.mjs';
 import { readTexts } from './lib/texts.mjs';
-import { consonants, readLexicon, readTokens, septuagintHebrew } from './lib/tagged.mjs';
+import { HEBREW_SPELLINGS, consonants, hebrewName, readLexicon, readTokens, septuagintHebrew } from './lib/tagged.mjs';
 import { matchNames, readDrafts, readOwn } from './lib/glosses.mjs';
 import { layout } from './lib/layout.mjs';
 
@@ -94,31 +94,46 @@ const relate = (a, b, kind) => {
   const k = `${Math.min(a, b)},${Math.max(a, b)}`;
   if (!relations.has(k) || relations.get(k) > kind) relations.set(k, kind);
 };
-// The lexicon names Hebrew words by spelling. Match the full pointing first. Failing that (it is
-// often pointed differently, or not at all) match consonants, but only for words of three letters
-// or more where one candidate is at least four times as common as any other.
-const byLemma = new Map([['פָּנִים', index.get('H6440')]]); // listed under its singular
-const byConsonants = new Map();
+// The lexicon names Hebrew words by spelling, not number. Try in turn: a listed exception; the
+// full pointing; the pointing without its optional vowel letters; the consonants alone, for words
+// of three letters or more. Past the full pointing, a spelling several words share counts only if
+// one of them is at least four times as common as any other.
+const byLemma = new Map(); const byVowels = new Map(); const byConsonants = new Map(); const byName = new Map();
+const add = (map, key, i) => map.set(key, (map.get(key) ?? new Set()).add(i));
+const vowels = (w) => w.replace(/\u05d5\u05b9|\u05b9\u05d5/g, '\u05b9').replace(/\u05d5\u05bc/g, '\u05bb').replace(/([\u05b4\u05b5])\u05d9/g, '$1').normalize('NFC');
 nodes.forEach((n, i) => {
   if (n.greek) return;
-  for (const lemma of new Set(n.senses.map((s) => s.lemma))) {
+  for (const lemma of new Set(n.senses.flatMap((s) => s.lemma.split(/,\s*/)))) {
     const seen = byLemma.get(lemma);
     if (seen === undefined || nodes[seen].count < n.count) byLemma.set(lemma, i);
-    const bare = consonants(lemma);
-    byConsonants.set(bare, (byConsonants.get(bare) ?? new Set()).add(i));
+    add(byVowels, vowels(lemma), i); add(byConsonants, consonants(lemma), i);
+    if (n.name) add(byName, lemma, i);
   }
 });
-const hebrewWord = (spelling) => {
-  const exact = /[\u05b0-\u05bb]/.test(spelling) ? byLemma.get(spelling) : undefined;
-  const bare = consonants(spelling);
-  if (exact !== undefined || bare.replace(/[\u05c1\u05c2]/g, '').length < 3) return exact;
-  const [first, second] = [...(byConsonants.get(bare) ?? [])].sort((x, y) => nodes[y].count - nodes[x].count);
+const clear = (found) => {
+  const [first, second] = [...(found ?? [])].sort((x, y) => nodes[y].count - nodes[x].count);
   return second === undefined || nodes[first].count >= 4 * nodes[second].count ? first : undefined;
 };
+const hebrewWord = (spelling, greek) => {
+  const listed = HEBREW_SPELLINGS[`${greek.normalize('NFC')} ${spelling}`] ?? HEBREW_SPELLINGS[spelling];
+  if (listed) return index.get(listed);
+  const pointed = /[\u05b0-\u05bb]/.test(spelling);
+  const exact = pointed ? byLemma.get(spelling) ?? clear(byVowels.get(vowels(spelling))) : undefined;
+  const bare = consonants(spelling);
+  if (exact !== undefined || bare.replace(/[\u05c1\u05c2]/g, '').length < 3) return exact;
+  const found = [...(byConsonants.get(bare) ?? [])];
+  // An unpointed spelling is a verb's root.
+  const verbs = found.filter((i) => !nodes[i].aramaic && nodes[i].senses[0].kind === 'H:V');
+  const top = Math.max(...found.map((i) => nodes[i].count));
+  return clear(found) ?? (!pointed && verbs.some((i) => nodes[i].count * 5 >= top) ? clear(verbs) : undefined);
+};
 nodes.forEach((n, i) => {
+  const pointed = n.senses.some((s) => /Greek of/.test(s.relation) && lookup(s.target)?.node.startsWith('H'));
   for (const s of n.senses) {
-    if (n.greek) for (const w of septuagintHebrew(s.html)) relate(i, hebrewWord(w), KIND.septuagint);
+    if (n.greek) for (const w of septuagintHebrew(s.html)) relate(i, hebrewWord(w, n.lemma), KIND.septuagint);
     const target = s.target && lookup(s.target);
+    // A Greek name the lexicon does not point to a Hebrew one, though its entry gives the Hebrew.
+    if (n.greek && !pointed) for (const w of hebrewName(s)) relate(i, clear(byName.get(w)), KIND.borrowed);
     if (!target) continue;
     const j = index.get(target.node);
     if (j === undefined) continue;

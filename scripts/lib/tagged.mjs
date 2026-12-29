@@ -75,12 +75,35 @@ export function readLexicon(raw) {
   return entries;
 }
 
+const hebrewIn = (text) => [...new Set((text.match(/[\u05b0-\u05ea\u0591-\u05af]{2,}/g) ?? []).map(plainHebrew))];
+
 /** Hebrew words that a Greek entry says it stands for in the Septuagint. */
 export function septuagintHebrew(html) {
-  const note = /\[\s*in LXX([\s\S]*?)\]/.exec(html);
-  if (!note) return [];
-  const words = note[1].replace(/<[^>]*>/g, '').match(/[\u05b0-\u05ea\u0591-\u05af]{2,}/g) ?? [];
-  return [...new Set(words.map(plainHebrew))];
+  // "[in LXX chiefly for …]", "[frequently in LXX, and nearly always for …]", "[As equiv. in LXX for …]";
+  // but not notes on what other Greek versions have, or on what the Septuagint does not.
+  const note = /[[(](?!\s*(?:not|in (?:Aq|Sm|Al|Gr)\b))[^[\]()]{0,30}?\b[iínr]+n\s+LXX([^\]]*)\]/i.exec(html.replace(/<[^>]*>/g, ''));
+  return note ? hebrewIn(note[1]) : [];
 }
+/** The Hebrew a Greek name is said to carry over: "(Heb. יַעֲקֹב)". Notes that only compare ("cf. Heb.") do not count. */
+export function hebrewName({ kind, html }) {
+  if (!kind.startsWith('N:')) return [];
+  const note = /\((?:[^()]*;\s*)?Heb\.?,?\s*([\u0591-\u05ea][\u0591-\u05ea \u05be]*)/.exec(html.replace(/<[^>]*>/g, ''));
+  return note ? [plainHebrew(note[1]).trim()] : [];
+}
+/** Spellings in the Greek lexicon's notes that no rule resolves: misprints, plurals and inflected forms. */
+export const HEBREW_SPELLINGS = Object.fromEntries(Object.entries({
+  'פָּנִים': 'H6440', 'מַיִם': 'H4325', 'לַיִל': 'H3915', 'מֵת': 'H4191', 'מִן': 'H4480a',
+  'כָּבַד': 'H3513', 'צָדַק': 'H6663', 'סֶפֶר': 'H5612a', 'נֶצַח': 'H5331', 'רָשׁ': 'H7326',
+  'ענה': 'H6030b', 'רעה': 'H7462b', 'שׁבר': 'H7666', 'מוּל': 'H4135a', 'עוּר': 'H5782', 'תְּאֵן': 'H8384',
+  'מְצוּלָה': 'H4688', 'חֵיל': 'H2428a', 'צוּף': 'H6688', 'κωφός חָרָשׁ': 'H2795',
+  // Misprints, with the word meant
+  'מַשֶׂה': 'H4639', // מַעֲשֶׂה
+  'פִּפְאֶרֶת': 'H8597', // תִּפְאֶרֶת
+  'יָתִיד': 'H3173', // יָחִיד
+  'אָהוֹת': 'H0269', // אָחוֹת
+  'חֲלֹם': 'H1988', // הֲלֹם
+  'δύναμις צָבָה': 'H6635b', // צָבָא
+}).map(([spelling, id]) => [plainHebrew(spelling), id]));
+
 /** Consonants only, keeping the dot that tells shin from sin. */
 export const consonants = (s) => s.normalize('NFD').replace(/[\u0591-\u05c0\u05c3-\u05c7]/g, '');

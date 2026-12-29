@@ -43,8 +43,8 @@ test('word counts agree with published concordance figures', () => {
   assert.equal(counts[w('G0026')], 116); // ἀγάπη
   const lord = counts[w('H3068')]; assert.ok(lord > 6400 && lord < 6900, `YHWH ${lord}`); // about 6,520–6,830 by edition
 });
+const joined = (a, b) => { for (let i = 0; i < rel.length; i += 3) if ((rel[i] === w(a) && rel[i + 1] === w(b)) || (rel[i] === w(b) && rel[i + 1] === w(a))) return true; return false; };
 test('Greek and Hebrew counterparts are joined', () => {
-  const joined = (a, b) => { for (let i = 0; i < rel.length; i += 3) if ((rel[i] === w(a) && rel[i + 1] === w(b)) || (rel[i] === w(b) && rel[i + 1] === w(a))) return true; return false; };
   assert.ok(joined('G0026', 'H0160'), 'ἀγάπη – אַהֲבָה'); assert.ok(joined('G0025', 'H0157'), 'ἀγαπάω – אָהֵב'); assert.ok(joined('G0086', 'H7585'), 'ᾅδης – שְׁאוֹל'); assert.ok(joined('G0002', 'H0175'), 'Ἀαρών – אַהֲרֹן');
 });
 test('nodes do not sit on top of each other', () => {
@@ -65,4 +65,15 @@ test('versions line up on well-known verses', () => {
   assert.match(t('kjv', 'Ps', 23, 1), /The LORD is my shepherd/); assert.match(t('kougo', 'Ps', 23, 1), /主はわたしの牧者/);
   assert.match(t('kougo', 'Exod', 22, 3), /日がのぼって/); assert.match(t('kougo', '2Cor', 13, 14), /聖霊の交わり/);
   assert.match(t('bungo', '2Cor', 13, 14), /聖靈の交感/); assert.match(t('kougo', '3John', 1, 14), /平安/); assert.match(t('kougo', 'Rev', 13, 1), /海の砂の上に立った/);
+});
+test('counterparts are found however the lexicon words its note or spells the Hebrew', () => {
+  for (const [greek, hebrew, why] of [
+    ['G1242', 'H1285', 'covenant: "frequently in LXX"'], ['G0080', 'H0251', 'brother: "[In LXX (Hort …), for"'],
+    ['G5204', 'H4325', 'water: listed under another form'], ['G4100', 'H0539', 'believe: a bare verb root'],
+    ['G2098', 'H1309', 'gospel: an extra vowel letter'], ['G0079', 'H0269', 'sister: a misprint'],
+    ['G2384', 'H3290', 'Jacob: only "(Heb. …)"'],
+  ]) assert.ok(joined(greek, hebrew), why);
+});
+test('names are paired with names, not with words spelled alike', () => {
+  assert.ok(!joined('G0451', 'H2583'), 'Anna is not "to camp"'); assert.ok(!joined('G2197', 'H2140'), 'Zechariah is not Zaccai');
 });
