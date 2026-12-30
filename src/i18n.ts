@@ -1,9 +1,10 @@
 export type Lang = 'en' | 'ja';
-export type VersionId = 'kjv' | 'bsb' | 'freedom' | 'bungo' | 'kougo';
+export type VersionId = 'kjv' | 'bsb' | 'fbv' | 'freedom' | 'bungo' | 'kougo';
 
 export const VERSIONS: { id: VersionId; lang: Lang; name: string; short: string }[] = [
   { id: 'kjv', lang: 'en', name: 'King James Version', short: 'KJV' },
   { id: 'bsb', lang: 'en', name: 'Berean Standard Bible', short: 'BSB' },
+  { id: 'fbv', lang: 'en', name: 'Free Bible Version', short: 'FBV' },
   { id: 'freedom', lang: 'ja', name: 'フリーダム・バイブル（草案）', short: 'フリーダム' },
   { id: 'bungo', lang: 'ja', name: '文語訳聖書', short: '文語訳' },
   // Only `npm run dev` offers the Kougo-yaku: see DEV_ONLY in scripts/lib/texts.mjs.
@@ -53,6 +54,7 @@ const en = {
   draft: '', draftAgrees: '', draftPart: (_: string) => '', draftLinked: (_: string) => '', nameMatch: '', nameSet: '', untranslated: '',
   credits: 'Word data: STEPBible.org, Tyndale House Cambridge (CC BY 4.0)',
   placeCredits: 'Places: OpenBible.info (CC BY 4.0)',
+  fbvCredits: 'Free Bible Version: © 2018 Dr. Jonathan Gallagher (CC BY-SA 4.0)',
 };
 type Strings = typeof en;
 
@@ -107,5 +109,6 @@ const ja: Strings = {
   untranslated: '日本語の訳語はまだありません。',
   credits: '原語データ：STEPBible.org（Tyndale House Cambridge、CC BY 4.0）',
   placeCredits: '地名データ：OpenBible.info（CC BY 4.0）',
+  fbvCredits: 'Free Bible Version：© 2018 Dr. Jonathan Gallagher（CC BY-SA 4.0）',
 };
 export const STRINGS: Record<Lang, Strings> = { en, ja };

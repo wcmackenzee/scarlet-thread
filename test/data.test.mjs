@@ -54,14 +54,14 @@ test('nodes do not sit on top of each other', () => {
   const seen = new Set(); for (let i = 0; i < xy.length; i += 2) seen.add(`${xy[i]},${xy[i + 1]}`);
   assert.ok(seen.size > (W + V) * 0.999, `${W + V - seen.size} share a place`);
 });
-for (const id of ['kjv', 'bsb', 'freedom', 'bungo', 'kougo']) test(`${id} fits the verse grid, with only known blanks`, () => {
+for (const id of ['kjv', 'bsb', 'fbv', 'freedom', 'bungo', 'kougo']) test(`${id} fits the verse grid, with only known blanks`, () => {
   const blanks = [];
   for (const b of books) {
     const { text } = readBook(id, b.id);
     assert.deepEqual(text.map((c) => c.length), b.chapters, b.id);
     text.forEach((c, i) => c.forEach((t, j) => { if (!t) blanks.push(`${b.id}.${i + 1}.${j + 1}`); assert.doesNotMatch(t, /osisID|\\|undefined/); }));
   }
-  assert.equal(blanks.length, { kjv: 0, bsb: 16, freedom: 4, bungo: 15, kougo: 0 }[id], blanks.join(' '));
+  assert.equal(blanks.length, { kjv: 0, bsb: 16, fbv: 16, freedom: 4, bungo: 15, kougo: 0 }[id], blanks.join(' '));
 });
 test('versions for development only are kept apart from the site', () => {
   for (const id of DEV_ONLY) assert.ok(!existsSync(new URL(`../public/data/text/${id}`, import.meta.url)), id);
@@ -81,7 +81,13 @@ test('the English texts are the publishers\', free of the slips found in other c
   assert.match(text('kjv', 'John', 21, 11), /an hundred and fifty and three/); assert.equal(text('kjv', 'Ezek', 17, 24).match(/have dried up the green tree/g).length, 1);
   assert.match(text('kjv', 'Col', 3, 17), /^And whatsoever/); assert.match(text('kjv', '1Cor', 4, 17), /every where in every church/); assert.match(text('kjv', 'Ps', 3, 1), /^<A Psalm of David/);
   assert.match(text('bsb', 'Num', 1, 32), /Ephraim/); assert.match(text('bsb', 'Num', 1, 33), /40,500/); assert.match(text('bsb', '1Chr', 5, 6), /Beerah/); assert.match(text('bsb', '1Chr', 4, 21), /linen workers/); assert.match(text('bsb', 'Neh', 11, 14), /Zabdiel/);
-  for (const id of ['kjv', 'bsb']) for (const b of books) for (const t of readBook(id, b.id).text.flat()) assert.doesNotMatch(t, /[[\]¶{}]|^.+</, `${id} ${b.id}`);
+  for (const id of ['kjv', 'bsb', 'fbv']) for (const b of books) for (const t of readBook(id, b.id).text.flat()) assert.doesNotMatch(t, /[[\]¶{}]|^.+</, `${id} ${b.id}`);
+});
+test('the Free Bible Version stands on the right verses, with its psalm titles apart', () => {
+  assert.match(text('fbv', 'Prov', 25, 11), /^Advice given at the right time/); assert.match(text('fbv', 'Rev', 22, 21), /grace/); assert.match(text('fbv', 'Mal', 4, 5), /Elijah/);
+  assert.match(text('fbv', '3John', 1, 14), /face to face\. May peace be with you!.*by name\.$/);
+  assert.match(text('fbv', 'Ps', 3, 1), /^<A psalm of David[^>]*Absalom\.>Lord, my enemies/); assert.doesNotMatch(text('fbv', 'Ps', 119, 8), /Beth/); assert.match(text('fbv', 'Ps', 119, 9), /^<Beth>How/);
+  assert.equal(readBook('fbv', 'Ps').text.flat().filter((x) => x.startsWith('<')).length, 138);
 });
 test('the Bungo-yaku stands on its verses where its file is out of step', () => {
   assert.match(text('bungo', '1Sam', 13, 15), /凡そ六百人/); assert.match(text('bungo', '1Sam', 13, 16), /ミクマシ/); assert.match(text('bungo', '1Sam', 13, 18), /ベテホロン/); assert.match(text('bungo', '1Sam', 13, 19), /鐵工/);
@@ -90,7 +96,7 @@ test('the Bungo-yaku stands on its verses where its file is out of step', () => 
   assert.equal(merged('1Sam', '13:20'), '20–21'); assert.equal(merged('Luke', '2:5'), '4–5'); assert.equal(merged('Ps', '132:4'), '3–5');
 });
 test('no version but the Bungo-yaku and Kougo-yaku gives two verses one text', () => {
-  for (const id of ['kjv', 'bsb', 'freedom', 'bungo', 'kougo']) for (const b of books) {
+  for (const id of ['kjv', 'bsb', 'fbv', 'freedom', 'bungo', 'kougo']) for (const b of books) {
     const { text: t, merged } = readBook(id, b.id);
     t.forEach((c, i) => c.forEach((x, j) => { if (j && x.length > 25 && x === c[j - 1]) assert.ok(merged?.[`${i + 1}:${j + 1}`], `${id} ${b.id} ${i + 1}:${j + 1}`); }));
   }

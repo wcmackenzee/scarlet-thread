@@ -1,4 +1,4 @@
-// Reads the five Bible versions onto one verse grid: the KJV's 31,102 verses.
+// Reads the six Bible versions onto one verse grid: the KJV's 31,102 verses.
 import { readFileSync } from 'node:fs';
 import { BOOKS, NT_START, byOsis } from './books.mjs';
 
@@ -91,6 +91,13 @@ function freedomToKjv(verses) {
   }
 }
 
+/** The Free Bible Version numbers two places as modern editions do; the second, Revelation 12:18, is empty. */
+function fbvToKjv(verses) {
+  const [last, extra] = [14, 15].map((v) => key(byOsis.get('3John'), 1, v)); const end = verses.get(extra); const empty = key(byOsis.get('Rev'), 12, 18);
+  if (!end?.text || verses.get(empty)?.text) throw new Error('fbv: 3 John 1:15 or Revelation 12:18 is not as it was');
+  verses.get(last).text += ` ${end.text}`; verses.delete(extra); verses.delete(empty);
+}
+
 const entities = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&apos;': "'" };
 const tidy = (s, id, book) => {
   const t = s.replace(/&\w+;/g, (e) => entities[e] ?? e).replace(/\s+/g, ' ').trim();
@@ -172,7 +179,9 @@ export function readTexts(raw, own) {
   repairBungo(bungo);
   const freedom = readLines(`${own}/freedom-bible.txt`);
   freedomToKjv(freedom);
-  const sources = { kjv, bsb: readLines(`${own}/bsb.txt`), freedom, bungo, kougo };
+  const fbv = readLines(`${own}/fbv.txt`);
+  fbvToKjv(fbv);
+  const sources = { kjv, bsb: readLines(`${own}/bsb.txt`), fbv, freedom, bungo, kougo };
 
   // The grid: verses per chapter, per book.
   const grid = BOOKS.map(() => []);

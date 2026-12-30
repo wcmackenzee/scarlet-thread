@@ -119,7 +119,7 @@ function searchBox() {
 function drawLegend() {
   const key = (cls: string, label: string) => el('li', {}, el(`i.${cls}` as 'i'), label);
   const open = localStorage.getItem('legend') !== 'closed' && !little.matches;
-  const box = el('details', { open }, el('summary', {}, el('b.key', {}, s.key), el('ul', {}, key('hebrew', s.hebrew), key('greek', s.greek), key('verse', s.verse), key('thread', s.thread), key('kin', s.kin))), el('p', {}, s.legend), el('p.credits', {}, el('a', { href: 'https://www.STEPBible.org' }, s.credits), el('br'), el('a', { href: 'https://www.openbible.info/geo/' }, s.placeCredits)));
+  const box = el('details', { open }, el('summary', {}, el('b.key', {}, s.key), el('ul', {}, key('hebrew', s.hebrew), key('greek', s.greek), key('verse', s.verse), key('thread', s.thread), key('kin', s.kin))), el('p', {}, s.legend), el('p.credits', {}, el('a', { href: 'https://www.STEPBible.org' }, s.credits), el('br'), el('a', { href: 'https://www.openbible.info/geo/' }, s.placeCredits), el('br'), el('a', { href: 'https://ebible.org/engfbv/copyright.htm' }, s.fbvCredits)));
   box.ontoggle = () => { if (!little.matches) localStorage.setItem('legend', box.open ? 'open' : 'closed'); };
   $('legend').replaceChildren(box);
 }

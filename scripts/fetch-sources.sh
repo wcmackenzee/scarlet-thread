@@ -32,7 +32,7 @@ fetch tbesh.txt "$STEP/Lexicons/TBESH%20-%20Translators%20Brief%20lexicon%20of%2
 fetch tbesg.txt "$STEP/Lexicons/TBESG%20-%20Translators%20Brief%20lexicon%20of%20Extended%20Strongs%20for%20Greek%20-%20STEPBible.org%20CC%20BY.txt"
 fetch JapBungo.json "$TEXTS/JapBungo.json"
 fetch kougo.osis.xml "$OPEN_BIBLES/jpn-kougo.osis.xml" # with furigana
-# The KJV, the BSB and the Freedom Bible are kept in data/: their publishers' files change in place.
+# The KJV, the BSB, the Free Bible Version and the Freedom Bible are kept in data/: their publishers' files change in place.
 # Where the Bible's places are, and the coasts and lakes of the map.
 fetch places.jsonl "https://raw.githubusercontent.com/openbibleinfo/Bible-Geocoding-Data/$PLACES_COMMIT/data/ancient.jsonl"
 for shape in land lakes; do

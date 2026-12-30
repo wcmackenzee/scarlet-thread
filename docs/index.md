@@ -10,7 +10,7 @@ Scarlet Thread shows every Hebrew, Aramaic and Greek word of the Bible, and ever
 - **Change the language** between English and Japanese. This changes the interface, the book names, the meanings and the versions offered first.
 - **Share what you see.** The address changes with each word or verse, so you can bookmark it or send it.
 
-There are four Bible versions: the King James Version, the Berean Standard Bible, the フリーダム・バイブル (a modern Japanese translation that its publisher calls a draft) and the 文語訳.
+There are five Bible versions: the King James Version, the Berean Standard Bible, the Free Bible Version (in everyday modern English), the フリーダム・バイブル (a modern Japanese translation that its publisher calls a draft) and the 文語訳.
 
 ## Going deeper
 

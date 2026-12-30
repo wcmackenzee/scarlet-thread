@@ -17,6 +17,7 @@ On 29 December 2026 the data behind the site was compared, as far as possible, w
 | --- | --- | --- |
 | KJV | Two other copies, every verse | The same words. Only spacing and hyphens differ |
 | BSB | The publisher's own file, every verse | The copy used before had the wrong text in about 129 verses. The site now uses the publisher's file |
+| Free Bible Version | The BSB, every verse | Every verse stands under the right number, and the same 16 are left out |
 | 文語訳 | The copy on Wikisource: all of the New Testament and 21,633 verses of the Old | The same text, but some verses were divided wrongly and three were missing. Repaired |
 | Hebrew words | The Open Scriptures Hebrew Bible, which numbers the words separately | 99.1% have the same Strong's number. Each kind of difference was read, and five places were wrong |
 | Greek words | A parsed copy of the Greek text behind the KJV | 96.3% of the words that could be paired have the same number. Nearly all the rest are two ways of numbering the same word. Two places were wrong |
@@ -72,6 +73,7 @@ All 226 links marked as the same word, person or place were read, and 15 were co
 - **English meanings that agree with only one of the two sources.** These 2,946 were not all read.
 - **Greek words that could not be paired.** About one in ten is spelled differently in the two texts. Words found only in the modern critical text were not compared either.
 - **Parts of the 文語訳 Old Testament.** Wikisource has no usable text for Numbers, for parts of 1 Samuel or for Isaiah 1.
+- **The Free Bible Version.** Its verses stand beside the right verses. The translation is the work of one person, and we have not checked it.
 - **The フリーダム・バイブル.** Its verses stand beside the right verses. Nobody has checked the translation.
 - **Other links between words**, such as related forms and Aramaic counterparts. They come from the dictionary, and only samples were read.
 - **What other sites say.** The links lead to the right word or verse. The content is theirs, and their addresses may change.

@@ -10,7 +10,7 @@ How the files behind the site are built, and how each word gets its place on the
 | `map.json` | coasts, grid, names of lands and towns, outlines of the groups of words, the parts of the Bible |
 | `words.json`, `books.json` | labels, meanings, book names, verses per chapter, and where Hebrew Bibles number verses differently |
 | `source/<book>.json` | each verse's words in order, with their form and contextual meaning |
-| `text/<version>/<book>.json` | the four versions, on the KJV's verse numbering |
+| `text/<version>/<book>.json` | the five versions, on the KJV's verse numbering |
 | `lexicon/*.json` | dictionary entries, in English and, where translated, in Japanese |
 
 Choices worth knowing:
@@ -20,8 +20,9 @@ Choices worth knowing:
 - New Testament words are included if either the critical text or the text behind the KJV has them.
 - Psalm titles count as part of verse 1.
 - Septuagint links come from notes in Abbott-Smith's lexicon, matched by spelling and corrected where a look-alike was matched. Ambiguous spellings are left out, so an absent link does not mean there is none.
-- BSB leaves out 16 verses for textual reasons, and the フリーダム・バイブル four (Luke 17:36, Acts 8:37, 15:34 and 24:7). The 文語訳 leaves out 15.
+- BSB and the Free Bible Version leave out the same 16 verses for textual reasons, and the フリーダム・バイブル four (Luke 17:36, Acts 8:37, 15:34 and 24:7). The 文語訳 leaves out 15.
 - Where the 文語訳 runs verses together, the text stands at each of them, marked with all their numbers, such as 4–5.
+- The Free Bible Version sometimes divides its sentences between verses differently, so a phrase may stand one verse earlier or later than in the others. Its 3 John 1:15 is joined to verse 14.
 - Errors found in the source files are corrected in separate tables, not in the files. [What has been checked](checks.md) lists them.
 - The フリーダム・バイブル closes Romans 14 with the three verses that the KJV has at 16:25–27. They are moved there.
 - Links to other sites are made in `src/links.ts`. Blue Letter Bible, Bible Hub and 原語で聖書検索 go by Strong's number. The STEP Bible needs the STEPBible's own letter too. Sefaria and the 新共同訳 number about 2,000 Old Testament verses as Hebrew Bibles do.
