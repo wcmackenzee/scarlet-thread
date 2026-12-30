@@ -2,6 +2,7 @@
 # Machine-drafted (Claude) from the lexicon and the wording of the 口語訳 and 文語訳, and not yet read through by
 # anyone who knows Hebrew or Greek. The build tests each against those two and the フリーダム・バイブル (scripts/lib/witness.mjs); the
 # site marks all of them as drafts. Entries in data/ja-lexicon.json always win over these.
+# Licence: CC BY 4.0, crediting Scarlet Thread and STEPBible.org: see data/LICENSE.md.
 G3588	その（冠詞）
 H0853	〜を（目的格）
 G2532	そして

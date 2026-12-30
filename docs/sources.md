@@ -13,3 +13,10 @@
 - The KJV is public domain outside the United Kingdom, where it is under Crown copyright.
 - The 口語訳 (1954/55) is public domain in Japan. **Its status in the United States is disputed**: copyright there may still be running. So the published site does not carry it. It is used only in development: to read with `npm run dev`, to match the spelling of names, and to test the Japanese meanings.
 - Fonts: Gentium Plus, Noto Serif Hebrew, Alegreya Sans, Zen Old Mincho, Zen Kaku Gothic New (SIL Open Font License).
+
+## Using our data
+
+- **The software** is under the MIT licence.
+- **The Japanese meanings and dictionary entries** are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You may copy, change and share them if you credit both Scarlet Thread and STEPBible.org, link to the licence and say what you changed. The entries are translated from STEPBible's dictionary, so its credit must stay. [The terms for the data](https://github.com/wcmackenzee/scarlet-thread/blob/main/data/LICENSE.md) give the wording to use.
+- Most of the Japanese was written by an AI model and has not been reviewed by a person. Please say so when you pass it on.
+- The Bible texts and the other sources keep the terms listed above.

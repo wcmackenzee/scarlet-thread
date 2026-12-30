@@ -1,5 +1,6 @@
 # The dictionary entries' phrases in Japanese: phrase, TAB, translation. Drafts by an AI model (Claude); nobody has reviewed them.
 # {1}, {2} … are references, names and Greek and Hebrew words, put back by scripts/lib/entries.mjs. Add with: npm run ja:entries
+# Licence: CC BY 4.0, crediting Scarlet Thread and STEPBible.org: see data/LICENSE.md.
 #A man of the tribe of Judah living at the time of Divided Monarchy, only mentioned at {1}	王国分裂の時代のユダ族の男性。ここにだけ出る：{1}
 #A man of the tribe of Judah living at the time of Divided Monarchy, only mentioned at {1}	王国分裂の時代のユダ族の男性。ここにだけ出る：{1}
 #A man of the tribe of Judah living at the time of Divided Monarchy, only mentioned at {1}	王国分裂の時代のユダ族の男性。ここにだけ出る：{1}

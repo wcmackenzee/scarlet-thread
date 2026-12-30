@@ -1,5 +1,6 @@
 # Japanese names set by hand, where the matching by computer gave another name of the same verses.
 # TAB between: word, name, the verse it is taken from, the version. The build looks it up there.
+# Licence: CC BY 4.0, crediting Scarlet Thread and STEPBible.org: see data/LICENSE.md.
 H1298	ベラ	Gen 14:2	kougo
 H2343	ホル	Gen 10:23	kougo
 H8294	サラ	Gen 46:17	kougo

@@ -80,3 +80,9 @@ The [docs](docs/index.md) folder is also a part of the site, under `/docs/`:
 Each page has a Japanese version in [docs/ja](docs/ja/index.md). **These are best-effort drafts made by Claude, not yet checked by a Japanese reader**, and each says so at the top. Remove the note from a page once someone has checked it.
 
 To add a page, write `docs/<name>.md` and `docs/ja/<name>.md`, each starting with a `#` title, and list it in `scripts/lib/docs.mjs`. `npm run dev` shows changes at `/docs/`. When a page changes, change both languages: `npm test` checks that they have the same headings, tables, code and figures.
+
+## Licence
+
+- **The software** is under the [MIT licence](LICENSE).
+- **The Japanese data** (`data/ja-*`, and the same text on the site) is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit both Scarlet Thread and STEPBible.org, whose dictionary it is translated and drafted from. [data/LICENSE.md](data/LICENSE.md) has the wording to use.
+- **The Bible texts and other sources** keep their own terms, listed in the same file and in [Sources and rights](docs/sources.md).

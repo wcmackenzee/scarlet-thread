@@ -15,3 +15,10 @@
 - KJVは、イギリス以外ではパブリックドメインです。イギリスでは国王の著作権（Crown copyright）のもとにあります。
 - 口語訳（1954/55年）は、日本ではパブリックドメインです。**アメリカ合衆国での扱いには争いがあり**、著作権がまだ存続している可能性があります。そのため、公開するサイトには載せていません。使うのは開発のときだけです。`npm run dev` で読むほか、名前の表記の照合と、日本語の訳語の検証に使います。
 - フォント：Gentium Plus、Noto Serif Hebrew、Alegreya Sans、Zen Old Mincho、Zen Kaku Gothic New（SIL Open Font License）。
+
+## このサイトのデータを使うには
+
+- **ソフトウェア**は、MITライセンスです。
+- **日本語の訳語と辞書の説明**は、[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)です。「緋の糸」（Scarlet Thread）とSTEPBible.orgの両方のクレジットを表示し、ライセンスへのリンクを付け、変更した場合はその旨を示せば、複製、変更、配布ができます。辞書の説明はSTEPBibleの辞書を訳したものなので、そのクレジットは必ず残してください。表示する文面は[データの利用条件](https://github.com/wcmackenzee/scarlet-thread/blob/main/data/LICENSE.md)にあります。
+- 日本語のほとんどはAIが書いたもので、人による確認は受けていません。配布するときは、その旨を伝えてください。
+- 聖書の本文とそのほかの資料には、上に記したそれぞれの条件が適用されます。

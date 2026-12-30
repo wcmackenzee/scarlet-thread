@@ -1,7 +1,7 @@
 // Checks the documentation pages: every link leads somewhere, and scripts are marked.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { LANGS, PAGES, address, page, render, slug } from '../scripts/lib/docs.mjs';
 
 const all = LANGS.flatMap((lang) => PAGES.map(([name]) => [name, lang]));
@@ -42,4 +42,13 @@ test('Hebrew, Greek and Japanese are marked as such, and code samples are left a
   const { html } = render('japanese-meanings');
   assert.match(html, /<bdi lang="he">זָהָב<\/bdi>/); assert.match(html, /<span lang="grc">πνεῦμα<\/span>/); assert.match(html, /<span lang="ja">口語訳<\/span>/);
   assert.doesNotMatch(/<pre>[\s\S]*?<\/pre>/.exec(html)[0], /lang=/);
+});
+test('every data file has its terms stated, and the Japanese ones carry theirs', () => {
+  const folder = new URL('../data/', import.meta.url); const terms = readFileSync(new URL('LICENSE.md', folder), 'utf8');
+  for (const f of readdirSync(folder, { withFileTypes: true })) {
+    if (!f.isFile() || f.name === 'LICENSE.md') continue;
+    assert.ok(terms.includes(`\`${f.name}\``), f.name);
+    if (/^ja-.*\.tsv$/.test(f.name)) assert.match(readFileSync(new URL(f.name, folder), 'utf8').slice(0, 900), /^# Licence: CC BY 4\.0.*STEPBible\.org/m, f.name);
+  }
+  for (const part of ['Tyndale House Cambridge', 'https://github.com/STEPBible/STEPBible-Data', 'https://creativecommons.org/licenses/by/4.0/']) assert.ok(terms.includes(part), part);
 });
