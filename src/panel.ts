@@ -153,7 +153,7 @@ export class Panel {
     void this.load(v, text, ref);
     g.source(g.verseBook[v]).then((book) => {
       const seen = new Map<string, string>(); // each form of the word here, with its English in this verse
-      for (const [form, gloss, ...words] of book[g.verseChapter[v] - 1][g.verseNumber[v] - 1]) if (words.includes(w) && !seen.has(form)) seen.set(form, gloss);
+      for (const [form, gloss, ...words] of book[g.verseChapter[v] - 1][g.verseNumber[v] - 1]) if ((words as unknown[]).includes(w) && !seen.has(form)) seen.set(form, gloss);
       const forms = [...seen].map(([form, gloss]) => el('span', {}, el('bdi.lemma', this.script(w), form), !ja && ` ${gloss}`));
       // The Japanese is one meaning for the word, not a wording for each verse, so it is given once.
       used.append(...forms, ...(ja && forms.length ? [el('span', { lang: 'ja' }, ja)] : []));
@@ -188,10 +188,10 @@ export class Panel {
       this.further(verseLinks(g.verseBook[v], g.books[g.verseBook[v]], g.verseChapter[v], g.verseNumber[v], lang), false)];
   }
 
-  private token([form, gloss, ...words]: Token, greek: boolean) {
-    const { lang } = this.settings; const w = words[0]; const ja = lang === 'ja' && w !== undefined && this.g.words.ja[w];
+  private token([form, gloss, w]: Token, greek: boolean) {
+    const { lang } = this.settings; const ja = lang === 'ja' && (typeof w === 'number' ? this.g.words.ja[w] : w);
     const inner = [el('span.lemma', { lang: greek ? 'grc' : 'he', dir: greek ? 'ltr' : 'rtl' }, form), el('span.sense', { dir: 'ltr', lang: ja ? 'ja' : 'en' }, ja || gloss)];
-    if (w === undefined) return el('span.token', {}, ...inner);
+    if (typeof w !== 'number') return el('span.token', {}, ...inner);
     return el('button.token', { type: 'button', onclick: () => this.go({ type: 'word', index: w }) }, ...inner);
   }
 }

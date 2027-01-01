@@ -6,6 +6,7 @@ import { read, readBook, readBuilt } from '../scripts/lib/built.mjs';
 import { DEV_ONLY } from '../scripts/lib/texts.mjs';
 import { readDrafts, readTable } from '../scripts/lib/glosses.mjs';
 import { wordRadius } from '../src/size.ts';
+import { several } from '../scripts/lib/phrases.mjs';
 
 const words = read('words.json'); const books = read('books.json');
 const bin = readFileSync(new URL('../public/data/graph.bin', import.meta.url));
@@ -261,4 +262,15 @@ test('ordinary words stand on land or in a group used away from Israel, inside t
 test('every land and part of the Bible is named in both languages, on the map', () => {
   for (const n of map.names) assert.ok(n.en && /^[ァ-ヶー]+$/.test(n.ja) && Math.hypot(n.x, n.y) < 940, n.en);
   assert.equal(map.sections.length, 8); assert.ok(map.sections.every((s) => s.en && s.ja && s.angles[0] <= s.angles[1]));
+});
+test('every piece of the source text with no word of its own has its Japanese', () => {
+  let n = 0; const at = (book, c, v, gloss) => read(`source/${book}.json`)[c - 1][v - 1].find((t) => t[1] === gloss)?.[2];
+  for (const b of books) for (const t of read(`source/${b.id}.json`).flat(2)) {
+    assert.ok(t.length > 2, `${b.id}: ${t}`); if (typeof t[2] === 'number') continue;
+    n++; assert.equal(t.length, 3); assert.doesNotMatch(t[2], /[A-Za-z<>]/, `${t}`);
+    if (/あなた/.test(t[2])) assert.equal(/あなたがた/.test(t[2]), several(t[0]), `${t}`);
+  }
+  assert.equal(n, 6096);
+  assert.equal(at('Gen', 3, 16, 'over <the> you'), 'あなたの上に'); assert.equal(at('Judg', 8, 23, 'over <the> you'), 'あなたがたの上に'); // the woman; the men of Israel
+  assert.deepEqual(['לְךָ', 'לָךְ', 'לָכֶם', 'לָכֶנָה', 'לְכָה'].map(several), [false, false, true, true, false]);
 });

@@ -9,7 +9,7 @@ How the files behind the site are built, and how each word gets its place on the
 | `graph.bin` | node positions, word counts, word–verse threads, word–word links (read by `src/graph.ts`) |
 | `map.json` | coasts, grid, names of lands and towns, outlines of the groups of words, the parts of the Bible |
 | `words.json`, `books.json` | labels, meanings, book names, verses per chapter, and where Hebrew Bibles number verses differently |
-| `source/<book>.json` | each verse's words in order, with their form and contextual meaning |
+| `source/<book>.json` | each verse's words in order, with their form and contextual meaning, and the Japanese of those in no dictionary |
 | `text/<version>/<book>.json` | the five versions, on the KJV's verse numbering |
 | `lexicon/*.json` | dictionary entries, in English and, where translated, in Japanese |
 

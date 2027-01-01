@@ -7,6 +7,7 @@ import { DEV_ONLY, readTexts } from './lib/texts.mjs';
 import { HEBREW_SPELLINGS, consonants, hebrewName, readHebrewNumbers, readLexicon, readTokens, septuagintHebrew } from './lib/tagged.mjs';
 import { matchNames, readDrafts, readOwn, readTable } from './lib/glosses.mjs';
 import { ENTRY_FILE, firstMeaning, japaneseEntries, readPhrases } from './lib/entries.mjs';
+import { readPhrases as readSmallPhrases } from './lib/phrases.mjs';
 import { WITNESSES, linkedWords, partsOf, witnesses } from './lib/witness.mjs';
 import { NAMES_OF_GOD, layout } from './lib/layout.mjs';
 import { readPlaces, readScenes, whereUsed } from './lib/places.mjs';
@@ -264,12 +265,17 @@ nodes.forEach((n, i) => {
 });
 for (const [name, data] of Object.entries(shards)) write(`lexicon/${name}.json`, data);
 
-// The versions, and the source words in order: [form, gloss, ...word ids].
+// The versions, and the source words in order: [form, gloss, ...word ids], or [form, gloss, Japanese] for one in no dictionary.
 for (const [id, books] of Object.entries(versions)) {
   books.forEach((book, b) => write(`text/${id}/${BOOKS[b].osis}.json`, book, DEV_ONLY.includes(id) ? dev : out));
 }
 const source = grid.map((chapters) => chapters.map((n) => Array.from({ length: n }, () => [])));
-for (const t of tokens) source[t.b][t.c - 1][t.v - 1].push([t.form, t.gloss, ...t.nodes.map((id) => index.get(id))]);
+const small = readSmallPhrases(join(root, 'data/ja-phrases.tsv'));
+for (const t of tokens) {
+  const ja = t.nodes.length ? undefined : small.find(t.form, t.gloss);
+  source[t.b][t.c - 1][t.v - 1].push([t.form, t.gloss, ...(ja ? [ja] : t.nodes.map((id) => index.get(id)))]);
+}
+if (small.unused().length) throw new Error(`data/ja-phrases.tsv: not in the source text: ${small.unused().join(', ')}`);
 source.forEach((book, b) => write(`source/${BOOKS[b].osis}.json`, book));
 
 for (const f of readdirSync(out, { recursive: true, withFileTypes: true })) {
