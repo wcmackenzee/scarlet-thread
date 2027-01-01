@@ -149,13 +149,14 @@ export class Panel {
   private verseRow(v: number, w: number) {
     const { g } = this; const { lang } = this.settings;
     const ref = el('span.ref', {}, g.verseLabel(v, lang)); const text = el('span.text', this.textLang()); const used = el('span.used');
+    const ja = lang === 'ja' && g.words.ja[w];
     void this.load(v, text, ref);
     g.source(g.verseBook[v]).then((book) => {
-      const seen = new Set<string>();
-      for (const [form, gloss, ...words] of book[g.verseChapter[v] - 1][g.verseNumber[v] - 1]) {
-        if (!words.includes(w) || seen.has(form)) continue; seen.add(form);
-        used.append(el('span', {}, el('bdi.lemma', this.script(w), form), ` ${gloss}`));
-      }
+      const seen = new Map<string, string>(); // each form of the word here, with its English in this verse
+      for (const [form, gloss, ...words] of book[g.verseChapter[v] - 1][g.verseNumber[v] - 1]) if (words.includes(w) && !seen.has(form)) seen.set(form, gloss);
+      const forms = [...seen].map(([form, gloss]) => el('span', {}, el('bdi.lemma', this.script(w), form), !ja && ` ${gloss}`));
+      // The Japanese is one meaning for the word, not a wording for each verse, so it is given once.
+      used.append(...forms, ...(ja && forms.length ? [el('span', { lang: 'ja' }, ja)] : []));
     }).catch(() => {});
     return el('li', {}, el('button', { type: 'button', onclick: () => this.go({ type: 'verse', index: v }) }, ref, text, used));
   }
