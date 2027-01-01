@@ -11,6 +11,7 @@ The [MIT licence](../LICENSE) of this repository covers its software. The files 
 | `ja-names.tsv` | Japanese names set by hand |
 | `ja-phrases.tsv` | The short phrases of STEPBible's tagged text that have no dictionary word, in Japanese |
 | `ja-parts.tsv` | Japanese for the small words joined to a Hebrew word, such as "and" and "his" |
+| `freedom-words.tsv`, `bungo-words.tsv` | Which source word stands behind each word of the フリーダム・バイブル and the 文語訳, matched by a computer with the help of our Japanese meanings |
 | `ja-lexicon.json` | Japanese entries written by W. C. Mackenzee |
 
 These are licensed under the [Creative Commons Attribution 4.0 International licence](https://creativecommons.org/licenses/by/4.0/) (CC BY 4.0). So is the same Japanese text in the files that `npm run data` builds from them, and on the site. You may copy, change and share it, also commercially, if you give credit, link to the licence and say what you changed.
@@ -39,4 +40,4 @@ Please credit it like this, and **keep the STEPBible credit**. The dictionary en
 
 ## 日本語データの利用条件
 
-`ja-entries.tsv`、`ja-glosses.tsv`、`ja-names.tsv`、`ja-phrases.tsv`、`ja-parts.tsv`、`ja-lexicon.json` の日本語データは、[クリエイティブ・コモンズ 表示 4.0 国際ライセンス](https://creativecommons.org/licenses/by/4.0/deed.ja)（CC BY 4.0）で利用できます。上のクレジットを表示し、ライセンスへのリンクを付け、変更した場合はその旨を示してください。STEPBible.orgのクレジットは必ず残してください。ほとんどがAI（Claude）の書いた下書きで、人による確認は受けていません。内容に食い違いがある場合は、英語の説明を優先してください。
+`ja-entries.tsv`、`ja-glosses.tsv`、`ja-names.tsv`、`ja-phrases.tsv`、`ja-parts.tsv`、`freedom-words.tsv`、`bungo-words.tsv`、`ja-lexicon.json` の日本語データは、[クリエイティブ・コモンズ 表示 4.0 国際ライセンス](https://creativecommons.org/licenses/by/4.0/deed.ja)（CC BY 4.0）で利用できます。上のクレジットを表示し、ライセンスへのリンクを付け、変更した場合はその旨を示してください。STEPBible.orgのクレジットは必ず残してください。ほとんどがAI（Claude）の書いた下書きで、人による確認は受けていません。内容に食い違いがある場合は、英語の説明を優先してください。

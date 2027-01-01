@@ -129,6 +129,8 @@ export class Graph {
   text(version: VersionId, book: number) { return json<BookText>(`text/${version}/${this.books[book].id}.json`); }
   /** The phrases of the BSB, with the words behind each: [where it ends in the verse, ...places of the words]. 0: not known. */
   order(book: number) { return json<(number[][] | 0)[][]>(`order/${this.books[book].id}.json`); }
+  /** The words of a Japanese version with the source word behind each: [length of the verse, [from, to, place], ...]. 0: none known. */
+  match(version: VersionId, book: number) { return json<([number, ...number[][]] | 0)[][]>(`match/${version}/${this.books[book].id}.json`); }
   source(book: number) { return json<Token[][][]>(`source/${this.books[book].id}.json`); }
   async entry(w: number): Promise<Entry> {
     const id = this.words.id[w];

@@ -11,6 +11,7 @@ import { readParts, readPhrases as readSmallPhrases } from './lib/phrases.mjs';
 import { WITNESSES, linkedWords, partsOf, witnesses } from './lib/witness.mjs';
 import { NAMES_OF_GOD, layout } from './lib/layout.mjs';
 import { phraseEnds, readOrder } from './lib/order.mjs';
+import { MATCHED, readMatches } from './lib/match.mjs';
 import { readPlaces, readScenes, whereUsed } from './lib/places.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -291,6 +292,17 @@ source.forEach((book, b) => write(`order/${BOOKS[b].osis}.json`, book.map((chapt
   if (places.length !== words.length || new Set(places).size !== words.length) throw new Error(`data/bsb-words.tsv: ${at} has not the ${words.length} source words. Run "npm run import:bsb" again.`);
   return phraseEnds(versions.bsb[b].text[c][v], phrases, at);
 }))));
+
+// The words of two Japanese versions with the source word behind each: [length of the verse, [from, to, place], ...], or 0 without any.
+for (const [id, file] of Object.entries(MATCHED)) {
+  const matches = readMatches(join(root, 'data', file));
+  source.forEach((book, b) => write(`match/${id}/${BOOKS[b].osis}.json`, book.map((chapter, c) => chapter.map((words, v) => {
+    const at = `${BOOKS[b].osis} ${c + 1}:${v + 1}`; const found = matches.get(at); if (!found) return 0;
+    const [length, ...ties] = found;
+    if (length !== versions[id][b].text[c][v]?.length || ties.some(([from, to, place]) => !(from < to && to <= length && words[place]))) throw new Error(`data/${file}: ${at} does not fit the text. Run "npm run match:ja" again.`);
+    return found;
+  }))));
+}
 
 for (const f of readdirSync(out, { recursive: true, withFileTypes: true })) {
   const file = join(f.parentPath, f.name);

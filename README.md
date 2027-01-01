@@ -25,6 +25,8 @@ npm run dev
 
 `data/bsb-words.tsv` ties the English of the Berean Standard Bible to the source words. To make it again from a newer copy of the publisher's [translation tables](https://bereanbible.com/bsb_tables.tsv), run `npm run data`, then `npm run import:bsb -- bsb_tables.tsv "27 October 2026"` with the date of that copy.
 
+`data/freedom-words.tsv` and `data/bungo-words.tsv` tie two Japanese versions to the source words. A computer matched them, and the work is unfinished: [how it is done](docs/map-and-data.md). After changing the Japanese meanings, run `npm run data`, `npm run match:ja` (about 40 s) and `npm run data` again.
+
 ## Publishing
 
 Each push to `main` rebuilds the site from the pinned sources, tests it and publishes it to GitHub Pages at [scarlet.wcmackenzee.org](https://scarlet.wcmackenzee.org) (`.github/workflows/pages.yml`). If a test fails, the site stays as it was. To publish again without a change, run the workflow by hand from the Actions tab.

@@ -8,6 +8,7 @@ Scarlet Thread shows every Hebrew, Aramaic and Greek word of the Bible, and ever
 - **Choose a word** to see its threads run out to every verse that uses it. The verses are listed beside the web, in the Bible version you picked.
 - **Choose a verse** to read it and see its source words in order. Choose any of them to follow it. In Hebrew, a line divides a word from the small words joined to it, such as "and", "in" and "his", and each part has the same colour as its meaning below.
 - **Read the source words in English order.** With the Berean Standard Bible, a switch above a verse's source words puts them under the English phrases they stand behind. Point at a word or its English, or tap the English, and both light up. A dash marks a word that the English leaves out.
+- **See which Japanese word goes with which source word.** With the フリーダム・バイブル or the 文語訳, point at a source word or its Japanese, or tap the Japanese, and both light up. **This is unfinished and may be wrong in places.** A computer matched the words, no person has checked them, and many have no match yet. [The map and the data](map-and-data.md) says how it is done.
 - **Change the language** between English and Japanese. This changes the interface, the book names, the meanings and the versions offered first.
 - **Share what you see.** The address changes with each word or verse, so you can bookmark it or send it.
 - **Note the version of the site** when you report a problem. It is the last line of the key, and leads to that version's changes on GitHub.

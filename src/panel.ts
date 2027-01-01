@@ -7,6 +7,8 @@ import type { Node } from './web';
 
 export interface Settings { lang: Lang; version: VersionId; furigana: boolean; order: 'source' | 'english' }
 const PAGE = 30;
+/** The Japanese versions whose words have been matched to the source words: scripts/lib/match.mjs. */
+const MATCHED: VersionId[] = ['freedom', 'bungo'];
 /** Senses that share one text of the dictionary, which is then shown once under all their headings.
  *  Lines such as ": give/deliver" are the dictionary's codes for the sense, which the heading gives. */
 const sameText = <T extends { text: string }>(senses: T[]) => {
@@ -181,13 +183,16 @@ export class Panel {
     const title = el('h2.ref', {}, g.verseLabel(v, lang)); const text = el('p.scripture', this.textLang()); const loaded = this.load(v, text, title);
     const script = greek ? 'greek' : 'hebrew'; const words = el(`div.source.${script}`);
     const step = (d: number, label: string, mark: string) => el('button.icon', { type: 'button', title: label, 'aria-label': label, disabled: v + d < 0 || v + d >= g.verseCount, onclick: () => this.go({ type: 'verse', index: v + d }) }, icon(mark));
-    const turn = this.turn; const bsb = this.settings.version === 'bsb'; const note = el('p.note'); const order = el('div.switch.order', { role: 'group', 'aria-label': s.order, hidden: !bsb });
+    const turn = this.turn; const { version } = this.settings; const bsb = version === 'bsb'; const matched = MATCHED.includes(version); const note = el('p.note'); const order = el('div.switch.order', { role: 'group', 'aria-label': s.order, hidden: !bsb });
+    const draft = el('p.note.unfinished', { hidden: true }, el('strong', {}, s.unfinished), s.matchDraft);
     const at = <T>(book: T[][]) => book[g.verseChapter[v] - 1][g.verseNumber[v] - 1];
-    Promise.all([g.source(g.verseBook[v]), bsb ? g.order(g.verseBook[v]) : undefined, loaded]).then(([source, orders]) => {
+    Promise.all([g.source(g.verseBook[v]), bsb ? g.order(g.verseBook[v]) : undefined, matched ? g.match(version, g.verseBook[v]) : undefined, loaded]).then(([source, orders, matches]) => {
       if (turn !== this.turn) return;
       const known = orders && at(orders); const tokens = at(source);
       const phrases = known && known.at(-1)![0] === text.textContent!.length ? known : undefined; // not when the verse failed to load
       const spans = phrases && this.phrases(text, phrases);
+      const found = matches && at(matches); const ties = found && found[0] === text.textContent!.length ? this.matches(text, found.slice(1) as number[][]) : undefined;
+      draft.hidden = !ties;
       const draw = () => {
         const english = bsb && this.settings.order === 'english'; const laid = tokens.map((t) => this.token(t, greek));
         order.replaceChildren(...(['source', 'english'] as const).map((o) => el('button', { type: 'button', 'aria-pressed': String((o === 'english') === english), onclick: () => {
@@ -196,14 +201,15 @@ export class Panel {
         words.classList.toggle('phrases', !!(english && phrases)); words.dir = greek || (english && phrases) ? 'ltr' : 'rtl';
         words.replaceChildren(...(english && phrases ? phrases.map(([, ...places], i) => el('div.phrase', {},
           el('span.said', { lang: 'en' }, spans![i]?.textContent!.trim() || '–'), el('div.behind', { dir: greek ? 'ltr' : 'rtl' }, ...places.map((p) => laid[p])))) : laid));
-        if (spans) phrases!.forEach(([, ...places], i) => { if (spans[i]) this.tie(spans[i]!, places.map((p) => laid[p])); });
+        if (spans) phrases!.forEach(([, ...places], i) => { if (spans[i]) this.tie([spans[i]!], places.map((p) => laid[p])); });
+        ties?.forEach((said, place) => this.tie(said, [laid[place]]));
         note.replaceChildren(...[english && phrases ? s.orderNote : s.sourceNote[script], spans && s.orderHint, english && !phrases && s.orderMissing].filter((x): x is string => !!x).join(lang === 'ja' ? '' : ' '));
       };
       draw();
     }).catch(() => words.append(el('p.note', { dir: 'auto' }, s.failedPart)));
     const offer = !bsb && s.orderOffer && el('p.note', {}, el('button.offer', { type: 'button', onclick: () => { this.settings.order = 'english'; localStorage.setItem('order', 'english'); this.read('bsb'); } }, s.orderOffer));
     return [this.tools(el('p.brief', { 'aria-hidden': 'true' }, el('span.ref', {}, g.verseLabel(v, lang))), step(-1, s.previous, ICONS.previous), step(1, s.next, ICONS.next)), el('header.passage', {}, title, text),
-      el('section', {}, el('div.row', {}, el('h3', {}, s.source), order), note, offer, words),
+      el('section', {}, el('div.row', {}, el('h3', {}, s.source), order), note, draft, offer, words),
       this.further(verseLinks(g.verseBook[v], g.books[g.verseBook[v]], g.verseChapter[v], g.verseNumber[v], lang), false)];
   }
 
@@ -217,11 +223,20 @@ export class Panel {
     });
     into.replaceChildren(...parts); return spans;
   }
+  /** Puts a span round each word of the verse that is tied to a source word, and gives them by the place of that word. */
+  private matches(into: HTMLElement, ties: number[][]) {
+    const text = into.textContent!; let from = 0; const parts: (HTMLElement | string)[] = []; const said = new Map<number, HTMLElement[]>();
+    for (const [start, end, place] of ties) {
+      const span = el('span.said', {}, text.slice(start, end)); parts.push(text.slice(from, start), span); from = end;
+      said.set(place, [...(said.get(place) ?? []), span]);
+    }
+    into.replaceChildren(...parts, text.slice(from)); return said;
+  }
   /** Marks a phrase and the words behind it together, when either is pointed at, reached by keyboard or, for the phrase, tapped. */
-  private tie(phrase: HTMLElement, words: HTMLElement[]) {
-    const all = [phrase, ...words]; const lit = (on: boolean) => (e: Event) => { if ((e as PointerEvent).pointerType !== 'touch') all.forEach((x) => x.classList.toggle('lit', on)); };
+  private tie(phrase: HTMLElement[], words: HTMLElement[]) {
+    const all = [...phrase, ...words]; const lit = (on: boolean) => (e: Event) => { if ((e as PointerEvent).pointerType !== 'touch') all.forEach((x) => x.classList.toggle('lit', on)); };
     for (const x of all) { x.onpointerenter = lit(true); x.onpointerleave = lit(false); x.onfocus = lit(true); x.onblur = lit(false); }
-    phrase.onclick = () => {
+    for (const said of phrase) said.onclick = () => {
       for (const x of this.root.querySelectorAll('.lit')) x.classList.remove('lit');
       all.forEach((x) => x.classList.add('lit')); words[0]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     };

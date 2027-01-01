@@ -293,6 +293,23 @@ test('each phrase of the Berean Standard Bible stands over the source words behi
   assert.deepEqual(behind('John', 3, 16, 'shall not perish'), ['μὴ ἀπόληται'.normalize('NFC')]); assert.deepEqual(behind('John', 3, 16, 'God'), ['θεὸς'.normalize('NFC')]);
   assert.deepEqual(behind('Gen', 1, 1, 'God'), ['אֱלֹהִים'.normalize('NFC')]); assert.deepEqual(behind('Gen', 2, 24, 'to his wife,'), ['בְּ/אִשְׁתּ/וֹ'.normalize('NFC')]);
 });
+test('the words of two Japanese versions are tied to the source words behind them, where that is known', () => {
+  const cut = (id, book, c, v) => { const verse = readBook(id, book).text[c - 1][v - 1]; const found = read(`match/${id}/${book}.json`)[c - 1][v - 1]; return Object.fromEntries(found.slice(1).map(([from, to, place]) => [verse.slice(from, to), words.lemma[read(`source/${book}.json`)[c - 1][v - 1][place][3]].normalize('NFC')])); };
+  for (const [id, least] of [['freedom', 240000], ['bungo', 210000]]) {
+    let n = 0;
+    for (const b of books) {
+      const source = read(`source/${b.id}.json`); const { text: said } = readBook(id, b.id);
+      for (const [c, chapter] of read(`match/${id}/${b.id}.json`).entries()) for (const [v, found] of chapter.entries()) {
+        if (!found) continue; const at = `${id} ${b.id} ${c + 1}:${v + 1}`; const [length, ...ties] = found; let end = 0; assert.equal(length, said[c][v].length, at);
+        for (const [from, to, place] of ties) { assert.ok(from >= end && to > from && to <= length && source[c][v][place], at); end = to; n++; }
+      }
+    }
+    assert.ok(n > least, `${id}: ${n}`);
+  }
+  const love = cut('freedom', 'John', 3, 16); for (const [ja, greek] of [['神', 'θεός'], ['愛', 'ἀγαπάω'], ['永遠', 'αἰώνιος'], ['命', 'ζωή']]) assert.equal(love[ja], greek.normalize('NFC'), ja);
+  const shepherd = cut('bungo', 'Ps', 23, 1); assert.equal(shepherd['牧者'], shepherd['我が']); assert.ok(shepherd['ヱホバ']);
+  assert.ok(!existsSync(new URL('../public/data/match/kougo', import.meta.url)));
+});
 test('a Hebrew word is divided from what is joined to it, and each part has its meaning', () => {
   let n = 0;
   for (const b of books) for (const [form, gloss, ja, ...ids] of read(`source/${b.id}.json`).flat(2)) {

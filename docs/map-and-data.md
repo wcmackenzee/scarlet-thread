@@ -11,6 +11,7 @@ How the files behind the site are built, and how each word gets its place on the
 | `words.json`, `books.json` | labels, meanings, book names, verses per chapter, and where Hebrew Bibles number verses differently |
 | `source/<book>.json` | each verse's words in order, with their form and contextual meaning, divided into parts in Hebrew, and the Japanese of what is in no dictionary |
 | `order/<book>.json` | the phrases of the Berean Standard Bible, and the source words behind each |
+| `match/<version>/<book>.json` | the words of the フリーダム・バイブル and the 文語訳, with the source word behind each |
 | `text/<version>/<book>.json` | the five versions, on the KJV's verse numbering |
 | `lexicon/*.json` | dictionary entries, in English and, where translated, in Japanese |
 
@@ -29,6 +30,25 @@ Choices worth knowing:
 - The フリーダム・バイブル closes Romans 14 with the three verses that the KJV has at 16:25–27. They are moved there.
 - Links to other sites are made in `src/links.ts`. Blue Letter Bible, Bible Hub and 原語で聖書検索 go by Strong's number. The STEP Bible needs the STEPBible's own letter too. Sefaria and the 新共同訳 number about 2,000 Old Testament verses as Hebrew Bibles do.
 - The 口語訳 goes to `data/dev`, not `public/data`. Only `npm run dev` serves it, and `npm run build` stops if it finds a copy among the site's files.
+
+## How Japanese words are matched to the source words
+
+**This is unfinished, and wrong in places.** We know of no published list that ties a Japanese Bible to the Hebrew and Greek word by word, so `scripts/lib/match.mjs` works one out for the フリーダム・バイブル and the 文語訳:
+
+1. It divides each verse into words, and keeps those with kanji or katakana and the longer ones in hiragana.
+2. It counts which Japanese words and source words keep turning up in the same verses, at about the same place.
+3. It looks for our [Japanese meanings](japanese-meanings.md) of the source words in the verse.
+4. It ties a word only where a meaning fits or the count is clear, and leaves it out otherwise. Pronouns such as 私 and 彼 are tied only where the verse leaves little doubt.
+
+| | フリーダム・バイブル | 文語訳 |
+| --- | --- | --- |
+| Words tied | 249,554 | 222,150 |
+| Kanji and katakana that light up | 68% | 64% |
+| Source words that have a match, without the small words | 73% | 67% |
+
+The AI model (Claude) that wrote the matching also read 80 verses taken at random. It found about 1 tie in 100 wrong in the フリーダム・バイブル and 2 in 100 in the 文語訳. No person has checked this, and a reader who knows the languages may well find more.
+
+What is still open: particles, short words in hiragana, most numbers of more than one word, and pronouns where several fit. Where a word stands more than once in a verse, the wrong one may light up. `npm run match:ja` makes the lists again. Run it after changing the Japanese meanings, and update the figures here.
 
 ## Where a word stands
 
