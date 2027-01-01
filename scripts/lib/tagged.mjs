@@ -45,6 +45,7 @@ export function* readTokens(raw) {
       const m = row.exec(f[0]);
       // X: words rebuilt from the Greek OT, which no Hebrew manuscript has.
       if (!m || m[6].startsWith('X')) continue;
+      if (!f[1].trim()) continue; // an empty place: the reading followed (Qere) has no word here, where the written text (Ketiv) has one
       yield {
         b: byStep.get(m[1]), c: +m[2], v: Math.max(1, +m[3]), // psalm titles (v0) open verse 1
         form: plainHebrew(f[1].replace(/\\.*$/, '').replaceAll('/', '')).trim(),

@@ -277,7 +277,7 @@ To correct a translation, change its line in `data/ja-entries.tsv`. If new data 
 
 ## Small words with no entry
 
-Hebrew often joins a preposition and a pronoun into one short word, such as לוֹ "to him" or בָּהּ "in it". The source data gives these no number, so they have no entry and no place in the web. They appear only among the source words of a verse, 6,096 times. With a few other words that have no number, they make 411 different English phrases.
+Hebrew often joins a preposition and a pronoun into one short word, such as לוֹ "to him" or בָּהּ "in it". The source data gives these no number, so they have no entry and no place in the web. They appear only among the source words of a verse, 6,082 times. With a few other words that have no number, they make 410 different English phrases.
 
 `data/ja-phrases.tsv` gives each phrase its Japanese, and `scripts/lib/phrases.mjs` puts it in place. Words that the English supplies are in （） in Japanese too: "[is] in it" is その中に（ある）. The Hebrew decides two things that the English leaves open:
 

@@ -58,7 +58,7 @@ The longer entries come from an English lexicon. `data/ja-entries.tsv` has their
 
 ### Small words with no entry
 
-`data/ja-phrases.tsv` has the Japanese for the 411 phrases of the source text that no dictionary word covers, mostly a Hebrew preposition with a pronoun ("to him"). **Machine-drafted, not read through by a person.** The build stops if a phrase is no longer in the source text.
+`data/ja-phrases.tsv` has the Japanese for the 410 phrases of the source text that no dictionary word covers, mostly a Hebrew preposition with a pronoun ("to him"). **Machine-drafted, not read through by a person.** The build stops if a phrase is no longer in the source text.
 
 ## Corrections to the sources
 

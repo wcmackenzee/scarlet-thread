@@ -266,11 +266,11 @@ test('every land and part of the Bible is named in both languages, on the map', 
 test('every piece of the source text with no word of its own has its Japanese', () => {
   let n = 0; const at = (book, c, v, gloss) => read(`source/${book}.json`)[c - 1][v - 1].find((t) => t[1] === gloss)?.[2];
   for (const b of books) for (const t of read(`source/${b.id}.json`).flat(2)) {
-    assert.ok(t.length > 2, `${b.id}: ${t}`); if (typeof t[2] === 'number') continue;
+    assert.ok(t[0] && t.length > 2, `${b.id}: ${t}`); if (typeof t[2] === 'number') continue;
     n++; assert.equal(t.length, 3); assert.doesNotMatch(t[2], /[A-Za-z<>]/, `${t}`);
     if (/あなた/.test(t[2])) assert.equal(/あなたがた/.test(t[2]), several(t[0]), `${t}`);
   }
-  assert.equal(n, 6096);
+  assert.equal(n, 6082);
   assert.equal(at('Gen', 3, 16, 'over <the> you'), 'あなたの上に'); assert.equal(at('Judg', 8, 23, 'over <the> you'), 'あなたがたの上に'); // the woman; the men of Israel
   assert.deepEqual(['לְךָ', 'לָךְ', 'לָכֶם', 'לָכֶנָה', 'לְכָה'].map(several), [false, false, true, true, false]);
 });
