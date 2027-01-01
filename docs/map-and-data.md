@@ -9,14 +9,14 @@ How the files behind the site are built, and how each word gets its place on the
 | `graph.bin` | node positions, word counts, word–verse threads, word–word links (read by `src/graph.ts`) |
 | `map.json` | coasts, grid, names of lands and towns, outlines of the groups of words, the parts of the Bible |
 | `words.json`, `books.json` | labels, meanings, book names, verses per chapter, and where Hebrew Bibles number verses differently |
-| `source/<book>.json` | each verse's words in order, with their form and contextual meaning, and the Japanese of those in no dictionary |
+| `source/<book>.json` | each verse's words in order, with their form and contextual meaning, divided into parts in Hebrew, and the Japanese of what is in no dictionary |
 | `text/<version>/<book>.json` | the five versions, on the KJV's verse numbering |
 | `lexicon/*.json` | dictionary entries, in English and, where translated, in Japanese |
 
 Choices worth knowing:
 
 - Words are grouped as the STEPBible lexicon groups them: by Strong's number, with unrelated words that share a number kept apart (H2617a חֶסֶד "kindness", H2617b "shame").
-- Hebrew prefixes and suffixes ("and", "in", "his") are not nodes. Nor are the few Old Testament words rebuilt from the Greek.
+- Hebrew prefixes and suffixes ("and", "in", "his") are not nodes. A verse's source words show them, divided from the word by a line. Nor are the few Old Testament words rebuilt from the Greek.
 - New Testament words are included if either the critical text or the text behind the KJV has them.
 - Psalm titles count as part of verse 1.
 - Septuagint links come from notes in Abbott-Smith's lexicon, matched by spelling and corrected where a look-alike was matched. Ambiguous spellings are left out, so an absent link does not mean there is none.

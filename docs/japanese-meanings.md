@@ -286,6 +286,14 @@ Hebrew often joins a preposition and a pronoun into one short word, such as לו
 
 **These too are drafts written by an AI model (Claude), and nobody has reviewed them.** The test described on this page does not cover them, and the site does not mark them one by one. Each phrase has one translation for all its verses, although a Hebrew preposition can mean different things in different places.
 
+## Small words joined to another
+
+Hebrew also joins small words to a longer one: "and", "the" and the prepositions before it, and pronouns after it. So בְּרֵאשִׁית is בְּ "in" and רֵאשִׁית "beginning". STEPBible marks where the parts divide and gives the English of each, and 145,595 words have such parts, nearly half of the Hebrew. The site draws a line between them, and gives each part its meaning in the same colour.
+
+The word itself has its usual Japanese meaning. `data/ja-parts.tsv` has the Japanese of everything joined to it, by the kind of part and its English in the verse: בְּ is 〜の中に・〜で for "in" and 〜とき for "when". A pronoun gets its ending from the word it is joined to: 彼の after a noun, 彼を after a verb, 彼 after a preposition.
+
+**This table, too, was drafted by an AI model (Claude), and nobody has reviewed it.** The choice between the meanings of a part rests on STEPBible's English.
+
 ## Questions for the next revision
 
 None of these is decided.

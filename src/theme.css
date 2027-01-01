@@ -19,6 +19,9 @@
   color-scheme: light;
   --ground: #eef1f0; --surface: #fafcfb; --sunk: #e4e9e8; --line: #ccd5d4;
   --ink: #16202e; --muted: #556170; --hebrew: #2356a8; --greek: #a06a00; --thread: #c8102e; --verse: #7d8a97;
+  /* What is joined to a Hebrew word: before it, second before it, after it. Muted, as these are small words, but far
+     enough from each other and from the blue for colour-blind readers too, and dark enough for small text. */
+  --before: #2d583d; --second: #47230c; --after: #845a71;
   --ui: 'Alegreya Sans', 'Zen Kaku Gothic New', sans-serif;
   --read: 'Gentium Plus', 'Zen Old Mincho', serif;
 }
@@ -26,10 +29,12 @@
   color-scheme: dark;
   --ground: #0e1524; --surface: #161f31; --sunk: #1f2a40; --line: #2f3c55;
   --ink: #e8ecf2; --muted: #9ba7b9; --hebrew: #5b93e6; --greek: #c08a1e; --thread: #f0435a; --verse: #6b7a92;
+  --before: #9fc1aa; --second: #fbd5c1; --after: #ac8694;
 } }
 :root[data-theme='dark'] {
   color-scheme: dark;
   --ground: #0e1524; --surface: #161f31; --sunk: #1f2a40; --line: #2f3c55;
   --ink: #e8ecf2; --muted: #9ba7b9; --hebrew: #5b93e6; --greek: #c08a1e; --thread: #f0435a; --verse: #6b7a92;
+  --before: #9fc1aa; --second: #fbd5c1; --after: #ac8694;
 }
 :root:lang(ja) { --ui: 'Zen Kaku Gothic New', 'Alegreya Sans', sans-serif; }

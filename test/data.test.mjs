@@ -120,7 +120,7 @@ test('links between Greek and Hebrew join the word meant, not one spelled alike'
 });
 const table = (name, width) => readTable(new URL(`../data/${name}`, import.meta.url), width);
 test('labels set by hand are shown, and say what the word is in its verses', () => {
-  const said = new Map(); for (const b of books) for (const t of read(`source/${b.id}.json`).flat(2)) for (const i of t.slice(2)) said.set(i, `${said.get(i) ?? ''} ${t[1].toLowerCase()}`);
+  const said = new Map(); for (const b of books) for (const t of read(`source/${b.id}.json`).flat(2)) for (const i of t.slice(3)) said.set(i, `${said.get(i) ?? ''} ${t[1].replaceAll('/', ' ').toLowerCase()}`);
   // Particles, and words the source glosses by another term: read one by one.
   const readByEye = ['G9992', 'G1067', 'G5020', 'H0853', 'H6883', 'H5512a', 'H4453', 'H4036', 'H0401', 'G0335', 'H3227b', 'H7232', 'H1686'];
   const rows = table('en-labels.tsv', 3); assert.equal(new Set(rows.map((r) => r[0])).size, rows.length); const off = [];
@@ -266,11 +266,25 @@ test('every land and part of the Bible is named in both languages, on the map', 
 test('every piece of the source text with no word of its own has its Japanese', () => {
   let n = 0; const at = (book, c, v, gloss) => read(`source/${book}.json`)[c - 1][v - 1].find((t) => t[1] === gloss)?.[2];
   for (const b of books) for (const t of read(`source/${b.id}.json`).flat(2)) {
-    assert.ok(t[0] && t.length > 2, `${b.id}: ${t}`); if (typeof t[2] === 'number') continue;
-    n++; assert.equal(t.length, 3); assert.doesNotMatch(t[2], /[A-Za-z<>]/, `${t}`);
+    assert.ok(t[0], b.id); if (t.length > 3) continue;
+    n++; assert.ok(t[2], `${b.id}: ${t}`); assert.doesNotMatch(t[2], /[A-Za-z<>/]/, `${t}`);
     if (/あなた/.test(t[2])) assert.equal(/あなたがた/.test(t[2]), several(t[0]), `${t}`);
   }
   assert.equal(n, 6082);
-  assert.equal(at('Gen', 3, 16, 'over <the> you'), 'あなたの上に'); assert.equal(at('Judg', 8, 23, 'over <the> you'), 'あなたがたの上に'); // the woman; the men of Israel
+  assert.equal(at('Gen', 3, 16, 'over <the>/you'), 'あなたの上に'); assert.equal(at('Judg', 8, 23, 'over <the>/you'), 'あなたがたの上に'); // the woman; the men of Israel
   assert.deepEqual(['לְךָ', 'לָךְ', 'לָכֶם', 'לָכֶנָה', 'לְכָה'].map(several), [false, false, true, true, false]);
+});
+test('a Hebrew word is divided from what is joined to it, and each part has its meaning', () => {
+  let n = 0;
+  for (const b of books) for (const [form, gloss, ja, ...ids] of read(`source/${b.id}.json`).flat(2)) {
+    const [forms, glosses, parts] = [form, gloss, ja].map((x) => x.split('/')); if (forms.length === 1) { if (ids.length) assert.equal(ja, ''); continue; }
+    n++; assert.equal(glosses.length, forms.length, form); assert.ok(forms.every(Boolean), form); assert.doesNotMatch(ja, /[A-Za-z*]/, form);
+    if (ids.length) { assert.equal(parts.length, forms.length, form); assert.equal(parts.filter((p) => !p).length, ids.length, form); }
+  }
+  assert.equal(n, 145595);
+  const of = (book, c, v, i) => read(`source/${book}.json`)[c - 1][v - 1][i].slice(0, 3);
+  assert.deepEqual(of('Gen', 1, 1, 0), ['בְּ/רֵאשִׁית', 'in/beginning', '〜の中に・〜で/']);
+  assert.equal(of('Ps', 23, 3, 0)[2], '/わたしの'); // my soul
+  assert.equal(of('Ps', 23, 3, 2)[2], '/わたしを'); // he leads me
+  const god = read('source/Ezra.json')[3][23].find((t) => t[0].startsWith('אֱלָהָ/')); assert.deepEqual(god.slice(1, 3), ['God/<the>', '/その（冠詞）']); // in Aramaic the article comes last
 });

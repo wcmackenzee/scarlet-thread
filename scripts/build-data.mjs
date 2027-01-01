@@ -7,7 +7,7 @@ import { DEV_ONLY, readTexts } from './lib/texts.mjs';
 import { HEBREW_SPELLINGS, consonants, hebrewName, readHebrewNumbers, readLexicon, readTokens, septuagintHebrew } from './lib/tagged.mjs';
 import { matchNames, readDrafts, readOwn, readTable } from './lib/glosses.mjs';
 import { ENTRY_FILE, firstMeaning, japaneseEntries, readPhrases } from './lib/entries.mjs';
-import { readPhrases as readSmallPhrases } from './lib/phrases.mjs';
+import { readParts, readPhrases as readSmallPhrases } from './lib/phrases.mjs';
 import { WITNESSES, linkedWords, partsOf, witnesses } from './lib/witness.mjs';
 import { NAMES_OF_GOD, layout } from './lib/layout.mjs';
 import { readPlaces, readScenes, whereUsed } from './lib/places.mjs';
@@ -265,17 +265,21 @@ nodes.forEach((n, i) => {
 });
 for (const [name, data] of Object.entries(shards)) write(`lexicon/${name}.json`, data);
 
-// The versions, and the source words in order: [form, gloss, ...word ids], or [form, gloss, Japanese] for one in no dictionary.
+// The versions, and the source words in order: [form, gloss, Japanese, ...word ids]. A "/" divides the form, the gloss
+// and the Japanese of a Hebrew word with parts. The Japanese is blank for the word itself: words.json has it.
 for (const [id, books] of Object.entries(versions)) {
   books.forEach((book, b) => write(`text/${id}/${BOOKS[b].osis}.json`, book, DEV_ONLY.includes(id) ? dev : out));
 }
 const source = grid.map((chapters) => chapters.map((n) => Array.from({ length: n }, () => [])));
-const small = readSmallPhrases(join(root, 'data/ja-phrases.tsv'));
+const small = readSmallPhrases(join(root, 'data/ja-phrases.tsv')); const joined = readParts(join(root, 'data/ja-parts.tsv'));
 for (const t of tokens) {
-  const ja = t.nodes.length ? undefined : small.find(t.form, t.gloss);
-  source[t.b][t.c - 1][t.v - 1].push([t.form, t.gloss, ...(ja ? [ja] : t.nodes.map((id) => index.get(id)))]);
+  // A word with a part missing from the dictionary, or with the same word twice, stays in one piece.
+  const parts = t.parts?.filter((p) => p.own).length === t.nodes.length ? t.parts : undefined;
+  const ja = t.nodes.length ? (parts ? joined.find(parts).join('/') : '') : small.find(t.form, t.gloss) ?? '';
+  const [form, gloss] = parts ? [parts.map((p) => p.form).join('/'), parts.map((p) => p.gloss).join('/')] : [t.form, t.gloss];
+  source[t.b][t.c - 1][t.v - 1].push([form, gloss, ja, ...t.nodes.map((id) => index.get(id))]);
 }
-if (small.unused().length) throw new Error(`data/ja-phrases.tsv: not in the source text: ${small.unused().join(', ')}`);
+for (const [file, table] of [['ja-phrases', small], ['ja-parts', joined]]) if (table.unused().length) throw new Error(`data/${file}.tsv: not in the source text: ${table.unused().join(', ')}`);
 source.forEach((book, b) => write(`source/${BOOKS[b].osis}.json`, book));
 
 for (const f of readdirSync(out, { recursive: true, withFileTypes: true })) {

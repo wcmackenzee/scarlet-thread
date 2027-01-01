@@ -138,6 +138,21 @@ rt { font-size: 0.5em; color: var(--muted); user-select: none; }
 html:lang(ja) .token .sense:lang(ja) { font-size: 12.5px; }
 .source.hebrew .token:is(button) .lemma { color: var(--hebrew); }
 .source.greek .token:is(button) .lemma { color: var(--greek); }
+/* The parts of a Hebrew word: a line between them, and one colour for each part and its meaning. Japanese stands under
+   its own letters, from right to left, which is also nearer to its word order; English reads from left to right. */
+.part + .part { border-inline-start: 1px solid color-mix(in srgb, var(--muted) 55%, transparent); margin-inline-start: 4px; padding-inline-start: 4px; }
+.token .own { color: var(--hebrew); }
+.token .before { color: var(--before); }
+.token .second { color: var(--second); }
+.token .after { color: var(--after); }
+.sense .own { font-weight: 500; }
+.token:has(.part) { max-width: 270px; }
+.sense:has(.part) { display: flex; justify-content: center; }
+.source.hebrew .sense:lang(ja):has(.part) { direction: rtl; }
+.sense .part { direction: ltr; }
+.sense .part:not(.own) { flex: none; max-width: 7.6em; }
+.sense:lang(ja):has(.part:nth-child(4)) .part { flex-shrink: 1; min-width: 3.3em; }
+.source.hebrew .sense:lang(ja) .part + .part { border-inline-start: 0; margin-inline: 0 4px; padding-inline: 0 4px; border-inline-end: 1px solid color-mix(in srgb, var(--muted) 55%, transparent); }
 
 @media (max-width: 1080px) { #bar { gap: 12px; } .theme { padding: 0 9px; } .theme span { display: none; } }
 

@@ -153,7 +153,9 @@ export class Panel {
     void this.load(v, text, ref);
     g.source(g.verseBook[v]).then((book) => {
       const seen = new Map<string, string>(); // each form of the word here, with its English in this verse
-      for (const [form, gloss, ...words] of book[g.verseChapter[v] - 1][g.verseNumber[v] - 1]) if ((words as unknown[]).includes(w) && !seen.has(form)) seen.set(form, gloss);
+      for (const [parts, gloss, , ...words] of book[g.verseChapter[v] - 1][g.verseNumber[v] - 1]) {
+        const form = parts.replaceAll('/', ''); if (words.includes(w) && !seen.has(form)) seen.set(form, gloss.replaceAll('/', ' '));
+      }
       const forms = [...seen].map(([form, gloss]) => el('span', {}, el('bdi.lemma', this.script(w), form), !ja && ` ${gloss}`));
       // The Japanese is one meaning for the word, not a wording for each verse, so it is given once.
       used.append(...forms, ...(ja && forms.length ? [el('span', { lang: 'ja' }, ja)] : []));
@@ -188,10 +190,19 @@ export class Panel {
       this.further(verseLinks(g.verseBook[v], g.books[g.verseBook[v]], g.verseChapter[v], g.verseNumber[v], lang), false)];
   }
 
-  private token([form, gloss, w]: Token, greek: boolean) {
-    const { lang } = this.settings; const ja = lang === 'ja' && (typeof w === 'number' ? this.g.words.ja[w] : w);
-    const inner = [el('span.lemma', { lang: greek ? 'grc' : 'he', dir: greek ? 'ltr' : 'rtl' }, form), el('span.sense', { dir: 'ltr', lang: ja ? 'ja' : 'en' }, ja || gloss)];
-    if (typeof w !== 'number') return el('span.token', {}, ...inner);
-    return el('button.token', { type: 'button', onclick: () => this.go({ type: 'word', index: w }) }, ...inner);
+  /** A word of the source text over its meaning. Where small words are joined to it, a line divides them in both,
+   *  and each part has the colour of its meaning. */
+  private token([form, gloss, ja, ...words]: Token, greek: boolean) {
+    const own = [...words]; // the Japanese of each word itself goes where the parts leave a blank
+    const japanese = this.settings.lang === 'ja' && ja.split('/').map((part) => part || (own.length ? this.g.words.ja[own.shift()!] : ''));
+    const meaning = japanese && japanese.every(Boolean) ? japanese : gloss.split('/'); const forms = form.split('/');
+    // A preposition with a pronoun has no word of its own: the pronoun, at the end, counts as joined after.
+    const mine = words.length ? ja.split('/').map((part) => !part) : []; const last = words.length ? mine.lastIndexOf(true) : forms.length - 2;
+    const role = (i: number) => (mine[i] ? 'own' : i > last ? 'after' : i % 2 ? 'second' : 'before');
+    const parts = (all: string[]) => (all.length > 1 ? all.map((part, i) => el(`span.part.${role(i)}` as 'span', {}, part)) : all);
+    const inner = [el('span.lemma', { lang: greek ? 'grc' : 'he', dir: greek ? 'ltr' : 'rtl' }, ...parts(forms)),
+      el('span.sense', { dir: 'ltr', lang: meaning === japanese ? 'ja' : 'en' }, ...parts(meaning))];
+    if (!words.length) return el('span.token', {}, ...inner);
+    return el('button.token', { type: 'button', onclick: () => this.go({ type: 'word', index: words[0] }) }, ...inner);
   }
 }

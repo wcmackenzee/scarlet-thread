@@ -16,8 +16,9 @@ export interface WorldMap {
 }
 export type Kin = { word: number; kind: 0 | 1 | 2 | 3 }; // septuagint, borrowed, aramaic, related
 export interface BookText { text: string[][]; merged?: Record<string, string> }
-/** A piece of the source text, with its words in the web or, where it has none, its Japanese. */
-export type Token = [form: string, gloss: string, ...words: number[]] | [form: string, gloss: string, ja: string];
+/** A piece of the source text, with its words in the web. A "/" divides the parts of a Hebrew word.
+ *  The Japanese is blank for the word itself, whose meaning is in `Words`. */
+export type Token = [form: string, gloss: string, ja: string, ...words: number[]];
 export interface Entry { senses: { gloss: string; n: number; text: string; ja?: string; head?: string }[]; more: number; ja?: string }
 
 const cache = new Map<string, Promise<unknown>>();

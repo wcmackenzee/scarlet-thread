@@ -56,9 +56,11 @@ The longer entries come from an English lexicon. `data/ja-entries.tsv` has their
 
 [The method](docs/japanese-meanings.md#the-dictionary-entries) is described with the rest.
 
-### Small words with no entry
+### Small words
 
 `data/ja-phrases.tsv` has the Japanese for the 410 phrases of the source text that no dictionary word covers, mostly a Hebrew preposition with a pronoun ("to him"). **Machine-drafted, not read through by a person.** The build stops if a phrase is no longer in the source text.
+
+`data/ja-parts.tsv` does the same for what is joined to a Hebrew word, such as "and", "in" and "his". Also **machine-drafted, not read through by a person**.
 
 ## Corrections to the sources
 

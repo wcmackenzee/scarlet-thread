@@ -34,7 +34,27 @@ const row = /^(\w{3})\.(\d+)\.(\d+)([^#\t]*)#(\d+)=([^\t]+)$/;
 const placeOf = (m) => `${m[1]}.${m[2]}.${m[3]}#${m[5]}`;
 
 /**
- * Yields { b, c, v, form, gloss, tags, name } in reading order, on the KJV verse grid.
+ * The parts STEP divides a Hebrew word into, such as בְּ/רֵאשִׁית "in/ beginning": { form, gloss, tag, own, kind }.
+ * `own` marks the word itself, and `kind` is its part of speech. Undefined for a word in one piece.
+ */
+function partsOf(f) {
+  const [forms, glosses, tags, kinds] = [f[1], f[3], f[4], f[5]].map((s) => s.replace(/\\.*$/, '').split('/'));
+  if (forms.length < 2 || [glosses, tags, kinds].some((x) => x.length !== forms.length)) return undefined;
+  const parts = [];
+  forms.forEach((form, i) => {
+    const tag = tags[i].replace(/[{}+]/g, '').trim();
+    // A space or hyphen between two words written as one.
+    if (!tag || tag === 'H9014') { if (parts.length) parts.at(-1).form += plainHebrew(form); return; }
+    parts.push({ form: plainHebrew(form), gloss: cleanGloss(glosses[i]), tag, own: /^H[0-8]/.test(tag), kind: kinds[i].replace(i ? /^/ : /^[HA]/, '')[0] });
+  });
+  // The Aramaic article comes last, but in some lines its English comes before the word's.
+  const last = parts.at(-1); const before = parts.at(-2);
+  if (last?.tag === 'H9010' && /^(<the>|the)$/.test(before?.gloss)) [last.gloss, before.gloss] = [before.gloss, last.gloss];
+  return parts.length > 1 ? parts : undefined;
+}
+
+/**
+ * Yields { b, c, v, form, gloss, tags, name, parts } in reading order, on the KJV verse grid.
  * `tags` are STEP's disambiguated Strong's numbers for the word itself; Hebrew prefixes
  * and suffixes (H9000 and up) are left out.
  */
@@ -52,6 +72,7 @@ export function* readTokens(raw) {
         gloss: cleanGloss(f[3]),
         tags: fixed(placeOf(m), [...f[4].matchAll(/\{(H[0-8]\d{3}[A-Za-z]?)/g)].map((t) => t[1])),
         name: /Np/.test(f[5]),
+        parts: partsOf(f),
       };
     }
   }

@@ -1,0 +1,128 @@
+# Japanese for the parts of a Hebrew word that are not the word itself: what is joined on before it
+# (and, the, a preposition) and after it (a pronoun). Drafted by an AI model (Claude) on 2027-01-01; no person has reviewed them.
+# TAB between: STEPBible's number for the part, its English in the verse, the Japanese. "*": any other English.
+# The English is without "the", <> and the words in []. "its" counts as "it". scripts/lib/phrases.mjs adds の, を or が
+# to a pronoun, by the word it is joined to.
+# Licence: CC BY 4.0, crediting Scarlet Thread and STEPBible.org: see data/LICENSE.md.
+H9001	*	そして
+H9001	so	それで
+H9001	but	しかし
+H9002	*	そして
+H9002	so	それで
+H9002	for	というのは
+H9002	or	または
+H9002	then	それから
+H9002	even	さえも
+H9003	*	〜に・〜で
+H9003	in	〜の中に・〜で
+H9003	with	〜で・〜と共に
+H9003	on	〜の上に・〜に
+H9003	by	〜によって
+H9003	when	〜とき
+H9003	while	〜間に
+H9003	for	〜のために
+H9003	among	〜の中に
+H9003	to	〜に
+H9003	into	〜の中へ
+H9003	against	〜に対して
+H9003	over	〜の上に
+H9003	because	〜のゆえに
+H9003	of	〜の
+H9003	as	〜として
+H9004	*	〜のように
+H9004	just	〜のとおりに
+H9004	just as	〜のとおりに
+H9004	according to	〜に従って
+H9004	when	〜とき
+H9004	about	およそ
+H9004	how	どのように
+H9005	*	〜に・〜へ
+H9005	for	〜のために
+H9005	of	〜の
+H9005	belong to	〜の（もの）
+H9005	about to	〜しようとして
+H9005	into	〜へ・〜に
+H9005	by	〜によって
+H9005	obj.	〜を
+H9005	and	〜と
+H9005	along	〜に沿って
+H9005	as	〜として
+H9006	*	〜から
+H9006	more than	〜よりも
+H9006	than	〜よりも
+H9006	of	〜の・〜のうちの
+H9006	some of	〜のうちの一部
+H9006	any of	〜のうちのどれか
+H9006	any	〜のうちのどれか
+H9006	one of	〜のうちの一人・一つ
+H9006	since	〜から・〜以来
+H9006	for	〜のゆえに
+H9006	because	〜のゆえに
+H9006	away from	〜から離れて
+H9006	according to	〜に従って
+H9007	*	〜ところの
+H9007	when	〜とき
+H9007	where	〜ところ
+H9008	*	〜か（疑問）
+H9009	*	その（冠詞）
+H9009	who	〜ところの
+H9009	which	〜ところの
+H9009	what	〜ところのもの
+H9009	whatever	〜ところのもの
+H9009	this	この
+H9009	O	〜よ
+H9010	*	その（冠詞）
+H9010	O	〜よ
+H9011	*	〜の方へ
+H9012	*	（強調）
+H9013	*	（強調）
+H9020	*	わたし
+H9021	*	あなた
+H9022	*	あなた
+H9023	*	彼
+H9023	it	それ
+H9024	*	彼女
+H9024	it	それ
+H9025	*	われわれ
+H9026	*	あなたがた
+H9027	*	あなたがた
+H9028	*	彼ら・それら
+H9028	themselves	自分たち
+H9029	*	彼女ら・それら
+H9030	*	わたし
+H9030	myself	自分
+H9031	*	あなた
+H9031	yourself	自分
+H9032	*	あなた
+H9032	yourself	自分
+H9033	*	彼
+H9033	it	それ
+H9033	himself	自分
+H9033	itself	自分
+H9034	*	彼女
+H9034	it	それ
+H9034	herself	自分
+H9034	itself	自分
+H9035	*	われわれ
+H9035	ourselves	自分たち
+H9036	*	あなたがた
+H9036	yourselves	自分たち
+H9037	*	あなたがた
+H9038	*	彼ら・それら
+H9038	themselves	自分たち
+H9039	*	彼女ら・それら
+H9040	*	わたし
+H9040	myself	自分
+H9041	*	あなた
+H9042	*	あなた
+H9043	*	彼
+H9043	it	それ
+H9043	himself	自分
+H9044	*	彼女
+H9044	it	それ
+H9045	*	われわれ
+H9046	*	あなたがた
+H9047	*	あなたがた
+H9048	*	彼ら・それら
+H9048	themselves	自分たち
+H9049	*	彼女ら・それら
