@@ -22,7 +22,7 @@ const versionFor = (lang: Lang): VersionId => {
 };
 const asked = query.get('lang') ?? localStorage.getItem('lang') ?? navigator.language.slice(0, 2);
 const lang: Lang = asked === 'ja' ? 'ja' : 'en';
-const settings: Settings = { lang, version: versionFor(lang), furigana: localStorage.getItem('furigana') !== 'off' };
+const settings: Settings = { lang, version: versionFor(lang), furigana: localStorage.getItem('furigana') !== 'off', order: localStorage.getItem('order') === 'english' ? 'english' : 'source' };
 let s = STRINGS[lang];
 
 let web: Web; let graph: Graph; let search: Search; let panel: Panel; let sheet: Sheet;
@@ -60,16 +60,16 @@ function setLanguage(next: Lang) {
   settings.lang = next; settings.version = versionFor(next); localStorage.setItem('lang', next);
   applyLanguage(); if (graph) { panel.show(current); if (current) document.title = `${current.type === 'word' ? graph.words.lemma[current.index] : graph.verseLabel(current.index, next)} · ${s.title}`; }
 }
+function setVersion(next: VersionId) {
+  settings.version = next; localStorage.setItem(`version.${VERSIONS.find((v) => v.id === next)!.lang}`, next); drawBar(); refresh();
+}
 const dark = () => (document.documentElement.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
 
 /** The browser's own bars take the colour of the page. */
 const tint = () => document.querySelector('meta[name=theme-color]')!.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--ground').trim());
 
 function drawBar() {
-  const version = el('select', { 'aria-label': s.version, title: s.version, onchange: () => {
-    settings.version = version.value as VersionId;
-    localStorage.setItem(`version.${VERSIONS.find((v) => v.id === settings.version)!.lang}`, settings.version); drawBar(); refresh();
-  } }, ...[...VERSIONS].sort((a, b) => +(b.lang === settings.lang) - +(a.lang === settings.lang)).map((v) => el('option', { value: v.id, selected: v.id === settings.version, lang: v.lang }, v.name)));
+  const version = el('select', { 'aria-label': s.version, title: s.version, onchange: () => setVersion(version.value as VersionId) }, ...[...VERSIONS].sort((a, b) => +(b.lang === settings.lang) - +(a.lang === settings.lang)).map((v) => el('option', { value: v.id, selected: v.id === settings.version, lang: v.lang }, v.name)));
   // Where room is short the menu still lists full names, but the closed control shows the short one: the real menu lies unseen over it.
   const chosen = VERSIONS.find((v) => v.id === settings.version)!;
   const pick = snug.matches ? el('span.pick', {}, el('span', { lang: chosen.lang, 'aria-hidden': 'true' }, chosen.short), icon(ICONS.down), version) : version;
@@ -152,7 +152,7 @@ try {
   const fonts = ['16px "Gentium Plus"', '16px "Noto Serif Hebrew"', '500 14px "Alegreya Sans"'].map((f, i) => document.fonts.load(f, ['λόγος', 'דָּבָר', 'John'][i]));
   [graph] = await Promise.all([Graph.load(), Promise.allSettled(fonts)]);
   search = new Search(graph); sheet = new Sheet($('panel'), () => $('bar').getBoundingClientRect().bottom, () => web.refit());
-  panel = new Panel(graph, $('panel'), settings, go, (e) => sheet.press(e)); sheet.set('half', false);
+  panel = new Panel(graph, $('panel'), settings, go, setVersion, (e) => sheet.press(e)); sheet.set('half', false);
   web = new Web(graph, $('threads') as HTMLCanvasElement, $('labels') as HTMLCanvasElement);
   web.lang = settings.lang; web.onHover = hover; web.onPick = go;
   web.free = () => {

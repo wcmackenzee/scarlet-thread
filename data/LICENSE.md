@@ -29,6 +29,7 @@ Please credit it like this, and **keep the STEPBible credit**. The dictionary en
 | --- | --- |
 | `kjv.txt` | Public domain, except in the United Kingdom, where it is under Crown copyright |
 | `bsb.txt` | Public domain (CC0) |
+| `bsb-words.tsv` | Public domain: drawn from the translation tables of the BSB's publisher |
 | `fbv.txt` | © 2018 Dr. Jonathan Gallagher, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | `freedom-bible.txt` | Public domain |
 | `en-labels.tsv`, `word-links.tsv` | Our corrections: MIT. Wording quoted from the lexicon: STEPBible.org, CC BY 4.0 |

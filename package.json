@@ -10,6 +10,7 @@
     "ja:worklist": "node scripts/ja-worklist.mjs",
     "ja:entries": "node scripts/ja-entries.mjs",
     "ja:accuracy": "node scripts/ja-accuracy.mjs",
+    "import:bsb": "node --max-old-space-size=4000 scripts/import-bsb-tables.mjs",
     "import:strongs": "node scripts/import-strongs-db.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

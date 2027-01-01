@@ -10,6 +10,7 @@ import { ENTRY_FILE, firstMeaning, japaneseEntries, readPhrases } from './lib/en
 import { readParts, readPhrases as readSmallPhrases } from './lib/phrases.mjs';
 import { WITNESSES, linkedWords, partsOf, witnesses } from './lib/witness.mjs';
 import { NAMES_OF_GOD, layout } from './lib/layout.mjs';
+import { phraseEnds, readOrder } from './lib/order.mjs';
 import { readPlaces, readScenes, whereUsed } from './lib/places.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -281,6 +282,15 @@ for (const t of tokens) {
 }
 for (const [file, table] of [['ja-phrases', small], ['ja-parts', joined]]) if (table.unused().length) throw new Error(`data/${file}.tsv: not in the source text: ${table.unused().join(', ')}`);
 source.forEach((book, b) => write(`source/${BOOKS[b].osis}.json`, book));
+
+// The phrases of the BSB with the source words behind each: [where it ends in the verse, ...places of the words], or 0 without them.
+const order = readOrder(join(root, 'data/bsb-words.tsv'));
+source.forEach((book, b) => write(`order/${BOOKS[b].osis}.json`, book.map((chapter, c) => chapter.map((words, v) => {
+  const at = `${BOOKS[b].osis} ${c + 1}:${v + 1}`; const phrases = order.get(at); if (!phrases) return 0;
+  const places = phrases.flatMap((p) => p.slice(1));
+  if (places.length !== words.length || new Set(places).size !== words.length) throw new Error(`data/bsb-words.tsv: ${at} has not the ${words.length} source words. Run "npm run import:bsb" again.`);
+  return phraseEnds(versions.bsb[b].text[c][v], phrases, at);
+}))));
 
 for (const f of readdirSync(out, { recursive: true, withFileTypes: true })) {
   const file = join(f.parentPath, f.name);

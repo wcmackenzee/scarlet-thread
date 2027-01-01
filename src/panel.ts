@@ -5,7 +5,7 @@ import { STRINGS, VERSIONS, type Lang, type VersionId } from './i18n';
 import { inStrongs, strongs, verseLinks, wordLinks, type Link } from './links';
 import type { Node } from './web';
 
-export interface Settings { lang: Lang; version: VersionId; furigana: boolean }
+export interface Settings { lang: Lang; version: VersionId; furigana: boolean; order: 'source' | 'english' }
 const PAGE = 30;
 /** Senses that share one text of the dictionary, which is then shown once under all their headings.
  *  Lines such as ": give/deliver" are the dictionary's codes for the sense, which the heading gives. */
@@ -18,7 +18,7 @@ const sameText = <T extends { text: string }>(senses: T[]) => {
 export class Panel {
   private turn = 0; // guards against late loads after the reader has moved on
   private observer?: IntersectionObserver;
-  constructor(private g: Graph, private root: HTMLElement, private settings: Settings, private go: (n: Node | null) => void, private resize: (e: Event) => void) {}
+  constructor(private g: Graph, private root: HTMLElement, private settings: Settings, private go: (n: Node | null) => void, private read: (v: VersionId) => void, private resize: (e: Event) => void) {}
 
   show(node: Node | null) {
     this.turn++; this.observer?.disconnect();
@@ -178,16 +178,53 @@ export class Panel {
   // ---- a verse ----
   private verse(v: number): HTMLElement[] {
     const { g, s } = this; const { lang } = this.settings; const greek = g.verseBook[v] >= 39;
-    const title = el('h2.ref', {}, g.verseLabel(v, lang)); const text = el('p.scripture', this.textLang()); void this.load(v, text, title);
-    const words = el(`div.source.${greek ? 'greek' : 'hebrew'}`, { dir: greek ? 'ltr' : 'rtl' });
+    const title = el('h2.ref', {}, g.verseLabel(v, lang)); const text = el('p.scripture', this.textLang()); const loaded = this.load(v, text, title);
+    const script = greek ? 'greek' : 'hebrew'; const words = el(`div.source.${script}`);
     const step = (d: number, label: string, mark: string) => el('button.icon', { type: 'button', title: label, 'aria-label': label, disabled: v + d < 0 || v + d >= g.verseCount, onclick: () => this.go({ type: 'verse', index: v + d }) }, icon(mark));
-    const turn = this.turn;
-    g.source(g.verseBook[v]).then((book) => {
-      if (turn === this.turn) words.append(...book[g.verseChapter[v] - 1][g.verseNumber[v] - 1].map((t) => this.token(t, greek)));
+    const turn = this.turn; const bsb = this.settings.version === 'bsb'; const note = el('p.note'); const order = el('div.switch.order', { role: 'group', 'aria-label': s.order, hidden: !bsb });
+    const at = <T>(book: T[][]) => book[g.verseChapter[v] - 1][g.verseNumber[v] - 1];
+    Promise.all([g.source(g.verseBook[v]), bsb ? g.order(g.verseBook[v]) : undefined, loaded]).then(([source, orders]) => {
+      if (turn !== this.turn) return;
+      const known = orders && at(orders); const tokens = at(source);
+      const phrases = known && known.at(-1)![0] === text.textContent!.length ? known : undefined; // not when the verse failed to load
+      const spans = phrases && this.phrases(text, phrases);
+      const draw = () => {
+        const english = bsb && this.settings.order === 'english'; const laid = tokens.map((t) => this.token(t, greek));
+        order.replaceChildren(...(['source', 'english'] as const).map((o) => el('button', { type: 'button', 'aria-pressed': String((o === 'english') === english), onclick: () => {
+          this.settings.order = o; localStorage.setItem('order', o); draw();
+        } }, o === 'source' ? s.orders.source[script] : s.orders.english)));
+        words.classList.toggle('phrases', !!(english && phrases)); words.dir = greek || (english && phrases) ? 'ltr' : 'rtl';
+        words.replaceChildren(...(english && phrases ? phrases.map(([, ...places], i) => el('div.phrase', {},
+          el('span.said', { lang: 'en' }, spans![i]?.textContent!.trim() || '–'), el('div.behind', { dir: greek ? 'ltr' : 'rtl' }, ...places.map((p) => laid[p])))) : laid));
+        if (spans) phrases!.forEach(([, ...places], i) => { if (spans[i]) this.tie(spans[i]!, places.map((p) => laid[p])); });
+        note.replaceChildren(...[english && phrases ? s.orderNote : s.sourceNote[script], spans && s.orderHint, english && !phrases && s.orderMissing].filter((x): x is string => !!x).join(lang === 'ja' ? '' : ' '));
+      };
+      draw();
     }).catch(() => words.append(el('p.note', { dir: 'auto' }, s.failedPart)));
+    const offer = !bsb && s.orderOffer && el('p.note', {}, el('button.offer', { type: 'button', onclick: () => { this.settings.order = 'english'; localStorage.setItem('order', 'english'); this.read('bsb'); } }, s.orderOffer));
     return [this.tools(el('p.brief', { 'aria-hidden': 'true' }, el('span.ref', {}, g.verseLabel(v, lang))), step(-1, s.previous, ICONS.previous), step(1, s.next, ICONS.next)), el('header.passage', {}, title, text),
-      el('section', {}, el('h3', {}, s.source), el('p.note', {}, greek ? s.sourceNote.greek : s.sourceNote.hebrew), words),
+      el('section', {}, el('div.row', {}, el('h3', {}, s.source), order), note, offer, words),
       this.further(verseLinks(g.verseBook[v], g.books[g.verseBook[v]], g.verseChapter[v], g.verseNumber[v], lang), false)];
+  }
+
+  /** Divides the verse into its phrases: a span for each, or nothing for words that are not translated. */
+  private phrases(into: HTMLElement, phrases: number[][]) {
+    const text = into.textContent!; let from = 0;
+    const parts: (HTMLElement | string)[] = [];
+    const spans = phrases.map(([end]) => {
+      const said = text.slice(from, end); from = Math.max(from, end); if (!said) return undefined;
+      const span = el('span.said', {}, said.trimEnd()); parts.push(span, said.slice(said.trimEnd().length)); return span;
+    });
+    into.replaceChildren(...parts); return spans;
+  }
+  /** Marks a phrase and the words behind it together, when either is pointed at, reached by keyboard or, for the phrase, tapped. */
+  private tie(phrase: HTMLElement, words: HTMLElement[]) {
+    const all = [phrase, ...words]; const lit = (on: boolean) => (e: Event) => { if ((e as PointerEvent).pointerType !== 'touch') all.forEach((x) => x.classList.toggle('lit', on)); };
+    for (const x of all) { x.onpointerenter = lit(true); x.onpointerleave = lit(false); x.onfocus = lit(true); x.onblur = lit(false); }
+    phrase.onclick = () => {
+      for (const x of this.root.querySelectorAll('.lit')) x.classList.remove('lit');
+      all.forEach((x) => x.classList.add('lit')); words[0]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
   }
 
   /** A word of the source text over its meaning. Where small words are joined to it, a line divides them in both,

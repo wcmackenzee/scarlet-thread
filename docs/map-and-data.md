@@ -10,6 +10,7 @@ How the files behind the site are built, and how each word gets its place on the
 | `map.json` | coasts, grid, names of lands and towns, outlines of the groups of words, the parts of the Bible |
 | `words.json`, `books.json` | labels, meanings, book names, verses per chapter, and where Hebrew Bibles number verses differently |
 | `source/<book>.json` | each verse's words in order, with their form and contextual meaning, divided into parts in Hebrew, and the Japanese of what is in no dictionary |
+| `order/<book>.json` | the phrases of the Berean Standard Bible, and the source words behind each |
 | `text/<version>/<book>.json` | the five versions, on the KJV's verse numbering |
 | `lexicon/*.json` | dictionary entries, in English and, where translated, in Japanese |
 
@@ -21,6 +22,7 @@ Choices worth knowing:
 - Psalm titles count as part of verse 1.
 - Septuagint links come from notes in Abbott-Smith's lexicon, matched by spelling and corrected where a look-alike was matched. Ambiguous spellings are left out, so an absent link does not mean there is none.
 - BSB and the Free Bible Version leave out the same 16 verses for textual reasons, and the フリーダム・バイブル four (Luke 17:36, Acts 8:37, 15:34 and 24:7). The 文語訳 leaves out 15.
+- The English word order comes from the translation tables of the BSB's publisher. Their Hebrew and Greek differ here and there from STEPBible's, so the words are paired by spelling and Strong's number: 443,272 of 447,086 (99.1%) have a partner. A word without one is shown as not translated. In 5 verses (Exodus 38:28, Deuteronomy 32:43, Judges 16:14, 1 Chronicles 1:17 and Psalm 145:13) the tables have other English than the BSB's text, so these keep the order of the Hebrew.
 - Where the 文語訳 runs verses together, the text stands at each of them, marked with all their numbers, such as 4–5.
 - The Free Bible Version sometimes divides its sentences between verses differently, so a phrase may stand one verse earlier or later than in the others. Its 3 John 1:15 is joined to verse 14.
 - Errors found in the source files are corrected in separate tables, not in the files. [What has been checked](checks.md) lists them.

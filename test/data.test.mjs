@@ -47,7 +47,7 @@ test('word counts agree with published concordance figures', () => {
   assert.equal(counts[w('G0026')], 116); // ἀγάπη
   const lord = counts[w('H3068')]; assert.ok(lord > 6400 && lord < 6900, `YHWH ${lord}`); // about 6,520–6,830 by edition
 });
-const joined = (a, b) => { for (let i = 0; i < rel.length; i += 3) if ((rel[i] === w(a) && rel[i + 1] === w(b)) || (rel[i] === w(b) && rel[i + 1] === w(a))) return true; return false; };
+const joined = (a, b) => { const [x, y] = [w(a), w(b)]; for (let i = 0; i < rel.length; i += 3) if ((rel[i] === x && rel[i + 1] === y) || (rel[i] === y && rel[i + 1] === x)) return true; return false; };
 test('Greek and Hebrew counterparts are joined', () => {
   assert.ok(joined('G0026', 'H0160'), 'ἀγάπη – אַהֲבָה'); assert.ok(joined('G0025', 'H0157'), 'ἀγαπάω – אָהֵב'); assert.ok(joined('G0086', 'H7585'), 'ᾅδης – שְׁאוֹל'); assert.ok(joined('G0002', 'H0175'), 'Ἀαρών – אַהֲרֹן');
 });
@@ -273,6 +273,25 @@ test('every piece of the source text with no word of its own has its Japanese', 
   assert.equal(n, 6082);
   assert.equal(at('Gen', 3, 16, 'over <the>/you'), 'あなたの上に'); assert.equal(at('Judg', 8, 23, 'over <the>/you'), 'あなたがたの上に'); // the woman; the men of Israel
   assert.deepEqual(['לְךָ', 'לָךְ', 'לָכֶם', 'לָכֶנָה', 'לְכָה'].map(several), [false, false, true, true, false]);
+});
+test('each phrase of the Berean Standard Bible stands over the source words behind it', () => {
+  const missing = []; let n = 0;
+  for (const b of books) {
+    const source = read(`source/${b.id}.json`); const bsb = readBook('bsb', b.id).text;
+    for (const [c, chapter] of read(`order/${b.id}.json`).entries()) for (const [v, phrases] of chapter.entries()) {
+      const at = `${b.id} ${c + 1}:${v + 1}`; if (!phrases) { if (bsb[c][v]) missing.push(at); continue; }
+      const ends = phrases.map((p) => p[0]); n += phrases.length;
+      assert.ok(ends.every((e, i) => !i || e >= ends[i - 1]), at); assert.equal(ends.at(-1), bsb[c][v].length, at); // the whole verse, in order
+      assert.deepEqual(phrases.flatMap((p) => p.slice(1)).sort((x, y) => x - y), source[c][v].map((_, i) => i), at); // every word once
+    }
+  }
+  assert.deepEqual(missing, ['Exod 38:28', 'Deut 32:43', 'Judg 16:14', '1Chr 1:17', 'Ps 145:13']); assert.ok(n > 380000, `${n}`);
+  const behind = (book, c, v, said) => {
+    const phrases = read(`order/${book}.json`)[c - 1][v - 1]; const verse = text('bsb', book, c, v); const words = read(`source/${book}.json`)[c - 1][v - 1];
+    return phrases.filter(([end], i) => verse.slice(i ? phrases[i - 1][0] : 0, end).trim() === said).map((p) => p.slice(1).map((x) => words[x][0]).join(' ').normalize('NFC'));
+  };
+  assert.deepEqual(behind('John', 3, 16, 'shall not perish'), ['μὴ ἀπόληται'.normalize('NFC')]); assert.deepEqual(behind('John', 3, 16, 'God'), ['θεὸς'.normalize('NFC')]);
+  assert.deepEqual(behind('Gen', 1, 1, 'God'), ['אֱלֹהִים'.normalize('NFC')]); assert.deepEqual(behind('Gen', 2, 24, 'to his wife,'), ['בְּ/אִשְׁתּ/וֹ'.normalize('NFC')]);
 });
 test('a Hebrew word is divided from what is joined to it, and each part has its meaning', () => {
   let n = 0;

@@ -141,6 +141,15 @@ html:lang(ja) .token .sense:lang(ja) { font-size: 12.5px; }
 /* The parts of a Hebrew word: a line between them, and one colour for each part and its meaning. Japanese stands under
    its own letters, from right to left, which is also nearer to its word order; English reads from left to right. */
 .part + .part { border-inline-start: 1px solid color-mix(in srgb, var(--muted) 55%, transparent); margin-inline-start: 4px; padding-inline-start: 4px; }
+.token.lit, .scripture .lit { background: color-mix(in srgb, var(--thread) 16%, transparent); }
+.scripture .said { border-radius: 4px; }
+/* In the order of the English: each phrase over the words behind it. */
+.source.phrases { gap: 10px 4px; }
+.phrase { display: grid; justify-items: center; align-content: start; }
+.phrase .said { padding: 0 8px; font: 17px/1.35 var(--read); text-align: center; }
+.behind { display: flex; flex-wrap: wrap; justify-content: center; }
+.switch.order { height: 34px; }
+.offer { color: inherit; text-decoration: underline; text-align: start; }
 .token .own { color: var(--hebrew); }
 .token .before { color: var(--before); }
 .token .second { color: var(--second); }
