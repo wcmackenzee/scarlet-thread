@@ -55,6 +55,7 @@ const en = {
   credits: 'Word data: STEPBible.org, Tyndale House Cambridge (CC BY 4.0)',
   placeCredits: 'Places: OpenBible.info (CC BY 4.0)',
   fbvCredits: 'Free Bible Version: © 2018 Dr. Jonathan Gallagher (CC BY-SA 4.0)',
+  build: (id: string) => `Site version: ${id}`,
 };
 type Strings = typeof en;
 
@@ -110,5 +111,6 @@ const ja: Strings = {
   credits: '原語データ：STEPBible.org（Tyndale House Cambridge、CC BY 4.0）',
   placeCredits: '地名データ：OpenBible.info（CC BY 4.0）',
   fbvCredits: 'Free Bible Version：© 2018 Dr. Jonathan Gallagher（CC BY-SA 4.0）',
+  build: (id) => `サイトのバージョン：${id}`,
 };
 export const STRINGS: Record<Lang, Strings> = { en, ja };

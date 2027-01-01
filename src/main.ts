@@ -6,6 +6,7 @@ import { Panel, type Settings } from './panel';
 import { Search, type Hit } from './search';
 import { SHEET, Sheet } from './sheet';
 import { Web, type Node } from './web';
+declare const __COMMIT__: string; // see vite.config.mjs
 
 const $ = (id: string) => document.getElementById(id)!;
 const slim = matchMedia('(max-width: 800px)'); // no room for the names of both languages
@@ -119,7 +120,8 @@ function searchBox() {
 function drawLegend() {
   const key = (cls: string, label: string) => el('li', {}, el(`i.${cls}` as 'i'), label);
   const open = localStorage.getItem('legend') !== 'closed' && !little.matches;
-  const box = el('details', { open }, el('summary', {}, el('b.key', {}, s.key), el('ul', {}, key('hebrew', s.hebrew), key('greek', s.greek), key('verse', s.verse), key('thread', s.thread), key('kin', s.kin))), el('p', {}, s.legend), el('p.credits', {}, el('a', { href: 'https://www.STEPBible.org' }, s.credits), el('br'), el('a', { href: 'https://www.openbible.info/geo/' }, s.placeCredits), el('br'), el('a', { href: 'https://ebible.org/engfbv/copyright.htm' }, s.fbvCredits)));
+  const box = el('details', { open }, el('summary', {}, el('b.key', {}, s.key), el('ul', {}, key('hebrew', s.hebrew), key('greek', s.greek), key('verse', s.verse), key('thread', s.thread), key('kin', s.kin))), el('p', {}, s.legend), el('p.credits', {}, el('a', { href: 'https://www.STEPBible.org' }, s.credits), el('br'), el('a', { href: 'https://www.openbible.info/geo/' }, s.placeCredits), el('br'), el('a', { href: 'https://ebible.org/engfbv/copyright.htm' }, s.fbvCredits),
+    ...(__COMMIT__ ? [el('br'), el('a', { href: `https://github.com/wcmackenzee/scarlet-thread/commit/${__COMMIT__.slice(0, 40)}` }, s.build(__COMMIT__.slice(0, 7) + __COMMIT__.slice(40)))] : [])));
   box.ontoggle = () => { if (!little.matches) localStorage.setItem('legend', box.open ? 'open' : 'closed'); };
   $('legend').replaceChildren(box);
 }

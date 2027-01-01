@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, normalize } from 'node:path';
@@ -12,6 +13,13 @@ function dataVersion(dir = 'public/data') {
   const hash = createHash('sha256');
   for (const f of readdirSync(dir, { recursive: true, withFileTypes: true }).filter((x) => x.isFile()).map((x) => join(x.parentPath, x.name)).sort()) hash.update(f).update(readFileSync(f));
   return hash.digest('hex').slice(0, 10);
+}
+
+// The commit the site is built from, shown in the key. "+" marks anything other than that commit itself:
+// a build with changes not yet committed, or the development server. Without git there is none to show.
+function commit(command) {
+  const git = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  try { return git('rev-parse', 'HEAD') + (command === 'serve' || git('status', '--porcelain') ? '+' : ''); } catch { return ''; }
 }
 
 // `npm run dev` also offers the versions the site must not carry. A build stops if it would copy one.
@@ -30,4 +38,7 @@ const devTexts = () => ({
   },
 });
 
-export default defineConfig({ plugins: [docs(), devTexts()], define: { __DATA_VERSION__: JSON.stringify(dataVersion()) } });
+export default defineConfig(({ command }) => ({
+  plugins: [docs(), devTexts()],
+  define: { __DATA_VERSION__: JSON.stringify(dataVersion()), __COMMIT__: JSON.stringify(commit(command)) },
+}));
