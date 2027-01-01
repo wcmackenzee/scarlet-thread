@@ -183,7 +183,8 @@ export class Panel {
     const title = el('h2.ref', {}, g.verseLabel(v, lang)); const text = el('p.scripture', this.textLang()); const loaded = this.load(v, text, title);
     const script = greek ? 'greek' : 'hebrew'; const words = el(`div.source.${script}`);
     const step = (d: number, label: string, mark: string) => el('button.icon', { type: 'button', title: label, 'aria-label': label, disabled: v + d < 0 || v + d >= g.verseCount, onclick: () => this.go({ type: 'verse', index: v + d }) }, icon(mark));
-    const turn = this.turn; const { version } = this.settings; const bsb = version === 'bsb'; const matched = MATCHED.includes(version); const note = el('p.note'); const order = el('div.switch.order', { role: 'group', 'aria-label': s.order, hidden: !bsb });
+    const turn = this.turn; const { version } = this.settings; const bsb = version === 'bsb'; const matched = MATCHED.includes(version); const note = el('p.note'); const order = el('div.switch.order', { role: 'group', 'aria-label': s.order });
+    const ordering = el('div.ordering', { hidden: !bsb }, el('span', { 'aria-hidden': 'true' }, s.orderLabel), order);
     const draft = el('p.note.unfinished', { hidden: true }, el('strong', {}, s.unfinished), s.matchDraft);
     const at = <T>(book: T[][]) => book[g.verseChapter[v] - 1][g.verseNumber[v] - 1];
     Promise.all([g.source(g.verseBook[v]), bsb ? g.order(g.verseBook[v]) : undefined, matched ? g.match(version, g.verseBook[v]) : undefined, loaded]).then(([source, orders, matches]) => {
@@ -209,7 +210,7 @@ export class Panel {
     }).catch(() => words.append(el('p.note', { dir: 'auto' }, s.failedPart)));
     const offer = !bsb && s.orderOffer && el('p.note', {}, el('button.offer', { type: 'button', onclick: () => { this.settings.order = 'english'; localStorage.setItem('order', 'english'); this.read('bsb'); } }, s.orderOffer));
     return [this.tools(el('p.brief', { 'aria-hidden': 'true' }, el('span.ref', {}, g.verseLabel(v, lang))), step(-1, s.previous, ICONS.previous), step(1, s.next, ICONS.next)), el('header.passage', {}, title, text),
-      el('section', {}, el('div.row', {}, el('h3', {}, s.source), order), note, draft, offer, words),
+      el('section', {}, el('div.row', {}, el('h3', {}, s.source), ordering), note, draft, offer, words),
       this.further(verseLinks(g.verseBook[v], g.books[g.verseBook[v]], g.verseChapter[v], g.verseNumber[v], lang), false)];
   }
 
